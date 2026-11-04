@@ -79,13 +79,7 @@ function show() {
     place-items: center;
     height: var(--er-sticky-scroll-height);
     opacity: 0;
-    filter: blur(6px);
-    transform: translateY(0.75rem) scale(0.98);
     pointer-events: none;
-    transition:
-      opacity 0.45s ease,
-      filter 0.45s ease,
-      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   /* As tall as the scrolling the step takes; its text sits in the middle of the window for all of it. */
@@ -117,8 +111,6 @@ function show() {
   .er-sticky-scroll-item[data-state='active'] > .er-sticky-scroll-media,
   .er-sticky-scroll:not([data-ready]) .er-sticky-scroll-item:first-child > .er-sticky-scroll-media {
     opacity: 1;
-    filter: none;
-    transform: none;
     pointer-events: auto;
   }
 
@@ -155,8 +147,6 @@ function show() {
       height: auto;
       margin-top: 2.5rem;
       opacity: 1;
-      filter: none;
-      transform: none;
       pointer-events: auto;
     }
     .er-sticky-scroll-media > img {
@@ -169,14 +159,6 @@ function show() {
     .er-sticky-scroll-copy-inner {
       position: static;
       min-height: 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .er-sticky-scroll-media {
-      filter: none;
-      transform: none;
-      transition: opacity 0.2s ease;
     }
   }
 }
