@@ -80,6 +80,7 @@ function show() {
     height: var(--er-sticky-scroll-height);
     opacity: 0;
     pointer-events: none;
+    transition: opacity var(--er-duration) var(--er-ease);
   }
 
   /* As tall as the scrolling the step takes; its text sits in the middle of the window for all of it. */
