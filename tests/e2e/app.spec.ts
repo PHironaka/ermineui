@@ -169,3 +169,42 @@ test.describe('theme picker', () => {
     await expect(page.locator('.colour-theme-command')).toHaveText('npx ermineui theme neutral')
   })
 })
+
+test.describe('theme toggle', () => {
+  test('themes its target, keeps every toggle on the same key in step, and remembers the choice', async ({ page }) => {
+    const card = demo(page, 'theme-toggle')
+    const preview = page.locator('#theme-preview')
+    const button = card.getByRole('button', { name: 'Dark preview' })
+    const choices = card.getByRole('radiogroup', { name: 'Preview theme', exact: true })
+    await expect(choices.getByRole('radio', { name: 'System' })).toBeChecked()
+    await expect(preview).not.toHaveAttribute('data-theme')
+
+    await choices.getByRole('radio', { name: 'Dark' }).check()
+    await expect(preview).toHaveAttribute('data-theme', 'dark')
+    await expect(button).toHaveAttribute('aria-pressed', 'true')
+    await expect(card.getByRole('radiogroup', { name: 'Preview theme, icons' }).getByRole('radio', { name: 'Dark' })).toBeChecked()
+    await expect(readout(page, 'theme-toggle')).toHaveText('choice: dark · showing: dark')
+    // Only the panel changes; the page keeps its own theme.
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'dark')
+
+    await button.click()
+    await expect(preview).toHaveAttribute('data-theme', 'light')
+    await expect(choices.getByRole('radio', { name: 'Light' })).toBeChecked()
+
+    await page.reload()
+    await expect(page.locator('#theme-preview')).toHaveAttribute('data-theme', 'light')
+    await expect(readout(page, 'theme-toggle')).toHaveText('choice: light · showing: light')
+
+    await page.locator('#theme-toggle').getByRole('radiogroup', { name: 'Preview theme', exact: true }).getByRole('radio', { name: 'System' }).check()
+    await expect(page.locator('#theme-preview')).not.toHaveAttribute('data-theme')
+    expect(await page.evaluate(() => localStorage.getItem('ermine-playground-preview'))).toBeNull()
+  })
+
+  test('"system" follows the operating system as it changes', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await expect(readout(page, 'theme-toggle')).toHaveText('choice: system · showing: dark')
+    await expect(demo(page, 'theme-toggle').getByRole('button', { name: 'Dark preview' })).toHaveAttribute('aria-pressed', 'true')
+    await page.emulateMedia({ colorScheme: 'light' })
+    await expect(readout(page, 'theme-toggle')).toHaveText('choice: system · showing: light')
+  })
+})

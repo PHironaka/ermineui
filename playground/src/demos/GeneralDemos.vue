@@ -9,11 +9,13 @@ import { EmojiPicker } from '../../../registry/ui/emoji-picker'
 import { IdleScreen } from '../../../registry/ui/idle-screen'
 import { ImageCropper } from '../../../registry/ui/image-cropper'
 import { PasswordInput } from '../../../registry/ui/input-group'
+import { InlineEdit } from '../../../registry/ui/inline-edit'
 import { JsonViewer } from '../../../registry/ui/json-viewer'
 import { Label } from '../../../registry/ui/label'
 import { Markdown } from '../../../registry/ui/markdown'
 import { Marquee } from '../../../registry/ui/marquee'
 import { MediaPlayer } from '../../../registry/ui/media-player'
+import { matchMentions, MentionInput, type MentionItem } from '../../../registry/ui/mention-input'
 import { Meter } from '../../../registry/ui/meter'
 import { NotificationCenter, type NotificationItem } from '../../../registry/ui/notification-center'
 import { PasswordStrength } from '../../../registry/ui/password-strength'
@@ -21,7 +23,10 @@ import { PhoneInput } from '../../../registry/ui/phone-input'
 import { RichTextEditor } from '../../../registry/ui/rich-text-editor'
 import { SegmentedControl, SegmentedControlItem } from '../../../registry/ui/segmented-control'
 import { Slider } from '../../../registry/ui/slider'
+import { SortableList } from '../../../registry/ui/sortable-list'
 import { Switch } from '../../../registry/ui/switch'
+import { TableOfContents } from '../../../registry/ui/table-of-contents'
+import { ThemeToggle, useTheme } from '../../../registry/ui/theme-toggle'
 import { Toolbar, ToolbarButton, ToolbarSeparator } from '../../../registry/ui/toolbar'
 import Demo from '../Demo.vue'
 
@@ -32,6 +37,47 @@ const idleEvent = ref('not shown yet')
 function idleBack(away: number) {
   idleEvent.value = `back after ${Math.round(away / 1000)} s`
 }
+
+// Theme toggle: themes only the preview panel, under its own key, so the playground's own theme is left alone.
+const previewTheme = useTheme({ storageKey: 'ermine-playground-preview', target: () => document.getElementById('theme-preview') })
+
+// Sortable list
+const setlist = ref([
+  { id: 'a', title: 'Low tide', length: '3:41' },
+  { id: 'b', title: 'Paper lanterns', length: '4:12' },
+  { id: 'c', title: 'Northbound', length: '2:58' },
+  { id: 'd', title: 'Glass harbour', length: '5:03' },
+])
+const chores = ref(['Water the plants', 'Take out recycling', 'Book the dentist'])
+
+// Mention input: people from a list, and tags from a pretend server that answers after a short wait.
+const people: MentionItem[] = [
+  { id: 'ada', label: 'Ada Lovelace', description: 'Design' },
+  { id: 'grace', label: 'Grace Hopper', description: 'Platform' },
+  { id: 'alan', label: 'Alan Turing', description: 'Research' },
+  { id: 'katherine', label: 'Katherine Johnson', description: 'Data' },
+  { id: 'margaret', label: 'Margaret Hamilton', description: 'Release' },
+]
+const tags = ['bug', 'billing', 'blocked', 'design', 'docs', 'release'].map((tag) => ({ id: tag, label: tag }))
+function suggestMention(query: string, trigger: string): MentionItem[] | Promise<MentionItem[]> {
+  if (trigger === '@') return matchMentions(people, query)
+  return new Promise((resolve) => setTimeout(() => resolve(tags.filter((tag) => tag.label.startsWith(query.toLowerCase()))), 150))
+}
+const mentionText = ref('')
+const lastMention = ref('none yet')
+
+// Inline edit: the project name is checked against names "already taken", after a short wait as if asking a server.
+const projectTitle = ref('Northwind storefront')
+const projectSummary = ref('')
+const inlineEvent = ref('nothing saved yet')
+function checkProjectTitle(value: string): Promise<string | undefined> {
+  return new Promise((resolve) =>
+    setTimeout(() => resolve(!value ? 'A project needs a name.' : ['admin', 'test'].includes(value.toLowerCase()) ? `“${value}” is taken.` : undefined), 100),
+  )
+}
+
+// Table of contents
+const tocSection = ref('none')
 
 // Phone input and password strength
 const phone = ref('')
@@ -331,6 +377,66 @@ onBeforeUnmount(() => {
       <p class="readout">{{ mediaEvent }}</p>
     </div>
   </Demo>
+  <Demo name="theme-toggle" title="Theme toggle" description="Light, dark or whatever the system says, as one icon button or three choices. The choice is remembered and kept in step across tabs; here it themes only the panel below.">
+    <div class="stack">
+      <div class="row">
+        <ThemeToggle storage-key="ermine-playground-preview" target="#theme-preview" label="Dark preview" />
+        <ThemeToggle variant="segmented" storage-key="ermine-playground-preview" target="#theme-preview" label="Preview theme" />
+        <ThemeToggle variant="segmented" icons-only size="sm" storage-key="ermine-playground-preview" target="#theme-preview" label="Preview theme, icons" />
+      </div>
+      <div id="theme-preview" class="theme-preview">
+        <strong>Northwind deploys</strong>
+        <p>Three builds waiting, one failed.</p>
+        <Button size="sm">Open</Button>
+      </div>
+      <p class="readout">choice: {{ previewTheme.choice.value }} · showing: {{ previewTheme.resolved.value }}</p>
+    </div>
+  </Demo>
+  <Demo name="sortable-list" title="Sortable list" description="Rows to put in order by dragging the grip, with a mouse, a pen or a finger, or with Alt and the arrow keys. Every move is read out to screen readers.">
+    <div class="stack">
+      <SortableList v-model="setlist" label="Set list">
+        <template #default="{ item }">
+          <div class="row-between"><span>{{ item.title }}</span><span class="hint">{{ item.length }}</span></div>
+        </template>
+      </SortableList>
+      <p class="readout">{{ setlist.map((song) => song.title).join(' · ') }}</p>
+      <p class="hint">Or drag the whole row:</p>
+      <SortableList v-model="chores" label="Chores" :handle="false" />
+      <p class="readout">{{ chores.join(' · ') }}</p>
+    </div>
+  </Demo>
+  <Demo name="mention-input" title="Mention input" description="Type @ for a person or # for a tag. Suggestions open beside what you typed; the arrow keys choose and Enter or Tab puts the name in. Tags come from a pretend server.">
+    <div class="field">
+      <Label for="mention-note">Note</Label>
+      <MentionInput id="mention-note" v-model="mentionText" :triggers="['@', '#']" :suggest="suggestMention" placeholder="Ask @Grace about the #release…" @mention="lastMention = `${$event.trigger}${$event.item.id}`" />
+    </div>
+    <p class="readout">last: {{ lastMention }}</p>
+  </Demo>
+  <Demo name="inline-edit" title="Inline edit" description="A value shown as text that turns into a box when pressed. Enter saves, Escape puts it back, and leaving the box saves. The name is checked first: try &quot;admin&quot;.">
+    <div class="stack">
+      <h3 class="inline-edit-title"><InlineEdit v-model="projectTitle" label="Project name" :validate="checkProjectTitle" @save="(value, previous) => (inlineEvent = `renamed ${previous} → ${value}`)" @cancel="inlineEvent = 'cancelled'" /></h3>
+      <InlineEdit v-model="projectSummary" label="Summary" placeholder="Add a summary" multiline @save="inlineEvent = 'summary saved'" />
+      <p class="readout">{{ inlineEvent }}</p>
+    </div>
+  </Demo>
+  <Demo name="table-of-contents" title="Table of contents" description="An &quot;on this page&quot; list gathered from the headings, marking the section being read as the page scrolls. Here the article scrolls in its own box." wide>
+    <div class="toc-demo">
+      <TableOfContents content="#toc-article" scroll-root="#toc-article" @change="tocSection = $event ?? 'none'" />
+      <article id="toc-article" class="toc-article" tabindex="0" aria-label="Care guide">
+        <h2>Unpacking</h2>
+        <p v-for="n in 2" :key="n">Lift each piece out by its base, never by the rim. Keep the box for a season in case anything needs to travel back to the studio.</p>
+        <h2>Washing</h2>
+        <p>Warm water and a soft sponge. Glazed pieces are dishwasher safe on the top rack; raw clay is not.</p>
+        <h3>Stains</h3>
+        <p v-for="n in 2" :key="n">Tea leaves a ring on unglazed feet. A paste of baking soda lifts it overnight without scratching the surface.</p>
+        <h3>Crazing</h3>
+        <p>Fine lines in the glaze are part of how it cooled. They are not cracks and will not spread.</p>
+        <h2>Repairs</h2>
+        <p v-for="n in 3" :key="n">Send us a photograph of the break. Most chips can be filled with gold in the kintsugi way, which takes about six weeks.</p>
+      </article>
+    </div>
+    <p class="readout">reading: {{ tocSection }}</p>
+  </Demo>
   <Demo name="idle-screen" title="Idle screen" description="Covers the page after a stretch with no mouse, keyboard or touch, time in other tabs included, and says when the reader went away. Five minutes unless set; ten seconds here.">
     <div class="stack">
       <div class="row-between">
@@ -345,3 +451,56 @@ onBeforeUnmount(() => {
     </div>
   </Demo>
 </template>
+
+<style>
+.inline-edit-title {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.toc-demo {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.toc-article {
+  height: 16rem;
+  overflow-y: auto;
+  padding-right: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.toc-article h2,
+.toc-article h3 {
+  margin: 1rem 0 0.5rem;
+}
+
+.toc-article h2:first-child {
+  margin-top: 0;
+}
+
+@media (max-width: 40rem) {
+  .toc-demo {
+    grid-template-columns: 1fr;
+  }
+}
+
+.theme-preview {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  padding: 1rem;
+  border: 1px solid var(--er-border);
+  border-radius: var(--er-radius-lg);
+  background: var(--er-background);
+  color: var(--er-foreground);
+}
+
+.theme-preview p {
+  margin: 0;
+  color: var(--er-muted-foreground);
+  font-size: 0.875rem;
+}
+</style>

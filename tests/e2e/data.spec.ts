@@ -258,3 +258,54 @@ test.describe('stat', () => {
     await expect(card.locator('.er-stat-delta').nth(2)).toHaveAttribute('data-tone', 'bad')
   })
 })
+
+test.describe('sortable list', () => {
+  test('Alt and the arrow keys move a row, keep focus on it, and announce where it went', async ({ page }) => {
+    const card = demo(page, 'sortable-list')
+    const list = card.getByRole('list', { name: 'Set list' })
+    const order = card.locator('.readout').first()
+    const row = list.getByRole('listitem').filter({ hasText: 'Low tide' })
+    await row.focus()
+    await page.keyboard.press('Alt+ArrowDown')
+    await expect(order).toHaveText('Paper lanterns · Low tide · Northbound · Glass harbour')
+    await expect(list.getByRole('listitem').nth(1)).toBeFocused()
+    await expect(card.getByRole('status').first()).toHaveText('Low tide moved to position 2 of 4.')
+
+    await page.keyboard.press('Alt+End')
+    await expect(order).toHaveText('Paper lanterns · Northbound · Glass harbour · Low tide')
+    await expect(list.getByRole('listitem').last()).toBeFocused()
+    await page.keyboard.press('Alt+Home')
+    await expect(order).toHaveText('Low tide · Paper lanterns · Northbound · Glass harbour')
+    // Without Alt, the arrows are left alone.
+    await page.keyboard.press('ArrowDown')
+    await expect(order).toHaveText('Low tide · Paper lanterns · Northbound · Glass harbour')
+  })
+
+  test('dragging the grip moves a row past the rows it crosses', async ({ page }) => {
+    const card = demo(page, 'sortable-list')
+    const list = card.getByRole('list', { name: 'Set list' })
+    const grip = list.getByRole('listitem').first().locator('.er-sortable-handle')
+    await list.scrollIntoViewIfNeeded()
+    const target = await list.getByRole('listitem').nth(2).boundingBox()
+    const box = (await grip.boundingBox())!
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width / 2, target!.y + target!.height * 0.75, { steps: 8 })
+    await page.mouse.up()
+    await expect(card.locator('.readout').first()).toHaveText('Paper lanterns · Northbound · Low tide · Glass harbour')
+  })
+
+  test('without a grip the whole row drags', async ({ page }) => {
+    const card = demo(page, 'sortable-list')
+    const list = card.getByRole('list', { name: 'Chores' })
+    await expect(list.locator('.er-sortable-handle')).toHaveCount(0)
+    await list.scrollIntoViewIfNeeded()
+    const last = (await list.getByRole('listitem').last().boundingBox())!
+    const first = (await list.getByRole('listitem').first().boundingBox())!
+    await page.mouse.move(last.x + 40, last.y + last.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(first.x + 40, first.y + 2, { steps: 8 })
+    await page.mouse.up()
+    await expect(card.locator('.readout').last()).toHaveText('Book the dentist · Water the plants · Take out recycling')
+  })
+})

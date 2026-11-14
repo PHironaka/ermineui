@@ -131,6 +131,11 @@ The npm package for the command line is `ermineui` (published on 7 October 2026)
 | `pull-to-refresh` | Drag the top of a list down to load it again, with a `refresh` function for everyone else |
 | `infinite-scroll` | Asks for the next page as the end of a list comes into view, with a retry and an end line |
 | `install-prompt`, `update-prompt` | Offer to add the app to the home screen; say a new version is ready and reload into it |
+| `theme-toggle` | Light, dark or the system's theme as one icon button or three choices; remembered and kept in step across tabs, with `useTheme()` and a head script against a flash of the wrong theme |
+| `sortable-list` | Rows to put in order by dragging a grip with a mouse, pen or finger, or with Alt and the arrow keys; each move announced |
+| `table-of-contents` | An "on this page" list of the headings, gathered from the page or given, marking the section being read |
+| `mention-input` | A text box that suggests people or tags after `@` or `#`, from a list or your own search, and inserts the one chosen |
+| `inline-edit` | A value shown as text that becomes a box when pressed: Enter saves, Escape puts it back, with an optional check first |
 
 ## Blocks
 
@@ -1194,6 +1199,33 @@ Without the `actions` slot a `Fab` is a plain button that emits `click`. Set `--
 
 A pull cannot be done with a keyboard or a mouse, so keep a button that calls `refresh`. `InstallPrompt` shows only when the browser offers installing (or, on iPhones, with the steps to do it by hand) and remembers "Not now" for 14 days. `UpdatePrompt` watches your service worker and posts `{ type: 'SKIP_WAITING' }` to the waiting one; the worker has to call `skipWaiting()` when it gets that.
 
+**Theme toggle, sortable list, table of contents**
+
+```vue
+<ThemeToggle />                       <!-- one button: light ⇄ dark -->
+<ThemeToggle variant="segmented" />   <!-- light, dark, system -->
+
+<SortableList v-model="songs" label="Set list" @move="save">
+  <template #default="{ item }">{{ item.title }}</template>
+</SortableList>
+
+<TableOfContents content="article" :offset="64" />
+```
+
+The theme toggle writes `data-theme` (or, with `attribute="class"`, a `dark` / `light` class) on `<html>` and remembers the choice in `localStorage`; "system" removes it, so the stylesheet follows the operating system. Toggles that share a `storage-key` stay in step, in this tab and others. `useTheme()` gives the same `choice` and the `resolved` light or dark to your own code. With server rendering, put `themeScript()` in the page head so a saved dark theme is applied before the first paint. The sortable list drags by a grip so the rest of the row still scrolls on a touch screen; pass `:handle="false"` to drag the whole row, and use the slot's `moveUp` and `moveDown` for buttons of your own. The table of contents gives any heading without an `id` one made from its text; `offset` is the height of a sticky header, and `scroll-root` is for content that scrolls in its own box.
+
+**Mention input and inline edit**
+
+```vue
+<MentionInput v-model="note" :items="people" />
+<MentionInput v-model="note" :triggers="['@', '#']" :suggest="search" @mention="notify" />
+
+<InlineEdit v-model="project.name" label="Project name" :validate="checkName" />
+<InlineEdit v-model="project.summary" label="Summary" multiline placeholder="Add a summary" />
+```
+
+`suggest(query, trigger)` may return a promise; an answer that arrives after a newer search has started is dropped. `matchMentions(items, query)` is the filter the component uses for `items`, there to reuse in your own `suggest`. What goes into the text is the trigger and the label unless you pass `format`, and the value stays plain text. `InlineEdit`'s `validate` returns a message to keep the box open with it, or nothing to save; it may be asynchronous. Leaving the box saves, or with `blur="cancel"` puts the old value back.
+
 **Shop blocks**
 
 ```vue
@@ -1397,4 +1429,5 @@ The browser tests need the browsers once: `npx playwright install chromium firef
 - The password strength score is a rough heuristic, not an estimate of cracking time. The phone input lays numbers out by one fixed pattern per country and does not check that a number is valid; use a library such as libphonenumber for that. The emoji picker has about 350 emoji and no skin tones.
 - Swipe actions, pull to refresh and the image cropper's pinch are driven by touch and have only been exercised through their keyboard and button paths in the tests, never with a finger. The install and update prompts were tested with the browser's part faked: no real install prompt or service worker update was involved. The media player was tested with audio only; video, captions and full screen are untested.
 - `ProductListing` and the comparison, pricing and size tables hold everything in the page; none of them fetches or pages on a server.
+- The sortable list is vertical only, does not scroll the page while dragging near its edge, and does not move items between lists. Its touch dragging has only been exercised with a mouse in the tests, never with a finger. The mention input works in a plain text area, not in the rich text editor, and positions its list by measuring a hidden copy of the text, which assumes the text area is laid out left to right.
 - The tree selects one node and has no checkboxes, drag-and-drop or lazy loading. The carousel does not loop or autoplay. Resizable panels cannot be collapsed to nothing.

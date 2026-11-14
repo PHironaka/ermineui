@@ -366,3 +366,34 @@ test.describe('media player', () => {
     await expect(player.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
   })
 })
+
+test.describe('table of contents', () => {
+  test('lists the headings, nested by level, and gives each a link', async ({ page }) => {
+    const nav = demo(page, 'table-of-contents').getByRole('navigation', { name: 'On this page' })
+    await expect(nav.getByRole('link')).toHaveText(['Unpacking', 'Washing', 'Stains', 'Crazing', 'Repairs'])
+    await expect(nav.getByRole('link', { name: 'Stains' })).toHaveAttribute('href', '#stains')
+    await expect(nav.locator('.er-toc-item[data-level="3"]')).toHaveCount(2)
+    await expect(nav.getByRole('link', { name: 'Unpacking' })).toHaveAttribute('aria-current', 'location')
+  })
+
+  test('marks the section being read as the content scrolls, and the last one at the bottom', async ({ page }) => {
+    const card = demo(page, 'table-of-contents')
+    const nav = card.getByRole('navigation', { name: 'On this page' })
+    const article = page.locator('#toc-article')
+    await article.evaluate((el) => (el.scrollTop = document.getElementById('stains')!.offsetTop - el.offsetTop))
+    await expect(nav.getByRole('link', { name: 'Stains' })).toHaveAttribute('aria-current', 'location')
+    await expect(nav.locator('[aria-current]')).toHaveCount(1)
+    await expect(readout(page, 'table-of-contents')).toHaveText('reading: stains')
+
+    await article.evaluate((el) => (el.scrollTop = el.scrollHeight))
+    await expect(nav.getByRole('link', { name: 'Repairs' })).toHaveAttribute('aria-current', 'location')
+  })
+
+  test('a link takes the reader to its heading', async ({ page }) => {
+    const nav = demo(page, 'table-of-contents').getByRole('navigation', { name: 'On this page' })
+    await nav.getByRole('link', { name: 'Crazing' }).click()
+    await expect(page).toHaveURL(/#crazing$/)
+    await expect(nav.getByRole('link', { name: 'Crazing' })).toHaveAttribute('aria-current', 'location')
+    await expect(page.locator('#crazing')).toBeInViewport()
+  })
+})
