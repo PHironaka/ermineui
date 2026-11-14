@@ -136,6 +136,10 @@ The npm package for the command line is `ermineui` (published on 7 October 2026)
 | `table-of-contents` | An "on this page" list of the headings, gathered from the page or given, marking the section being read |
 | `mention-input` | A text box that suggests people or tags after `@` or `#`, from a list or your own search, and inserts the one chosen |
 | `inline-edit` | A value shown as text that becomes a box when pressed: Enter saves, Escape puts it back, with an optional check first |
+| `relative-time` | "3 minutes ago" or "in 2 days", kept up to date on its own, with the full date on hover and in the markup |
+| `show-more` | Long text cut to a few lines, or anything cut to a height, with a button for the rest; no button when it all fits |
+| `cookie-consent` | A banner that asks once, with refusing as easy as agreeing, preferences per kind of cookie, and `useConsent()` to check before loading a script |
+| `activity-calendar` | A year of days as squares shaded by how much happened on each, with month labels, a legend and arrow-key reading |
 
 ## Blocks
 
@@ -157,6 +161,7 @@ A block is a section of a page, or a whole page, already put together from the c
 | `not-found` | The page for a wrong address or an error: what happened, a search box and the way home |
 | `media-text` | A headline, body copy and a picture: side by side (either way round), stacked, or in three columns with the call to action on its own |
 | `hero` | The first section of a page over a full-bleed picture or looping video: small type on a hairline across the middle, a centred headline, or one along the bottom |
+| `site-header` | The bar at the top of a site: the brand, the main links with panels of further links, sign-in and sign-up buttons and a theme toggle, folding into a menu panel on narrow screens |
 
 ## Try it
 
@@ -1226,6 +1231,36 @@ The theme toggle writes `data-theme` (or, with `attribute="class"`, a `dark` / `
 
 `suggest(query, trigger)` may return a promise; an answer that arrives after a newer search has started is dropped. `matchMentions(items, query)` is the filter the component uses for `items`, there to reuse in your own `suggest`. What goes into the text is the trigger and the label unless you pass `format`, and the value stays plain text. `InlineEdit`'s `validate` returns a message to keep the box open with it, or nothing to save; it may be asynchronous. Leaving the box saves, or with `blur="cancel"` puts the old value back.
 
+**Relative time, show more, activity calendar**
+
+```vue
+<RelativeTime :datetime="comment.createdAt" />
+<RelativeTime :datetime="order.placedAt" :absolute-after="7" />
+
+<ShowMore :lines="3">{{ product.description }}</ShowMore>
+<ShowMore max-height="12rem">…a list, a table, pictures…</ShowMore>
+
+<ActivityCalendar :values="commitsByDay" label="Commits in the last year" @select="openDay" />
+```
+
+`RelativeTime` writes a `<time>` element with the exact moment in `datetime` and the full date as its title. It reads the clock only after mounting, so server-rendered HTML holds the full date, and it wakes only when its words would change. The words and dates are in `en-US` unless you pass `locale`. `ShowMore` measures its content and shows no button when nothing is cut off; the hidden text is still in the page for screen readers and search. `ActivityCalendar` takes counts keyed by `YYYY-MM-DD`; days are shaded in quarters of the busiest one. Each weekday is a row of the grid, so the arrow keys move a day up and down or a week left and right, and each day is read out with its date and count. Pass `end` when rendering on a server, since "today" there may not be today for the reader.
+
+**Cookie consent**
+
+```vue
+<CookieConsent version="2" @change="loadAllowedScripts" />
+
+<!-- In the footer, anywhere on the site: -->
+<button @click="useConsent().openPreferences()">Cookie settings</button>
+```
+
+```ts
+const consent = useConsent()
+if (consent.allowed('analytics')) loadAnalytics()
+```
+
+The banner shows once mounted, only when there is no saved choice for the current `version`; raising the version asks everyone again. "Reject all" is the same size and style as "Accept all". The default categories are necessary (always on), analytics and marketing; pass `categories` for your own. The choice is kept in `localStorage` with when it was made, so it is per browser, not per account. This handles asking and remembering; deciding what needs consent where you operate, and not loading anything before it is given, is up to you.
+
 **Shop blocks**
 
 ```vue
@@ -1274,6 +1309,19 @@ Set `sent` whether or not the address has an account, so the form does not tell 
 ```
 
 `layout` is `split` (the default), `stacked` or `columns`; `reverse` puts the picture first. Every prop has sample content until you set it: pass an empty string to leave out a piece of text, or `null` for either action or the image, or use the `actions` slot for buttons of your own. In `stacked`, the picture is 21:9 on a wide screen; set `--er-media-text-ratio-wide` to change it.
+
+**Site header**
+
+```vue
+<SiteHeader
+  :brand="{ name: 'Northwind', href: '/' }"
+  :items="[{ label: 'Product', children: productLinks }, { label: 'Pricing', href: '/pricing' }]"
+  :current="route.path"
+  sticky
+/>
+```
+
+Items with `children` open a panel of links (each with an optional `description`); the others are plain links. The link whose `href` equals `current` is marked as the page being read. `primaryAction` and `secondaryAction` default to "Start free" and "Sign in"; pass `null` to leave one out, or use the `actions` slot, which is shown in the bar and again at the foot of the menu panel. The `logo` slot replaces the brand's name. `themeToggle` (on by default) adds the light and dark button from `theme-toggle`. The bar switches to the menu button when the header itself is narrower than 48rem, not the window, so it also works inside a sidebar layout.
 
 **Pagination, breadcrumb, slider, toggle group**
 
@@ -1430,4 +1478,5 @@ The browser tests need the browsers once: `npx playwright install chromium firef
 - Swipe actions, pull to refresh and the image cropper's pinch are driven by touch and have only been exercised through their keyboard and button paths in the tests, never with a finger. The install and update prompts were tested with the browser's part faked: no real install prompt or service worker update was involved. The media player was tested with audio only; video, captions and full screen are untested.
 - `ProductListing` and the comparison, pricing and size tables hold everything in the page; none of them fetches or pages on a server.
 - The sortable list is vertical only, does not scroll the page while dragging near its edge, and does not move items between lists. Its touch dragging has only been exercised with a mouse in the tests, never with a finger. The mention input works in a plain text area, not in the rich text editor, and positions its list by measuring a hidden copy of the text, which assumes the text area is laid out left to right.
+- The activity calendar shows one count per day and shades it against the busiest day in the range, so one very busy day makes the rest look pale. Relative time and the activity calendar's names are in English unless a `locale` is passed.
 - The tree selects one node and has no checkboxes, drag-and-drop or lazy loading. The carousel does not loop or autoplay. Resizable panels cannot be collapsed to nothing.

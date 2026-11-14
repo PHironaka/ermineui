@@ -330,9 +330,9 @@ test.describe('colour picker', () => {
 test.describe('mention input', () => {
   test('suggests people after @, narrows as you type, and inserts the one chosen', async ({ page }) => {
     const card = demo(page, 'mention-input')
-    const field = card.getByRole('combobox', { name: 'Note' })
+    const field = card.getByRole('textbox', { name: 'Note' })
     await field.pressSequentially('Ask @a')
-    await expect(field).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.getByRole('listbox', { name: 'Suggestions' })).toBeVisible()
     const list = page.getByRole('listbox')
     // Matches at the start of a name come first.
     await expect(list.getByRole('option')).toHaveText([/^Ada Lovelace/, /^Alan Turing/, /^Grace Hopper/, /^Katherine Johnson/, /^Margaret Hamilton/])
@@ -340,7 +340,7 @@ test.describe('mention input', () => {
     await expect(list.getByRole('option')).toHaveText([/^Alan Turing/])
     await page.keyboard.press('Enter')
     await expect(field).toHaveValue('Ask @Alan Turing ')
-    await expect(field).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.getByRole('listbox', { name: 'Suggestions' })).toBeHidden()
     await expect(readout(page, 'mention-input')).toHaveText('last: @alan')
     await field.pressSequentially('now')
     await expect(field).toHaveValue('Ask @Alan Turing now')
@@ -348,7 +348,7 @@ test.describe('mention input', () => {
 
   test('arrow keys move the highlight, Escape closes, and a click inserts', async ({ page }) => {
     const card = demo(page, 'mention-input')
-    const field = card.getByRole('combobox', { name: 'Note' })
+    const field = card.getByRole('textbox', { name: 'Note' })
     await field.pressSequentially('@')
     const options = page.getByRole('listbox').getByRole('option')
     await expect(options.first()).toHaveAttribute('aria-selected', 'true')
@@ -356,7 +356,7 @@ test.describe('mention input', () => {
     await expect(options.last()).toHaveAttribute('aria-selected', 'true')
     await expect(field).toHaveAttribute('aria-activedescendant', (await options.last().getAttribute('id'))!)
     await page.keyboard.press('Escape')
-    await expect(field).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.getByRole('listbox', { name: 'Suggestions' })).toBeHidden()
     await expect(field).toHaveValue('@')
 
     await field.pressSequentially('Gr')
@@ -367,7 +367,7 @@ test.describe('mention input', () => {
 
   test('tags come from an asynchronous search, and an email address is not a mention', async ({ page }) => {
     const card = demo(page, 'mention-input')
-    const field = card.getByRole('combobox', { name: 'Note' })
+    const field = card.getByRole('textbox', { name: 'Note' })
     await field.pressSequentially('Ship #re')
     await expect(page.getByRole('listbox').getByRole('option')).toHaveText(['release'])
     await page.keyboard.press('Tab')
@@ -376,7 +376,7 @@ test.describe('mention input', () => {
 
     await field.fill('')
     await field.pressSequentially('mail ada@example.com')
-    await expect(field).toHaveAttribute('aria-expanded', 'false')
+    await expect(page.getByRole('listbox', { name: 'Suggestions' })).toBeHidden()
     await field.pressSequentially(' #zzz')
     await expect(page.getByRole('listbox')).toContainText('No matches.')
   })

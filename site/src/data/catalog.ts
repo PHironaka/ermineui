@@ -60,9 +60,9 @@ const groups: Record<string, string[]> = {
   ],
   Overlays: ['dialog', 'alert-dialog', 'sheet', 'popover', 'tooltip', 'hover-card', 'dropdown-menu', 'context-menu', 'command', 'toast', 'tour', 'lightbox', 'action-sheet'],
   Navigation: ['tabs', 'breadcrumb', 'pagination', 'navigation-menu', 'menubar', 'sidebar', 'toolbar', 'app-bar', 'bottom-nav', 'fab', 'table-of-contents'],
-  'Layout and content': ['card', 'separator', 'accordion', 'collapsible', 'carousel', 'resizable', 'scroll-area', 'typography', 'image-fan', 'sticky-scroll', 'marquee', 'markdown', 'code-block', 'media-player'],
-  'Data and charts': ['table', 'data-table', 'filter-bar', 'chart', 'stat', 'meter', 'tree', 'kanban', 'event-calendar', 'virtual-list', 'sortable-list', 'timeline', 'description-list', 'json-viewer', 'diff-viewer', 'comparison-table'],
-  'Status and feedback': ['alert', 'badge', 'banner', 'progress', 'spinner', 'skeleton', 'empty-state', 'status', 'avatar', 'kbd', 'icon', 'copy-button', 'count-up', 'countdown', 'reveal', 'scroll-progress'],
+  'Layout and content': ['card', 'separator', 'accordion', 'collapsible', 'carousel', 'resizable', 'scroll-area', 'typography', 'image-fan', 'sticky-scroll', 'marquee', 'markdown', 'code-block', 'media-player', 'show-more'],
+  'Data and charts': ['table', 'data-table', 'filter-bar', 'chart', 'stat', 'meter', 'tree', 'kanban', 'event-calendar', 'virtual-list', 'sortable-list', 'activity-calendar', 'timeline', 'description-list', 'json-viewer', 'diff-viewer', 'comparison-table'],
+  'Status and feedback': ['alert', 'badge', 'banner', 'progress', 'spinner', 'skeleton', 'empty-state', 'status', 'avatar', 'kbd', 'icon', 'copy-button', 'count-up', 'countdown', 'relative-time', 'reveal', 'scroll-progress'],
   Commerce: [
     'price', 'swatch', 'product-card', 'product-gallery', 'option-card', 'cart-line-item', 'order-summary', 'quantity-stepper', 'wishlist-button',
     'shipping-method', 'order-tracker', 'mini-cart', 'pricing-table', 'size-guide', 'payment-card-input', 'promo-code', 'address-form',
@@ -71,7 +71,7 @@ const groups: Record<string, string[]> = {
   Conversation: ['chat', 'comment-thread', 'notification-center'],
   'Device and app': [
     'haptics', 'sound', 'view-transition', 'share-button', 'qr-code', 'offline-banner', 'wake-lock', 'fullscreen', 'notification-prompt',
-    'swipe-actions', 'pull-to-refresh', 'infinite-scroll', 'install-prompt', 'update-prompt', 'idle-screen', 'theme-toggle',
+    'swipe-actions', 'pull-to-refresh', 'infinite-scroll', 'install-prompt', 'update-prompt', 'idle-screen', 'theme-toggle', 'cookie-consent',
   ],
 }
 const groupOf = new Map(Object.entries(groups).flatMap(([group, names]) => names.map((name) => [name, group] as const)))

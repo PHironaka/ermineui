@@ -169,15 +169,14 @@ useLayer(list, open, {
 
 <template>
   <div class="er-mention">
+    <!-- A text area keeps its own textbox role (ARIA does not allow "combobox" on one); the status line says when suggestions open. -->
     <textarea
       v-bind="$attrs"
       ref="field"
       v-model="text"
       class="er-mention-field"
-      role="combobox"
       aria-autocomplete="list"
-      :aria-expanded="open"
-      :aria-controls="`${uid}-list`"
+      :aria-controls="open ? `${uid}-list` : undefined"
       :aria-activedescendant="open && results.length ? `${uid}-${active}` : undefined"
       :name="name"
       :rows="rows"
@@ -196,7 +195,7 @@ useLayer(list, open, {
 
   <Portal>
     <!-- Pressing a suggestion must not take focus from the text. -->
-    <div :id="`${uid}-list`" ref="list" role="listbox" class="er-floating er-mention-list" :data-state="open ? 'open' : 'closed'" @mousedown.prevent>
+    <div :id="`${uid}-list`" ref="list" role="listbox" aria-label="Suggestions" class="er-floating er-mention-list" :data-state="open ? 'open' : 'closed'" @mousedown.prevent>
       <div
         v-for="(item, index) in results"
         :id="`${uid}-${index}`"

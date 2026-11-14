@@ -158,6 +158,7 @@ import BlockDemos from './demos/BlockDemos.vue'
 import GeneralDemos from './demos/GeneralDemos.vue'
 import MobileDemos from './demos/MobileDemos.vue'
 import ShopDemos from './demos/ShopDemos.vue'
+import UtilityDemos from './demos/UtilityDemos.vue'
 
 // Theme: follows the system until the visitor picks one. Read after mount, so the page can also be rendered on a server.
 const theme = ref<'light' | 'dark'>('light')
@@ -834,7 +835,7 @@ function undoable() {
 
 <template>
   <Banner v-model:open="bannerOpen" variant="info" dismissible>
-    Ermine now has 148 components and 14 blocks.
+    Ermine now has 152 components and 15 blocks.
     <template #action><a href="#navigation-menu">See what is new</a></template>
   </Banner>
   <OfflineBanner />
@@ -892,7 +893,7 @@ function undoable() {
     <section class="intro" aria-label="Introduction">
       <h1>Vue components you copy in and own.</h1>
       <p>
-        148 accessible components and 14 blocks for Vue, Nuxt and Astro. Plain CSS and variables, no styling framework, no
+        152 accessible components and 15 blocks for Vue, Nuxt and Astro. Plain CSS and variables, no styling framework, no
         runtime dependencies beyond Vue. The command line copies the source into your project, so every line is
         yours to change.
       </p>
@@ -2347,6 +2348,7 @@ function undoable() {
       <ShopDemos />
       <MobileDemos />
       <GeneralDemos />
+      <UtilityDemos />
 
       <Demo name="dashboard" title="Block: Dashboard" description="A whole app page put together from the components above: sidebar, top bar, headline numbers, charts and a table. Copy it, then swap in your own data." wide>
         <div class="block-frame">

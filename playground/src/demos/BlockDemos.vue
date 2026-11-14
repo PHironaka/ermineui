@@ -9,6 +9,7 @@ import { OrderHistory } from '../../../registry/blocks/order-history'
 import { ProductDetail, type ProductSelection } from '../../../registry/blocks/product-detail'
 import { ProductListing } from '../../../registry/blocks/product-listing'
 import { SignUp } from '../../../registry/blocks/sign-up'
+import { SiteHeader } from '../../../registry/blocks/site-header'
 import { SegmentedControl, SegmentedControlItem } from '../../../registry/ui/segmented-control'
 import Demo from '../Demo.vue'
 import heroVideo from '../assets/hero-sample.webm'
@@ -178,6 +179,17 @@ const searched = ref('nothing searched')
     <div class="stack" style="max-width: 32rem">
       <NotFound title-as="h3" search home-href="#button" @search="searched = `searched for ${$event}`" />
       <p class="readout">{{ searched }}</p>
+    </div>
+  </Demo>
+
+  <Demo name="site-header" title="Block: Site header" description="The brand, the main links with panels of further links, and the sign-in buttons. When there is no room, a menu button opens the links in a panel from the side. The light and dark button is off here, since the playground has its own." wide>
+    <div class="stack" style="width: 100%; max-width: none; gap: 1.5rem">
+      <div class="block-frame site-header-frame">
+        <SiteHeader current="#pricing" :theme-toggle="false" label="Northwind" />
+      </div>
+      <div class="block-frame site-header-frame" style="max-width: 24rem">
+        <SiteHeader :theme-toggle="false" label="Northwind, narrow" />
+      </div>
     </div>
   </Demo>
 </template>

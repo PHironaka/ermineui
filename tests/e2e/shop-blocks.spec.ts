@@ -240,3 +240,43 @@ test.describe('hero block', () => {
     await expect(card.getByRole('button', { name: 'Play background video' })).toBeVisible()
   })
 })
+
+test.describe('site header block', () => {
+  test('on a wide screen the links sit in the bar, with panels of further links and the current page marked', async ({ page }) => {
+    const card = demo(page, 'site-header')
+    const nav = card.getByRole('navigation', { name: 'Northwind', exact: true })
+    await expect(nav.getByRole('link', { name: 'Pricing' })).toHaveAttribute('aria-current', 'page')
+    await expect(nav.getByRole('link', { name: 'Customers' })).not.toHaveAttribute('aria-current', 'page')
+
+    const product = nav.getByRole('button', { name: 'Product' })
+    await expect(product).toHaveAttribute('aria-expanded', 'false')
+    await product.click()
+    await expect(product).toHaveAttribute('aria-expanded', 'true')
+    await expect(nav.getByRole('link', { name: /Analytics/ })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(product).toHaveAttribute('aria-expanded', 'false')
+
+    // Hidden elements drop out of role queries, so the menu button is looked for in the wide header's frame.
+    const wide = card.locator('.site-header-frame').first()
+    await expect(wide.getByRole('link', { name: 'Start free' })).toBeVisible()
+    await expect(wide.locator('.er-site-header-burger')).toBeHidden()
+  })
+
+  test('when narrow, a menu button opens every link in a panel, which closes when one is chosen', async ({ page }) => {
+    const card = demo(page, 'site-header')
+    await expect(card.getByRole('navigation', { name: 'Northwind, narrow' })).toBeHidden()
+    const menu = card.getByRole('button', { name: 'Menu' })
+    await expect(menu).toHaveAttribute('aria-expanded', 'false')
+    await menu.click()
+
+    const sheet = page.getByRole('dialog', { name: 'Northwind' })
+    await expect(sheet).toBeVisible()
+    const links = sheet.getByRole('navigation', { name: 'Northwind, narrow' }).getByRole('link')
+    await expect(links).toHaveText(['Deployments', 'Analytics', 'Edge storage', 'Documentation', 'Changelog', 'Pricing', 'Customers'])
+    await expect(sheet.getByRole('link', { name: 'Sign in' })).toBeVisible()
+
+    await sheet.getByRole('link', { name: 'Changelog' }).click()
+    await expect(sheet).toBeHidden()
+    await expect(page).toHaveURL(/#changelog$/)
+  })
+})
