@@ -542,3 +542,59 @@ test.describe('profile block', () => {
     await expect(profile.getByRole('tabpanel').getByRole('link')).toHaveText(['kiln-shop', 'quiet-analytics', 'plan-viewer', 'redirect-check'])
   })
 })
+
+test.describe('docs layout block', () => {
+  test('marks the page in the side links and breadcrumb, lists its headings, and links the pages either side', async ({ page }) => {
+    const card = demo(page, 'docs-layout')
+    const nav = card.getByRole('navigation', { name: 'Documentation' })
+    await expect(nav.getByRole('link', { name: 'Deploy a site' })).toHaveAttribute('aria-current', 'page')
+    await expect(nav.getByRole('list', { name: 'Guides' }).getByRole('link')).toHaveCount(3)
+    await expect(card.getByRole('navigation', { name: 'Docs breadcrumb' })).toContainText('Getting started')
+
+    const article = card.getByRole('article', { name: 'Deploy a site' })
+    await expect(article.getByRole('heading', { name: 'Deploy a site', level: 3 })).toBeVisible()
+    await expect(article.getByRole('heading', { name: 'From your computer', level: 4 })).toBeVisible()
+    await expect(article.getByRole('heading', { name: 'Choosing a folder', level: 5 })).toBeVisible()
+    const toc = card.getByRole('navigation', { name: 'On this docs page' })
+    await expect(toc.getByRole('link')).toHaveText(['From your computer', 'Choosing a folder', 'From a Git repository', 'Build settings', 'Rolling back'])
+    await toc.getByRole('link', { name: 'Rolling back' }).click()
+    await expect(article.getByRole('heading', { name: 'Rolling back' })).toBeInViewport()
+    await expect(toc.getByRole('link', { name: 'Rolling back' })).toHaveAttribute('aria-current', 'location')
+
+    const pager = card.getByRole('navigation', { name: 'Previous and next page' })
+    await expect(pager.getByRole('link')).toHaveText([/Previous\s*Install the CLI/, /Next\s*Custom domains/])
+  })
+})
+
+test.describe('blog post block', () => {
+  test('shows the byline with the date and reading time, the post, and what to read next', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-11-14T12:00:00Z'))
+    await page.reload()
+    const card = demo(page, 'blog-post')
+    const post = card.getByRole('article', { name: 'How we made rollbacks take one second' })
+    await expect(post.getByRole('link', { name: 'Engineering' })).toBeVisible()
+    await expect(post.locator('.er-blog-post-when')).toHaveText(/November 3, 2026 · 1 min read/)
+    await expect(post.getByRole('img', { name: /A line climbing/ })).toBeVisible()
+    await expect(post.getByRole('heading', { name: 'Moving a pointer', level: 4 })).toBeVisible()
+    await expect(post.getByRole('list', { name: 'Tags' }).getByRole('link')).toHaveText(['Deploys', 'Infrastructure'])
+    await expect(post.getByRole('button', { name: 'Share this post' })).toBeVisible()
+    await expect(post.getByRole('heading', { name: 'Hana Sato', level: 4 })).toBeVisible()
+    await expect(post.getByRole('region', { name: 'Read next' }).getByRole('link')).toHaveCount(2)
+  })
+})
+
+test.describe('changelog block', () => {
+  test('lists releases newest first with each change marked, and filters by kind', async ({ page }) => {
+    const card = demo(page, 'changelog')
+    const log = card.getByRole('region', { name: 'Changelog' })
+    await expect(log.getByRole('heading', { level: 4 })).toHaveText(['4.2.0', '4.1.3', '4.1.0'])
+    await expect(log.locator('#v4-2-0')).toContainText('3 November 2026')
+    await expect(log.locator('#v4-2-0').getByRole('listitem').first()).toHaveText(/^New:\s*Roll back to any earlier deploy/)
+
+    await card.getByRole('radio', { name: 'Fixed' }).check()
+    await expect(log.getByRole('heading', { level: 4 })).toHaveText(['4.2.0', '4.1.3'])
+    await expect(log.locator('[data-kind]')).toHaveCount(3)
+    await card.getByRole('radio', { name: 'Improved' }).check()
+    await expect(log.getByRole('heading', { level: 4 })).toHaveText(['4.2.0', '4.1.0'])
+  })
+})

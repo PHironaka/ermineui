@@ -391,6 +391,12 @@ body {
   overflow: clip;
 }
 
+.docs-frame {
+  height: 34rem;
+  padding: 1.5rem;
+  overflow-y: auto;
+}
+
 .site-header-frame {
   /* Room under the bar for the panels, which the frame's clip would otherwise cut off. */
   min-height: 17rem;

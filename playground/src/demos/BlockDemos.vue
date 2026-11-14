@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { BlogPost } from '../../../registry/blocks/blog-post'
+import { Changelog } from '../../../registry/blocks/changelog'
 import { ChatApp, type ChatAppMessage, type ChatConversation } from '../../../registry/blocks/chat-app'
 import { ContactForm, type ContactMessage } from '../../../registry/blocks/contact-form'
+import { DocsLayout } from '../../../registry/blocks/docs-layout'
 import { Faq } from '../../../registry/blocks/faq'
 import { FeatureGrid } from '../../../registry/blocks/feature-grid'
 import { ForgotPassword } from '../../../registry/blocks/forgot-password'
@@ -351,6 +354,24 @@ const searched = ref('nothing searched')
     <div class="stack" style="width: 100%; max-width: 56rem">
       <Profile title-as="h3" activity-end="2026-11-14" @follow="(on) => (profileEvent = on ? 'following' : 'not following')" @message="profileEvent = 'message'" />
       <p class="readout">{{ profileEvent }}</p>
+    </div>
+  </Demo>
+
+  <Demo name="docs-layout" title="Block: Docs layout" description="A documentation page: section links down the side, a breadcrumb, the article, previous and next, and On this page following the reading. Narrower, the links fold behind a Menu button and On this page goes." wide>
+    <div id="docs-frame" class="block-frame docs-frame" tabindex="0" aria-label="Docs layout preview">
+      <DocsLayout title-as="h3" scroll-root="#docs-frame" breadcrumb-label="Docs breadcrumb" toc-label="On this docs page" />
+    </div>
+  </Demo>
+
+  <Demo name="blog-post" title="Block: Blog post" description="An article page: title, author, date and reading time worked out from the text, a cover picture, the post, tags, sharing, an author box and posts to read next." wide>
+    <div class="stack" style="width: 100%; max-width: none">
+      <BlogPost title-as="h3" published="2026-11-03T09:00:00Z" />
+    </div>
+  </Demo>
+
+  <Demo name="changelog" title="Block: Changelog" description="Releases newest first along a line, each with its date, version, a summary and changes marked new, improved or fixed. The filter shows one kind at a time." wide>
+    <div class="stack" style="width: 100%; max-width: 52rem">
+      <Changelog title-as="h3" />
     </div>
   </Demo>
 </template>

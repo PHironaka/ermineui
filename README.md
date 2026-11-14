@@ -171,6 +171,11 @@ A block is a section of a page, or a whole page, already put together from the c
 | `contact-form` | Name, email, topic and message, checked before sending, beside other ways to get in touch; thanks the reader in place |
 | `inbox` | A list of messages beside the one being read, with search, unread marks, reply, archive and delete; one pane at a time when narrow |
 | `chat-app` | Conversations with unread counts beside the one that is open, built from `chat`; one pane at a time when narrow |
+| `onboarding` | A few short steps for a new account, each checked before moving on, with the steps shown above and a summary at the end |
+| `profile` | A person's page: picture, name, bio and counts, follow and message buttons, and tabs for a year of activity, pinned and all projects |
+| `docs-layout` | A documentation page: section links down the side, a breadcrumb, the article, previous and next, and "On this page" following the reading |
+| `blog-post` | An article page: title, author, date and reading time, a cover picture, the text, tags, sharing, an author box and posts to read next |
+| `changelog` | Releases newest first along a line, each with its date, version, a summary and changes marked new, improved or fixed, with a filter by kind |
 
 ## Try it
 
@@ -1364,6 +1369,32 @@ Every prop has sample content until you set it, as with the other blocks; an emp
 ```
 
 Both keep their list in a `v-model` and change it themselves: opening a message clears `unread`, archive and delete take it out, and a sent chat message is added with status `sending`. The events tell your server; set a message's `status` to `sent` once it has it. Below `narrow-below` (640px of the block's own width, not the window's), the list and the open item take turns: opening moves focus to the message (or to the box to write in), and the back button returns it to the item in the list. On a wide screen, archiving or deleting opens the next message. The inbox's panes can be resized by dragging or with the arrow keys. Set the height with `--er-inbox-height` or `--er-chat-app-height`. Message bodies are plain text, with a blank line between paragraphs; neither block renders HTML mail.
+
+**Onboarding, profile**
+
+```vue
+<Onboarding v-model:step="step" product="Northwind" :initial="{ name: user.name }" :loading="saving" @complete="saveAnswers" @skip="goHome" />
+
+<Profile :person="person" :projects="projects" :activity="commitsByDay" v-model:following="following" @follow="setFollow" @message="openChat" />
+```
+
+`Onboarding` asks about the reader, their team and where they want to start, then shows their answers to check. Each step is checked before Continue moves on, and focus goes to the first field with a problem, or to the new step's heading. Steps already done can be pressed in the step list to go back, with the answers kept. The questions are fixed in the block; change `Onboarding.vue` to ask your own, and the `roles`, `team-sizes` and `goals` props to change the choices. `Profile` takes the follower count as not including the reader, and adds one while `following` is set. Without `activity` it draws made-up activity from `sample-data.ts`; pass `activity-end` when rendering on a server, as with `ActivityCalendar`. Set `own` to show "Edit profile" in place of Follow and Message.
+
+**Docs layout, blog post, changelog**
+
+```vue
+<DocsLayout :nav="sections" :current="route.path" :title="page.title" :description="page.summary" :offset="64">
+  <div v-html="page.html" />
+</DocsLayout>
+
+<BlogPost :title="post.title" :published="post.date" :author="post.author" :cover="post.cover" :tags="post.tags" :related="related">
+  <div v-html="post.html" />
+</BlogPost>
+
+<Changelog :releases="releases" :feed="{ label: 'RSS feed', href: '/changelog.xml' }" />
+```
+
+Both article blocks take the text through their default slot, as HTML, and style it with `Prose`. Its headings should start one level below `title-as` (h2 by default). `DocsLayout` works out the breadcrumb and the previous and next links from `nav` and `current`, and "On this page" lists the two heading levels below the title, giving ids to headings without them. Set `offset` to the height of a sticky header, and `scroll-root` if the page scrolls inside a box. The side links fold behind a Menu button when the block is narrower than 48rem, and "On this page" shows from 56rem. `DocsLayout` is not a `<main>`, since your page has its own. `BlogPost` works out the reading time from the text (about 230 words a minute) unless you pass `minutes`, and shows the date as "3 days ago" for a week, then as the date. Each `Changelog` release gets an id from its version (`#v4-2-0`) so it can be linked to, and the filter hides releases with nothing of the chosen kind.
 
 **Pagination, breadcrumb, slider, toggle group**
 
