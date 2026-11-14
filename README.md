@@ -162,6 +162,15 @@ A block is a section of a page, or a whole page, already put together from the c
 | `media-text` | A headline, body copy and a picture: side by side (either way round), stacked, or in three columns with the call to action on its own |
 | `hero` | The first section of a page over a full-bleed picture or looping video: small type on a hairline across the middle, a centred headline, or one along the bottom |
 | `site-header` | The bar at the top of a site: the brand, the main links with panels of further links, sign-in and sign-up buttons and a theme toggle, folding into a menu panel on narrow screens |
+| `site-footer` | The brand and a line about it, columns of links under headings, and a bottom row with the copyright, legal links and links elsewhere |
+| `feature-grid` | A heading over a grid of features, each with an icon, a title and a line or two, in up to two, three or four columns |
+| `testimonials` | Quotes from customers with their names, roles and pictures, in a grid of cards or with one featured above the rest |
+| `faq` | Common questions that open to show their answers, with the heading above or beside them and a link for anything else |
+| `pricing-page` | The plans with monthly or yearly billing, a table comparing every feature whose prices follow the billing switch, and questions about billing |
+| `newsletter` | An email box with a button that confirms in place once signed up, as a band or a card; also a waitlist |
+| `contact-form` | Name, email, topic and message, checked before sending, beside other ways to get in touch; thanks the reader in place |
+| `inbox` | A list of messages beside the one being read, with search, unread marks, reply, archive and delete; one pane at a time when narrow |
+| `chat-app` | Conversations with unread counts beside the one that is open, built from `chat`; one pane at a time when narrow |
 
 ## Try it
 
@@ -1322,6 +1331,39 @@ Set `sent` whether or not the address has an account, so the form does not tell 
 ```
 
 Items with `children` open a panel of links (each with an optional `description`); the others are plain links. The link whose `href` equals `current` is marked as the page being read. `primaryAction` and `secondaryAction` default to "Start free" and "Sign in"; pass `null` to leave one out, or use the `actions` slot, which is shown in the bar and again at the foot of the menu panel. The `logo` slot replaces the brand's name. `themeToggle` (on by default) adds the light and dark button from `theme-toggle`. The bar switches to the menu button when the header itself is narrower than 48rem, not the window, so it also works inside a sidebar layout.
+
+**Site footer, feature grid, testimonials, FAQ**
+
+```vue
+<SiteFooter :brand="{ name: 'Northwind', href: '/', tagline: 'Hosting for small teams.' }" :columns="footerColumns" :year="2026" />
+<FeatureGrid title="Why Northwind" :features="[{ icon: 'globe', title: 'Fast everywhere', description: '…' }]" :columns="3" align="center" />
+<Testimonials layout="featured" :items="quotes" />
+<Faq layout="split" :items="questions" :contact="{ text: 'Still stuck?', label: 'Write to us', href: '/contact' }" />
+```
+
+Every prop has sample content until you set it, as with the other blocks; an empty string leaves out a line of text and `null` leaves out a link. Each footer column is a list named by its heading, inside one navigation landmark. Pass `year` when rendering on a server, or a cached page keeps last year's copyright. Feature titles, FAQ questions and the pricing page's sections take the heading level below `title-as`, so the outline stays in order wherever the block sits. Use real quotes in `Testimonials`, with permission; the samples are made up. `Faq` has an `answer` slot for answers with links or more than one paragraph.
+
+**Pricing page, newsletter, contact form**
+
+```vue
+<PricingPage v-model:billing="billing" :plans="plans" :comparison="rows" :questions="questions" current="hobby" @select="choosePlan" />
+
+<Newsletter v-model:subscribed="subscribed" :loading="saving" :error="serverError" @submit="({ email }) => subscribe(email)" />
+
+<ContactForm v-model:sent="sent" :topics="['Sales', 'Support']" :details="[{ label: 'Email', value: 'hi@example.com', href: 'mailto:hi@example.com' }]" @submit="send" />
+```
+
+`PricingPage` puts `PricingTable`, `ComparisonTable` and an accordion of questions together; the comparison's columns are made from the plans (keyed by plan `id`), and their prices follow the billing switch. `Newsletter` and `ContactForm` check their fields first and then emit `submit`; sending is up to you. Set `subscribed` or `sent` once your server has the message: the form gives way to a confirmation, which screen readers announce, with a button to start again. A server error goes in `error`. For a waitlist, change the newsletter's `title`, `action` and `success-message`. The contact form's topic box is left out when `topics` is empty.
+
+**Inbox, chat app**
+
+```vue
+<Inbox v-model:messages="mail" v-model:selected="openId" @open="markRead" @archive="archive" @delete="remove" @reply="startReply" />
+
+<ChatApp v-model:conversations="conversations" :typing="someoneTyping" @send="(conversation, message) => post(conversation.id, message)" />
+```
+
+Both keep their list in a `v-model` and change it themselves: opening a message clears `unread`, archive and delete take it out, and a sent chat message is added with status `sending`. The events tell your server; set a message's `status` to `sent` once it has it. Below `narrow-below` (640px of the block's own width, not the window's), the list and the open item take turns: opening moves focus to the message (or to the box to write in), and the back button returns it to the item in the list. On a wide screen, archiving or deleting opens the next message. The inbox's panes can be resized by dragging or with the arrow keys. Set the height with `--er-inbox-height` or `--er-chat-app-height`. Message bodies are plain text, with a blank line between paragraphs; neither block renders HTML mail.
 
 **Pagination, breadcrumb, slider, toggle group**
 

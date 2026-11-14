@@ -1,18 +1,86 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { ChatApp, type ChatAppMessage, type ChatConversation } from '../../../registry/blocks/chat-app'
+import { ContactForm, type ContactMessage } from '../../../registry/blocks/contact-form'
+import { Faq } from '../../../registry/blocks/faq'
+import { FeatureGrid } from '../../../registry/blocks/feature-grid'
 import { ForgotPassword } from '../../../registry/blocks/forgot-password'
 import { Hero, sampleHeroImage } from '../../../registry/blocks/hero'
+import { Inbox } from '../../../registry/blocks/inbox'
 import { MediaText } from '../../../registry/blocks/media-text'
+import { Newsletter } from '../../../registry/blocks/newsletter'
+import { Onboarding, type OnboardingValues } from '../../../registry/blocks/onboarding'
+import { Profile } from '../../../registry/blocks/profile'
 import { NotFound } from '../../../registry/blocks/not-found'
 import { OrderConfirmation } from '../../../registry/blocks/order-confirmation'
 import { OrderHistory } from '../../../registry/blocks/order-history'
+import { PricingPage } from '../../../registry/blocks/pricing-page'
 import { ProductDetail, type ProductSelection } from '../../../registry/blocks/product-detail'
 import { ProductListing } from '../../../registry/blocks/product-listing'
 import { SignUp } from '../../../registry/blocks/sign-up'
+import { Testimonials } from '../../../registry/blocks/testimonials'
+import { SiteFooter } from '../../../registry/blocks/site-footer'
 import { SiteHeader } from '../../../registry/blocks/site-header'
+import { Button } from '../../../registry/ui/button'
 import { SegmentedControl, SegmentedControlItem } from '../../../registry/ui/segmented-control'
 import Demo from '../Demo.vue'
 import heroVideo from '../assets/hero-sample.webm'
+
+// Pricing page
+const pricingEvent = ref('no plan chosen')
+
+// Newsletter: a pretend request, with one address the "server" turns down.
+const subscribed = ref(false)
+const subscribing = ref(false)
+const subscribeError = ref('')
+function subscribe({ email }: { email: string }) {
+  subscribing.value = true
+  subscribeError.value = ''
+  setTimeout(() => {
+    subscribing.value = false
+    if (email === 'taken@example.com') subscribeError.value = 'That address is already on the list.'
+    else subscribed.value = true
+  }, 300)
+}
+
+// Contact form
+const contactSent = ref(false)
+const contactSending = ref(false)
+const contactEvent = ref('nothing sent')
+function sendContact(values: ContactMessage) {
+  contactSending.value = true
+  setTimeout(() => {
+    contactSending.value = false
+    contactSent.value = true
+    contactEvent.value = `sent: ${values.topic} from ${values.name}`
+  }, 300)
+}
+
+// Inbox
+const mailEvent = ref('nothing yet')
+
+// Chat app: a sent message is "delivered" a moment later.
+const chatConversations = ref<ChatConversation[]>()
+function chatSent(conversation: ChatConversation, message: ChatAppMessage) {
+  setTimeout(() => {
+    chatConversations.value = chatConversations.value?.map((item) =>
+      item.id === conversation.id ? { ...item, messages: item.messages.map((m) => (m.id === message.id ? { ...m, status: 'sent' as const } : m)) } : item,
+    )
+  }, 400)
+}
+
+// Onboarding
+const onboardingStep = ref(1)
+const onboardingEvent = ref('not finished')
+function onboarded(values: OnboardingValues) {
+  onboardingEvent.value = `done: ${values.name}, ${values.size}, ${values.goals.join(' + ')}`
+}
+
+// Profile
+const profileEvent = ref('not following')
+
+// Testimonials
+const testimonialLayout = ref<'grid' | 'featured'>('grid')
 
 // Hero
 const heroLayout = ref<'rule' | 'center' | 'bottom'>('rule')
@@ -190,6 +258,99 @@ const searched = ref('nothing searched')
       <div class="block-frame site-header-frame" style="max-width: 24rem">
         <SiteHeader :theme-toggle="false" label="Northwind, narrow" />
       </div>
+    </div>
+  </Demo>
+
+  <Demo name="site-footer" title="Block: Site footer" description="The brand and a line about it, columns of links under headings, and a bottom row with the copyright, legal links and links elsewhere. The columns fold under the brand on a narrow screen." wide>
+    <div class="block-frame">
+      <SiteFooter :year="2026" heading-as="h3" />
+    </div>
+  </Demo>
+
+  <Demo name="feature-grid" title="Block: Feature grid" description="A heading over a grid of features, each with an icon, a title and a line or two. Up to two, three or four columns, fewer as the space narrows." wide>
+    <div class="stack" style="width: 100%; max-width: none; gap: 3rem">
+      <FeatureGrid title-as="h3">
+        <template #actions><Button as="a" href="#pricing-page">See pricing</Button></template>
+      </FeatureGrid>
+      <FeatureGrid
+        title-as="h3"
+        align="center"
+        :columns="2"
+        eyebrow=""
+        title="Two ways to start"
+        description=""
+        :features="[
+          { icon: 'upload', title: 'Import a repository', description: 'Point us at a Git repository and we work out how to build it.', href: '#feature-grid' },
+          { icon: 'file', title: 'Start from a template', description: 'Pick a starter site and have it live before the kettle boils.', href: '#feature-grid' },
+        ]"
+      />
+    </div>
+  </Demo>
+
+  <Demo name="testimonials" title="Block: Testimonials" description="Quotes from customers with their names, roles and pictures, in a grid of cards or with one featured above the rest. Initials stand in when there is no picture." wide>
+    <div class="stack" style="width: 100%; max-width: none; gap: 3rem">
+      <SegmentedControl v-model="testimonialLayout" label="Testimonials layout" size="sm">
+        <SegmentedControlItem value="grid">Grid</SegmentedControlItem>
+        <SegmentedControlItem value="featured">Featured</SegmentedControlItem>
+      </SegmentedControl>
+      <Testimonials :layout="testimonialLayout" title-as="h3" />
+    </div>
+  </Demo>
+
+  <Demo name="faq" title="Block: FAQ" description="Common questions that open to show their answers, with the heading above them or beside them, and a link for anything else." wide>
+    <div class="stack" style="width: 100%; max-width: 64rem; gap: 3rem">
+      <Faq layout="split" title-as="h3" />
+    </div>
+  </Demo>
+
+  <Demo name="pricing-page" title="Block: Pricing page" description="A whole pricing page: the plans side by side with monthly or yearly billing, a table comparing every feature, whose prices follow the billing switch, and questions about billing." wide>
+    <div class="stack" style="width: 100%; max-width: none">
+      <PricingPage title-as="h3" current="hobby" @select="(plan, period) => (pricingEvent = `chose ${plan.name}, ${period}`)" />
+      <p class="readout">{{ pricingEvent }}</p>
+    </div>
+  </Demo>
+
+  <Demo name="newsletter" title="Block: Newsletter" description="An email box with a button, checked before sending, that confirms in place once signed up. As a band beside the text, or in a card. Try taken@example.com for the server's error.">
+    <div class="stack" style="width: 100%; max-width: 56rem; gap: 2.5rem">
+      <Newsletter v-model:subscribed="subscribed" title-as="h3" :loading="subscribing" :error="subscribeError" @submit="subscribe" />
+      <Newsletter layout="card" title-as="h3" title="Join the waitlist" description="We are letting teams in a few at a time. Leave your address and we will write when it is your turn." action="Join" note="" success-title="You are on the list" success-message="We will write to you when your place opens up." />
+    </div>
+  </Demo>
+
+  <Demo name="contact-form" title="Block: Contact form" description="Name, email, a topic and a message, checked before sending, beside other ways to get in touch. Thanks the reader in place once sent." wide>
+    <div class="stack" style="width: 100%; max-width: 60rem">
+      <ContactForm v-model:sent="contactSent" title-as="h3" :loading="contactSending" @submit="sendContact" />
+      <p class="readout">{{ contactEvent }}</p>
+    </div>
+  </Demo>
+
+  <Demo name="inbox" title="Block: Inbox" description="A list of messages beside the one being read, with search, unread marks, reply, archive and delete. Drag the line between them to resize. When narrow, the list and the message take turns, and focus follows." wide>
+    <div class="stack" style="width: 100%; max-width: none; gap: 1.5rem">
+      <Inbox title-as="h3" @open="(m) => (mailEvent = `opened ${m.subject}`)" @archive="(m) => (mailEvent = `archived ${m.subject}`)" @reply="(m) => (mailEvent = `reply to ${m.from}`)" />
+      <p class="readout">{{ mailEvent }}</p>
+      <div style="max-width: 24rem; width: 100%">
+        <Inbox title="Inbox, narrow" title-as="h3" />
+      </div>
+    </div>
+  </Demo>
+
+  <Demo name="chat-app" title="Block: Chat app" description="Conversations with unread counts beside the one that is open, built from the chat components. Messages send on Enter and show as delivered once the pretend server has them." wide>
+    <div class="stack" style="width: 100%; max-width: none">
+      <ChatApp v-model:conversations="chatConversations" title-as="h3" @send="chatSent" />
+    </div>
+  </Demo>
+
+  <Demo name="onboarding" title="Block: Onboarding" description="A few short steps for a new account, each checked before moving on, with the steps shown above and a summary at the end. Focus moves to each step's heading, and finished steps can be pressed to go back.">
+    <div class="stack" style="width: 100%; max-width: 34rem">
+      <Onboarding v-model:step="onboardingStep" title-as="h3" @complete="onboarded" @skip="onboardingEvent = 'skipped'" />
+      <p class="readout">{{ onboardingEvent }}</p>
+    </div>
+  </Demo>
+
+  <Demo name="profile" title="Block: Profile" description="A person's page: picture, name, bio and counts, follow and message buttons, then tabs for a year of activity with pinned projects, and every project." wide>
+    <div class="stack" style="width: 100%; max-width: 56rem">
+      <Profile title-as="h3" activity-end="2026-11-14" @follow="(on) => (profileEvent = on ? 'following' : 'not following')" @message="profileEvent = 'message'" />
+      <p class="readout">{{ profileEvent }}</p>
     </div>
   </Demo>
 </template>

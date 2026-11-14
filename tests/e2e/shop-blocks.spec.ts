@@ -280,3 +280,265 @@ test.describe('site header block', () => {
     await expect(page).toHaveURL(/#changelog$/)
   })
 })
+
+test.describe('site footer block', () => {
+  test('groups links in columns under headings, with the copyright and legal links below', async ({ page }) => {
+    const card = demo(page, 'site-footer')
+    const nav = card.getByRole('navigation', { name: 'Footer' })
+    await expect(nav.getByRole('heading', { level: 3 })).toHaveText(['Product', 'Resources', 'Company'])
+    await expect(nav.getByRole('list', { name: 'Resources' }).getByRole('link')).toHaveText(['Documentation', 'Changelog', 'Status'])
+    await expect(nav.getByRole('link', { name: 'Pricing' })).toHaveAttribute('href', '#pricing')
+
+    await expect(card.getByText('© 2026 Northwind')).toBeVisible()
+    await expect(card.getByRole('list', { name: 'Legal' }).getByRole('link')).toHaveText(['Privacy', 'Terms'])
+    await expect(card.getByRole('list', { name: 'Elsewhere' }).getByRole('link')).toHaveText(['GitHub', 'Mastodon', 'RSS'])
+  })
+})
+
+test.describe('feature grid block', () => {
+  test('lists each feature under the section heading, with links where given', async ({ page }) => {
+    const card = demo(page, 'feature-grid')
+    const main = card.getByRole('region', { name: 'Everything a small team needs to ship' })
+    await expect(main.getByRole('heading', { level: 4 })).toHaveCount(6)
+    await expect(main.getByRole('listitem').first()).toContainText('Push to deploy')
+    await expect(main.getByRole('link', { name: 'See pricing' })).toBeVisible()
+
+    const two = card.getByRole('region', { name: 'Two ways to start' })
+    await expect(two.getByRole('heading', { level: 4 }).getByRole('link')).toHaveText(['Import a repository', 'Start from a template'])
+  })
+})
+
+test.describe('testimonials block', () => {
+  test('shows each quote with who said it, and features the first on request', async ({ page }) => {
+    const card = demo(page, 'testimonials')
+    const section = card.getByRole('region', { name: 'Teams that stopped worrying about servers' })
+    await expect(section.getByRole('listitem')).toHaveCount(4)
+    await expect(section.getByRole('figure').first()).toContainText('Imani Okafor')
+    await expect(section.getByRole('figure').first()).toContainText('Lead developer, Ferngrove Studio')
+
+    await card.getByRole('radio', { name: 'Featured' }).check()
+    await expect(section).toHaveAttribute('data-layout', 'featured')
+    await expect(section.getByRole('listitem')).toHaveCount(3)
+    await expect(section.getByRole('figure')).toHaveCount(4)
+  })
+})
+
+test.describe('faq block', () => {
+  test('opens one answer at a time, under question headings', async ({ page }) => {
+    const card = demo(page, 'faq')
+    const section = card.getByRole('region', { name: 'Questions, answered' })
+    await expect(section.getByRole('heading', { level: 4 })).toHaveCount(5)
+    const free = section.getByRole('button', { name: 'Is there a free plan?' })
+    const cancel = section.getByRole('button', { name: 'Can I cancel at any time?' })
+    await expect(free).toHaveAttribute('aria-expanded', 'false')
+
+    await free.click()
+    await expect(free).toHaveAttribute('aria-expanded', 'true')
+    await expect(section.getByText(/No card is needed to start/)).toBeVisible()
+    await cancel.click()
+    await expect(free).toHaveAttribute('aria-expanded', 'false')
+    await expect(cancel).toHaveAttribute('aria-expanded', 'true')
+    await expect(section.getByRole('link', { name: 'Write to us' })).toHaveAttribute('href', '#contact')
+  })
+})
+
+test.describe('pricing page block', () => {
+  test('the billing switch changes the plans and the comparison together, and a plan can be chosen', async ({ page }) => {
+    const card = demo(page, 'pricing-page')
+    await expect(card.getByRole('heading', { name: 'Pay for what the team uses', level: 3 })).toBeVisible()
+    const table = card.getByRole('table', { name: 'Plans compared' })
+    await expect(table.getByRole('columnheader', { name: 'Team $24 / month' })).toBeVisible()
+
+    await card.getByRole('radio', { name: /Yearly/ }).check()
+    await expect(table.getByRole('columnheader', { name: 'Team $20 / month' })).toBeVisible()
+    await expect(table.getByRole('rowheader', { name: /Single sign-on/ })).toBeVisible()
+
+    await card.getByRole('button', { name: 'Try Team free for 14 days' }).click()
+    await expect(readout(page, 'pricing-page')).toHaveText('chose Team, yearly')
+
+    const question = card.getByRole('button', { name: 'What counts as a member?' })
+    await question.click()
+    await expect(card.getByText(/People who only open preview links/)).toBeVisible()
+  })
+})
+
+test.describe('newsletter block', () => {
+  test('checks the address, shows the server error, then confirms in place', async ({ page }) => {
+    const card = demo(page, 'newsletter')
+    const band = card.getByRole('region', { name: 'Get the monthly letter' })
+    const field = band.getByRole('textbox', { name: 'Email' })
+
+    await band.getByRole('button', { name: 'Subscribe' }).click()
+    await expect(field).toHaveAccessibleDescription(/Enter your email address/)
+
+    await field.fill('taken@example.com')
+    await band.getByRole('button', { name: 'Subscribe' }).click()
+    await expect(field).toHaveAccessibleDescription(/already on the list/)
+
+    await field.fill('ada@example.com')
+    await band.getByRole('button', { name: 'Subscribe' }).click()
+    const done = card.getByRole('region', { name: 'Nearly there' })
+    await expect(done.getByRole('status')).toContainText('sent a link to confirm')
+    await done.getByRole('button', { name: 'Use a different address' }).click()
+    await expect(band.getByRole('textbox', { name: 'Email' })).toBeFocused()
+  })
+})
+
+test.describe('contact form block', () => {
+  test('checks every field, sends, and thanks the reader in place', async ({ page }) => {
+    const card = demo(page, 'contact-form')
+    const section = card.getByRole('region', { name: 'Get in touch' })
+    await expect(section.getByRole('link', { name: 'hello@northwind.example' })).toHaveAttribute('href', 'mailto:hello@northwind.example')
+
+    await section.getByRole('button', { name: 'Send message' }).click()
+    await expect(section.getByRole('textbox', { name: 'Name' })).toHaveAccessibleDescription('Enter your name.')
+    await expect(section.getByRole('combobox', { name: 'Topic' })).toHaveAccessibleDescription('Choose what this is about.')
+
+    await section.getByRole('textbox', { name: 'Name' }).fill('Ada Lovelace')
+    await section.getByRole('textbox', { name: 'Email' }).fill('ada@example.com')
+    await section.getByRole('combobox', { name: 'Topic' }).click()
+    await page.getByRole('option', { name: 'Billing' }).click()
+    await section.getByRole('textbox', { name: 'Message' }).fill('Short')
+    await section.getByRole('button', { name: 'Send message' }).click()
+    await expect(section.getByRole('textbox', { name: 'Message' })).toHaveAccessibleDescription('Write at least 10 characters.')
+
+    await section.getByRole('textbox', { name: 'Message' }).fill('Can I pay by invoice each quarter?')
+    await section.getByRole('button', { name: 'Send message' }).click()
+    await expect(section.getByRole('status')).toContainText('Your message is with us')
+    await expect(readout(page, 'contact-form')).toHaveText('sent: Billing from Ada Lovelace')
+    await section.getByRole('button', { name: 'Send another message' }).click()
+    await expect(section.getByRole('textbox', { name: 'Message' })).toBeFocused()
+    await expect(section.getByRole('textbox', { name: 'Name' })).toHaveValue('Ada Lovelace')
+  })
+})
+
+test.describe('inbox block', () => {
+  test('opens a message beside the list, marks it read, searches, and archives to the next one', async ({ page }) => {
+    const card = demo(page, 'inbox')
+    const inbox = card.getByRole('region', { name: 'Inbox', exact: true })
+    await expect(inbox.getByText('2 unread')).toBeVisible()
+    await expect(inbox.getByText('No message open')).toBeVisible()
+
+    await inbox.getByRole('button', { name: /^Unread, Imani Okafor/ }).click()
+    await expect(inbox.getByRole('button', { name: /^Imani Okafor/ })).toHaveAttribute('aria-current', 'true')
+    await expect(inbox.getByRole('article', { name: 'Preview for the spring launch' })).toContainText('leave a comment on the preview')
+    await expect(inbox.getByText('1 unread')).toBeVisible()
+    await expect(inbox.getByRole('button', { name: /^Imani Okafor/ })).toBeVisible()
+    await expect(readout(page, 'inbox')).toHaveText('opened Preview for the spring launch')
+
+    await inbox.getByRole('button', { name: 'Archive' }).click()
+    await expect(readout(page, 'inbox')).toHaveText('archived Preview for the spring launch')
+    await expect(inbox.getByRole('status')).toHaveText('Archived “Preview for the spring launch”.')
+    const next = inbox.getByRole('article', { name: 'Your receipt for November' })
+    await expect(next).toBeVisible()
+    await expect(next.getByRole('heading')).toBeFocused()
+
+    await inbox.getByRole('searchbox', { name: 'Search mail' }).fill('rollback')
+    await expect(inbox.getByRole('list').first().getByRole('button')).toHaveText([/Hana Sato/])
+    await inbox.getByRole('searchbox', { name: 'Search mail' }).fill('zzz')
+    await expect(inbox.getByText('No messages match.')).toBeVisible()
+  })
+
+  test('when narrow, the list and the message take turns, and focus follows', async ({ page }) => {
+    const card = demo(page, 'inbox')
+    const inbox = card.getByRole('region', { name: 'Inbox, narrow' })
+    await expect(inbox.getByRole('separator')).toHaveCount(0)
+    await inbox.getByRole('button', { name: /Tomás Reyes/ }).click()
+    const message = inbox.getByRole('article', { name: 'Re: moving the shop over' })
+    await expect(message.getByRole('heading')).toBeFocused()
+    await expect(inbox.getByRole('button', { name: /Tomás Reyes/ })).toHaveCount(0)
+
+    await message.getByRole('button', { name: 'Inbox' }).click()
+    await expect(inbox.getByRole('button', { name: /Tomás Reyes/ })).toBeFocused()
+  })
+})
+
+test.describe('chat app block', () => {
+  test('opens a conversation, clears its unread count, and sends a message that is then delivered', async ({ page }) => {
+    const card = demo(page, 'chat-app')
+    const imani = card.getByRole('button', { name: /Imani Okafor.*2 unread/ })
+    await imani.click()
+    await expect(card.getByRole('button', { name: /Imani Okafor/ })).not.toContainText('unread')
+    await expect(card.getByRole('heading', { name: 'Imani Okafor', level: 4 })).toBeVisible()
+
+    const thread = card.getByRole('log', { name: 'Conversation with Imani Okafor' })
+    await expect(thread.getByRole('listitem')).toHaveCount(4)
+    const box = card.getByRole('textbox', { name: 'Message to Imani Okafor' })
+    await expect(box).toBeFocused()
+    await box.fill('Looks fixed, thank you!')
+    await page.keyboard.press('Enter')
+    await expect(thread.getByRole('listitem')).toHaveCount(5)
+    await expect(thread.getByRole('listitem').last()).toContainText('Looks fixed, thank you!')
+    await expect(thread.getByRole('listitem').last()).toContainText('Sent')
+    await expect(card.getByRole('button', { name: /Imani Okafor/ })).toContainText('You: Looks fixed')
+
+    await card.getByRole('button', { name: /Launch team/ }).click()
+    await expect(card.getByRole('log', { name: 'Conversation with Launch team' })).toContainText('Hana Sato')
+  })
+})
+
+test.describe('onboarding block', () => {
+  test('checks each step before moving on, moves focus to each step, and sums up at the end', async ({ page }) => {
+    const card = demo(page, 'onboarding')
+    const steps = card.getByRole('list', { name: 'Setup progress' })
+    await expect(steps.getByRole('listitem').nth(0)).toHaveAttribute('aria-current', 'step')
+
+    await card.getByRole('button', { name: 'Continue' }).click()
+    const name = card.getByRole('textbox', { name: 'Your name' })
+    await expect(name).toHaveAccessibleDescription('Enter your name.')
+    await expect(name).toBeFocused()
+    await name.fill('Ada Lovelace')
+    await card.getByRole('combobox', { name: 'What do you do?' }).click()
+    await page.getByRole('option', { name: 'Founder' }).click()
+    await card.getByRole('button', { name: 'Continue' }).click()
+
+    await expect(card.getByRole('heading', { name: 'Tell us about your team', level: 3 })).toBeFocused()
+    await card.getByRole('textbox', { name: 'Team name' }).fill('Analytical Engines')
+    await card.getByRole('button', { name: 'Continue' }).click()
+    await expect(card.getByRole('radiogroup', { name: /How many people/ })).toHaveAccessibleDescription('Choose how many people will use it.')
+    await card.getByRole('radio', { name: '2 to 10 people' }).check()
+    await card.getByRole('button', { name: 'Continue' }).click()
+
+    await expect(card.getByRole('heading', { name: 'What would you like to do first?' })).toBeFocused()
+    await card.getByRole('button', { name: 'Continue' }).click()
+    await expect(card.getByText('Choose at least one, so we know where to start you.')).toBeVisible()
+    await card.getByRole('checkbox', { name: /See who visits/ }).check()
+    await card.getByRole('checkbox', { name: /Store files/ }).check()
+    await card.getByRole('button', { name: 'Continue' }).click()
+
+    await expect(card.getByRole('heading', { name: 'You are all set' })).toBeFocused()
+    await expect(card.getByRole('definition')).toHaveText(['Ada Lovelace', 'Founder', 'Analytical Engines, 2 to 10 people', 'See who visits, Store files', 'Yes'])
+
+    // A finished step can be pressed to go back to it, with its answers kept.
+    await steps.getByRole('button', { name: /Your team/ }).click()
+    await expect(card.getByRole('textbox', { name: 'Team name' })).toHaveValue('Analytical Engines')
+    await card.getByRole('button', { name: 'Continue' }).click()
+    await card.getByRole('button', { name: 'Continue' }).click()
+    await card.getByRole('button', { name: 'Go to Northwind' }).click()
+    await expect(readout(page, 'onboarding')).toHaveText('done: Ada Lovelace, 2-10, analytics + storage')
+  })
+})
+
+test.describe('profile block', () => {
+  test('shows who they are, follows with a count that moves, and switches tabs', async ({ page }) => {
+    const card = demo(page, 'profile')
+    const profile = card.getByRole('article', { name: 'Imani Okafor' })
+    await expect(profile.getByRole('heading', { name: 'Imani Okafor', level: 3 })).toBeVisible()
+    await expect(profile.getByRole('link', { name: 'ferngrove.example' })).toHaveAttribute('href', 'https://ferngrove.example')
+    await expect(profile.getByRole('definition').nth(1)).toHaveText('1.3K')
+
+    const follow = profile.getByRole('button', { name: 'Follow' })
+    await expect(follow).toHaveAttribute('aria-pressed', 'false')
+    await follow.click()
+    await expect(profile.getByRole('button', { name: 'Following' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(readout(page, 'profile')).toHaveText('following')
+
+    await expect(profile.getByRole('heading', { name: /contributions in the last year/, level: 4 })).toBeVisible()
+    await expect(profile.getByRole('grid', { name: 'Contributions in the last year' })).toBeVisible()
+    await expect(profile.getByRole('link', { name: /kiln-shop/ })).toBeVisible()
+
+    await profile.getByRole('tab', { name: 'Projects' }).click()
+    await expect(profile.getByRole('heading', { name: 'All projects', level: 4 })).toBeVisible()
+    await expect(profile.getByRole('tabpanel').getByRole('link')).toHaveText(['kiln-shop', 'quiet-analytics', 'plan-viewer', 'redirect-check'])
+  })
+})
