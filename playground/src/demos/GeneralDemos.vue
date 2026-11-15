@@ -488,11 +488,11 @@ function openPicture(index: number) {
 
   <Demo name="banner" title="Banner" description="A strip across the top of a page for news or a warning, in five tones, that can be closed.">
     <div class="stack" style="max-width: none">
-      <Banner v-model:open="demoBannerOpen" variant="info" dismissible>
+      <Banner v-model:open="demoBannerOpen" variant="info" dismissible label="Maintenance notice">
         Scheduled maintenance on Sunday from 02:00 to 03:00 UTC.
         <template #action><a href="#maintenance">Details</a></template>
       </Banner>
-      <Banner variant="warning">Your trial ends in 3 days.</Banner>
+      <Banner variant="warning" label="Trial notice">Your trial ends in 3 days.</Banner>
       <Button v-if="!demoBannerOpen" variant="outline" size="sm" @click="demoBannerOpen = true">Show the banner again</Button>
     </div>
   </Demo>
