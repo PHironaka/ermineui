@@ -24,10 +24,14 @@ import { SignUp } from '../../../registry/blocks/sign-up'
 import { Testimonials } from '../../../registry/blocks/testimonials'
 import { SiteFooter } from '../../../registry/blocks/site-footer'
 import { SiteHeader } from '../../../registry/blocks/site-header'
+import { TeamMembers } from '../../../registry/blocks/team-members'
 import { Button } from '../../../registry/ui/button'
 import { SegmentedControl, SegmentedControlItem } from '../../../registry/ui/segmented-control'
 import Demo from '../Demo.vue'
 import heroVideo from '../assets/hero-sample.webm'
+
+// Team members
+const teamEvent = ref('nothing yet')
 
 // Pricing page
 const pricingEvent = ref('no plan chosen')
@@ -372,6 +376,20 @@ const searched = ref('nothing searched')
   <Demo name="changelog" title="Block: Changelog" description="Releases newest first along a line, each with its date, version, a summary and changes marked new, improved or fixed. The filter shows one kind at a time." wide>
     <div class="stack" style="width: 100%; max-width: 52rem">
       <Changelog title-as="h3" />
+    </div>
+  </Demo>
+
+  <Demo name="team-members" title="Block: Team members" description="Invite people by email with a role, change what each member can do, remove someone after a confirmation, and resend or cancel invites that are still waiting." wide>
+    <div class="stack" style="width: 100%; max-width: 48rem">
+      <TeamMembers
+        title-as="h3"
+        @invite="(invite) => (teamEvent = `invited ${invite.email} as ${invite.role}`)"
+        @change-role="(member, role) => (teamEvent = `${member.id} → ${role}`)"
+        @remove="(member) => (teamEvent = `removed ${member.id}`)"
+        @resend="(invite) => (teamEvent = `resent to ${invite.email}`)"
+        @revoke="(invite) => (teamEvent = `cancelled ${invite.email}`)"
+      />
+      <p class="readout">{{ teamEvent }}</p>
     </div>
   </Demo>
 </template>
