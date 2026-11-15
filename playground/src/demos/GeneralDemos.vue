@@ -29,6 +29,13 @@ import { TableOfContents } from '../../../registry/ui/table-of-contents'
 import { ThemeToggle, useTheme } from '../../../registry/ui/theme-toggle'
 import { Toolbar, ToolbarButton, ToolbarSeparator } from '../../../registry/ui/toolbar'
 import Demo from '../Demo.vue'
+import { Banner } from '../../../registry/ui/banner'
+import { BottomNav, BottomNavItem } from '../../../registry/ui/bottom-nav'
+import { Countdown } from '../../../registry/ui/countdown'
+import { DescriptionItem, DescriptionList } from '../../../registry/ui/description-list'
+import { Lightbox, type LightboxImage } from '../../../registry/ui/lightbox'
+import { OfflineBanner } from '../../../registry/ui/offline-banner'
+import { Status } from '../../../registry/ui/status'
 
 // Idle screen. Off until asked for, so the playground does not cover itself while someone reads it.
 const idleWatching = ref(false)
@@ -250,10 +257,38 @@ onBeforeUnmount(() => {
   clearTimeout(replyTimer)
   if (tone.value) URL.revokeObjectURL(tone.value)
 })
+
+// Banner
+const demoBannerOpen = ref(true)
+
+// Bottom nav: shown in place here, not pinned to the window.
+const tab = ref('home')
+
+// Countdown: to the next whole hour, three hours on.
+const launchAt = (() => {
+  const at = new Date()
+  at.setHours(at.getHours() + 3, 0, 0, 0)
+  return at.toISOString()
+})()
+
+// Lightbox: three pictures drawn as SVG, so the demo needs no files.
+const picture = (sky: string, ground: string, label: string) =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 533"><rect width="800" height="533" fill="${sky}"/><path d="M0 380 Q200 300 400 360 T800 340 V533 H0Z" fill="${ground}"/><text x="40" y="80" font-family="sans-serif" font-size="36" fill="white">${label}</text></svg>`)}`
+const gallery: LightboxImage[] = [
+  { src: picture('#0ea5e9', '#166534', 'Harbour'), alt: 'The harbour at noon, under a clear sky' },
+  { src: picture('#f97316', '#7c2d12', 'Dunes'), alt: 'Sand dunes at sunset' },
+  { src: picture('#6366f1', '#1e1b4b', 'Ridge'), alt: 'A mountain ridge at dusk' },
+]
+const lightboxOpen = ref(false)
+const lightboxIndex = ref(1)
+function openPicture(index: number) {
+  lightboxIndex.value = index
+  lightboxOpen.value = true
+}
 </script>
 
 <template>
-  <Demo name="phone-input" title="Phone input and Password strength" description="A calling code and a number as one international value, laid out the way that country writes it; and a bar and a word for how strong a password is, with the rules ticked off.">
+  <Demo name="phone-input" also="password-strength" title="Phone input and Password strength" description="A calling code and a number as one international value, laid out the way that country writes it; and a bar and a word for how strong a password is, with the rules ticked off.">
     <div class="stack">
       <div class="field">
         <Label for="phone-demo">Phone</Label>
@@ -268,7 +303,7 @@ onBeforeUnmount(() => {
     </div>
   </Demo>
 
-  <Demo name="toolbar" title="Toolbar and Meter" description="A row of controls that takes one stop in the tab order, with the arrow keys moving between them; and a bar for a reading in a known range that changes colour past the levels you call low and high.">
+  <Demo name="toolbar" also="meter" title="Toolbar and Meter" description="A row of controls that takes one stop in the tab order, with the arrow keys moving between them; and a bar for a reading in a known range that changes colour past the levels you call low and high.">
     <div class="stack">
       <Toolbar label="Text alignment">
         <ToolbarButton label="Align left" :pressed="align === 'left'" @click="align = 'left'">
@@ -343,7 +378,7 @@ onBeforeUnmount(() => {
     </div>
   </Demo>
 
-  <Demo name="notification-center" title="Notification centre and Marquee" description="A bell with a count of what is unread, opening a list that marks each one read as it is pressed; and a row of names drifting past in a loop, with a pause button, that stands still when motion is reduced.">
+  <Demo name="notification-center" also="marquee" title="Notification centre and Marquee" description="A bell with a count of what is unread, opening a list that marks each one read as it is pressed; and a row of names drifting past in a loop, with a pause button, that stands still when motion is reduced.">
     <div class="stack">
       <div class="row">
         <NotificationCenter v-model:items="notifications" @select="notificationEvent = `opened: ${$event.title}`" @read-all="notificationEvent = 'all marked as read'">
@@ -358,7 +393,7 @@ onBeforeUnmount(() => {
     </div>
   </Demo>
 
-  <Demo name="json-viewer" title="JSON viewer and Diff viewer" description="Any value as a tree you can open and close; and two versions of a text compared line by line, in one column or side by side." wide>
+  <Demo name="json-viewer" also="diff-viewer" title="JSON viewer and Diff viewer" description="Any value as a tree you can open and close; and two versions of a text compared line by line, in one column or side by side." wide>
     <div class="stack" style="max-width: 44rem">
       <JsonViewer :value="payload" label="Order" :expand-depth="1" />
       <div class="row-between">
@@ -448,6 +483,87 @@ onBeforeUnmount(() => {
       </div>
       <p class="readout">{{ idleEvent }}</p>
       <IdleScreen v-model:open="idleOpen" :timeout="10_000" :disabled="!idleWatching" @resume="idleBack" />
+    </div>
+  </Demo>
+
+  <Demo name="banner" title="Banner" description="A strip across the top of a page for news or a warning, in five tones, that can be closed.">
+    <div class="stack" style="max-width: none">
+      <Banner v-model:open="demoBannerOpen" variant="info" dismissible>
+        Scheduled maintenance on Sunday from 02:00 to 03:00 UTC.
+        <template #action><a href="#maintenance">Details</a></template>
+      </Banner>
+      <Banner variant="warning">Your trial ends in 3 days.</Banner>
+      <Button v-if="!demoBannerOpen" variant="outline" size="sm" @click="demoBannerOpen = true">Show the banner again</Button>
+    </div>
+  </Demo>
+
+  <Demo name="bottom-nav" title="Bottom nav" description="The tab bar along the bottom of a phone app: icons with labels, the current one marked, and a count where needed. Pinned to the window in an app; in place here.">
+    <div class="stack">
+      <BottomNav :fixed="false" label="App sections">
+        <BottomNavItem label="Home" href="#bottom-nav" :current="tab === 'home'" @click="tab = 'home'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z" /></svg>
+        </BottomNavItem>
+        <BottomNavItem label="Search" href="#bottom-nav" :current="tab === 'search'" @click="tab = 'search'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        </BottomNavItem>
+        <BottomNavItem label="Cart" href="#bottom-nav" :current="tab === 'cart'" :badge="2" badge-label="items in cart" @click="tab = 'cart'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1" /><circle cx="18" cy="20" r="1" /><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 7H6" /></svg>
+        </BottomNavItem>
+        <BottomNavItem label="Account" href="#bottom-nav" :current="tab === 'account'" @click="tab = 'account'">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+        </BottomNavItem>
+      </BottomNav>
+      <p class="readout">tab: {{ tab }}</p>
+    </div>
+  </Demo>
+
+  <Demo name="countdown" title="Countdown" description="Hours, minutes and seconds to a moment, read out as words on request rather than every second.">
+    <div class="stack">
+      <Countdown :to="launchAt" label="Time until the sale starts" done-text="The sale has started" />
+    </div>
+  </Demo>
+
+  <Demo name="description-list" title="Description list" description="Labels and their values, in rows with a line between them or stacked in columns.">
+    <div class="stack" style="max-width: 32rem">
+      <DescriptionList>
+        <DescriptionItem label="Project">northwind-storefront</DescriptionItem>
+        <DescriptionItem label="Framework">Nuxt 4</DescriptionItem>
+        <DescriptionItem label="Region">Frankfurt (fra1)</DescriptionItem>
+        <DescriptionItem label="Last deploy">12 minutes ago, by Farah</DescriptionItem>
+      </DescriptionList>
+      <DescriptionList layout="stacked" :columns="3">
+        <DescriptionItem label="Requests">1.2M</DescriptionItem>
+        <DescriptionItem label="Errors">0.04%</DescriptionItem>
+        <DescriptionItem label="P95">182 ms</DescriptionItem>
+      </DescriptionList>
+    </div>
+  </Demo>
+
+  <Demo name="lightbox" title="Lightbox" description="Pictures opened over the page one at a time, with arrows, a count, and Escape to close.">
+    <div class="stack">
+      <ul class="lightbox-thumbs">
+        <li v-for="(image, index) in gallery" :key="image.src">
+          <button type="button" :aria-label="`Open ${image.alt}`" @click="openPicture(index + 1)"><img :src="image.src" alt="" /></button>
+        </li>
+      </ul>
+      <Lightbox v-model:open="lightboxOpen" v-model="lightboxIndex" :images="gallery" label="Trip photos" />
+    </div>
+  </Demo>
+
+  <Demo name="offline-banner" title="Offline banner" description="Says so when the connection drops, and confirms when it comes back. Nothing shows while you are online: turn off your connection to see it.">
+    <div class="stack">
+      <OfflineBanner />
+      <p class="hint">Online now, so the banner is hidden.</p>
+    </div>
+  </Demo>
+
+  <Demo name="status" title="Status" description="A dot and a word for how something is doing, in five tones, with a pulse for something under way.">
+    <div class="stack">
+      <Status tone="success">Ready</Status>
+      <Status tone="info" pulse>Building</Status>
+      <Status tone="warning">Queued</Status>
+      <Status tone="danger">Failed</Status>
+      <Status>Cancelled</Status>
     </div>
   </Demo>
 </template>

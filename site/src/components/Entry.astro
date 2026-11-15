@@ -49,6 +49,25 @@ const copied =
     </div>
   </header>
 
+  {
+    entry.demoName && (
+      <section class="example" aria-labelledby="example">
+        <div class="example-head">
+          <h2 id="example">Example</h2>
+          <a class="muted" href={entry.demo}>Open in the playground</a>
+        </div>
+        <!-- The playground, showing only this demo. It says how tall it is, and takes the site's colour theme. -->
+        <iframe
+          class="example-frame"
+          src={`/playground/?embed=${entry.demoName}`}
+          title={`Example: ${entry.title}`}
+          loading="lazy"
+          data-ermine-embed={entry.demoName}
+        />
+      </section>
+    )
+  }
+
   <div class="prose">
     <h2 id="install">Install</h2>
     <p>
@@ -114,7 +133,53 @@ const copied =
   </nav>
 </div>
 
+<script>
+  // Fit each example's frame to its demo, and keep it in the site's colour theme.
+  const frames = () => [...document.querySelectorAll<HTMLIFrameElement>('iframe[data-ermine-embed]')]
+  const sendTheme = (frame: HTMLIFrameElement) => {
+    const root = document.documentElement
+    frame.contentWindow?.postMessage({ type: 'ermine-theme', base: root.dataset.base, accent: root.dataset.accent }, location.origin)
+  }
+  for (const frame of frames()) frame.addEventListener('load', () => sendTheme(frame))
+  window.addEventListener('message', (event) => {
+    if (event.origin !== location.origin || event.data?.type !== 'ermine-embed-height') return
+    const frame = frames().find((candidate) => candidate.contentWindow === event.source)
+    // Very tall demos scroll inside their frame rather than running on for screens.
+    if (frame) frame.style.height = `${Math.min(Math.max(event.data.height, 120), 1200)}px`
+  })
+  new MutationObserver(() => frames().forEach(sendTheme)).observe(document.documentElement, { attributeFilter: ['data-base', 'data-accent'] })
+</script>
+
 <style>
+  .example {
+    max-width: 64rem;
+    margin-top: 3rem;
+  }
+  .example-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .example-head h2 {
+    margin: 0 0 1rem;
+    font-size: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .example-head a {
+    font-size: 0.875rem;
+  }
+  .example-frame {
+    display: block;
+    width: 100%;
+    height: 22rem;
+    border: 1px solid var(--er-border);
+    border-radius: 0.875rem;
+    background: var(--er-background);
+    color-scheme: light dark;
+  }
   .crumbs {
     display: flex;
     gap: 0.5rem;

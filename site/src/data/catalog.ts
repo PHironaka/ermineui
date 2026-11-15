@@ -46,6 +46,8 @@ export interface CatalogEntry {
   example?: string
   /** Where to see it running in the playground. */
   demo?: string
+  /** The playground section that shows it, to embed on its page: `/playground/?embed=<name>`. */
+  demoName?: string
   href: string
 }
 
@@ -121,16 +123,24 @@ function exampleFor(name: string, title: string, tags: string[]) {
 // shares a section with others (the spinner sits in the progress demo), to the first section that uses its tag.
 const demoSources = import.meta.glob('../../../playground/src/demos/*.vue', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 const demos = [playgroundApp, ...Object.values(demoSources)].flatMap((source) =>
-  [...source.matchAll(/<Demo name="([a-z-]+)"[\s\S]*?<\/Demo>/g)].map((match) => ({ name: match[1]!, body: match[0] })),
+  [...source.matchAll(/<Demo name="([a-z-]+)"(?: also="([a-z -]+)")?[\s\S]*?<\/Demo>/g)].map((match) => ({
+    name: match[1]!,
+    also: match[2]?.split(' ') ?? [],
+    body: match[0],
+  })),
 )
 function demoFor(name: string, tags: string[]) {
   const main = tags.find((tag) => /^[A-Z]/.test(tag))
-  const found = demos.find((demo) => demo.name === name) ?? (main ? demos.find((demo) => new RegExp(`<${main}[\\s>/]`).test(demo.body)) : undefined)
-  return found ? `/playground/#${found.name}` : undefined
+  return (
+    demos.find((demo) => demo.name === name) ??
+    demos.find((demo) => demo.also.includes(name)) ??
+    (main ? demos.find((demo) => new RegExp(`<${main}[\\s>/]`).test(demo.body)) : undefined)
+  )
 }
 
 function entry(kind: 'component' | 'block', name: string, item: RegistryEntry): CatalogEntry {
   const exported = exportsOf(item.files)
+  const demo = demoFor(name, exported)
   return {
     kind,
     name,
@@ -141,7 +151,8 @@ function entry(kind: 'component' | 'block', name: string, item: RegistryEntry): 
     components: item.components,
     exports: exported,
     example: exampleFor(name, describe(item.description).title, exported),
-    demo: demoFor(name, exported),
+    demo: demo ? `/playground/#${demo.name}` : undefined,
+    demoName: demo?.name,
     href: `/${kind === 'block' ? 'blocks' : 'components'}/${name}/`,
   }
 }

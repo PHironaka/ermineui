@@ -12,6 +12,12 @@ import { ShippingMethod, type ShippingMethodOption } from '../../../registry/ui/
 import { SizeGuide, findSize, type SizeGuideRow, type SizeUnit } from '../../../registry/ui/size-guide'
 import { WishlistButton } from '../../../registry/ui/wishlist-button'
 import Demo from '../Demo.vue'
+import { AddressForm, emptyAddress, type Address } from '../../../registry/ui/address-form'
+import { PaymentCardInput, emptyCard, type PaymentCard } from '../../../registry/ui/payment-card-input'
+import { PromoCode } from '../../../registry/ui/promo-code'
+import { RatingBreakdown } from '../../../registry/ui/rating-breakdown'
+import { Review } from '../../../registry/ui/review'
+import { StockIndicator } from '../../../registry/ui/stock-indicator'
 
 // Stand-in pictures drawn as SVG, so the demos need no image files and no network.
 const picture = (background: string, shape: string) =>
@@ -91,10 +97,35 @@ const sizeRows: SizeGuideRow[] = [
   { size: 'XL', measurements: { chest: [116, 121], waist: [101, 106], hips: [116, 121] } },
 ]
 const sizeUnit = ref<SizeUnit>('cm')
+
+// Address form and payment card: each checked by the form it sits in.
+const address = ref<Address>(emptyAddress())
+const addressForm = ref<InstanceType<typeof AddressForm> | null>(null)
+const addressResult = ref('not checked')
+const card = ref<PaymentCard>(emptyCard())
+const cardForm = ref<InstanceType<typeof PaymentCardInput> | null>(null)
+const cardResult = ref('not checked')
+
+// Promo code: SAVE10 works; anything else is turned down, after a pretend check.
+const promoApplied = ref<string>()
+const promoError = ref<string>()
+const promoLoading = ref(false)
+function applyPromo(code: string) {
+  promoError.value = undefined
+  promoLoading.value = true
+  setTimeout(() => {
+    promoLoading.value = false
+    if (code.toUpperCase() === 'SAVE10') promoApplied.value = 'SAVE10'
+    else promoError.value = `${code} is not a code we know, or it has expired.`
+  }, 300)
+}
+
+// Rating breakdown: counts for 1 to 5 stars.
+const ratingFilter = ref<number>()
 </script>
 
 <template>
-  <Demo name="quantity-stepper" title="Quantity stepper, Wishlist button, Segmented control" description="A compact count whose minus turns into a bin at one, a heart that fills when something is saved, and one choice from a few in a single track.">
+  <Demo name="quantity-stepper" also="segmented-control wishlist-button" title="Quantity stepper, Wishlist button, Segmented control" description="A compact count whose minus turns into a bin at one, a heart that fills when something is saved, and one choice from a few in a single track.">
     <div class="stack">
       <div class="row">
         <QuantityStepper v-if="!stepperRemoved" v-model="quantity" :max="5" removable label="Quantity of Stoneware mug" remove-label="Remove Stoneware mug" @remove="stepperRemoved = true" />
@@ -116,7 +147,7 @@ const sizeUnit = ref<SizeUnit>('cm')
     </div>
   </Demo>
 
-  <Demo name="shipping-method" title="Shipping method and Order tracker" description="Ways to deliver as cards to pick from, each with when it arrives and what it costs; and where a parcel has got to, as a line that fills.">
+  <Demo name="shipping-method" also="order-tracker" title="Shipping method and Order tracker" description="Ways to deliver as cards to pick from, each with when it arrives and what it costs; and where a parcel has got to, as a line that fills.">
     <div class="stack">
       <ShippingMethod v-model="shipping" :methods="shippingMethods" />
       <Separator />
@@ -168,6 +199,52 @@ const sizeUnit = ref<SizeUnit>('cm')
     <div class="stack">
       <SizeGuide v-model:unit="sizeUnit" :measures="sizeMeasures" :sizes="sizeRows" selected="M" caption="Shirt sizes" />
       <p class="readout">units: {{ sizeUnit }} · a 98 cm chest is size {{ findSize(sizeRows, 'chest', 98) }}</p>
+    </div>
+  </Demo>
+
+  <Demo name="address-form" title="Address form" description="Name, two address lines, town, region, postcode and country, with the autocomplete hints browsers use to fill in a saved address.">
+    <form class="stack" style="max-width: 28rem" novalidate @submit.prevent="addressResult = addressForm?.validate() ? 'ready to use' : 'something is missing'">
+      <AddressForm ref="addressForm" v-model="address" :countries="['United Kingdom', 'Ireland', 'United States', 'Canada']" />
+      <Button type="submit">Save address</Button>
+      <p class="readout">address: {{ addressResult }}</p>
+    </form>
+  </Demo>
+
+  <Demo name="payment-card-input" title="Payment card input" description="Card number spaced as it is typed, with the brand worked out and the number checked; expiry and security code too.">
+    <form class="stack" style="max-width: 24rem" novalidate @submit.prevent="cardResult = cardForm?.validate() ? 'card looks right' : 'check the card'">
+      <PaymentCardInput ref="cardForm" v-model="card" />
+      <Button type="submit">Pay</Button>
+      <p class="readout">card: {{ cardResult }}</p>
+    </form>
+  </Demo>
+
+  <Demo name="promo-code" title="Promo code" description="A field for a discount code that shows it once applied, with a way to take it off. Try SAVE10.">
+    <div class="stack">
+      <PromoCode :applied="promoApplied" :error="promoError" :loading="promoLoading" @apply="applyPromo" @remove="promoApplied = undefined" />
+      <p class="readout">applied: {{ promoApplied ?? 'none' }}</p>
+    </div>
+  </Demo>
+
+  <Demo name="stock-indicator" title="Stock indicator" description="Whether something can be bought, and a nudge when only a few are left.">
+    <div class="stack">
+      <StockIndicator :quantity="40" />
+      <StockIndicator :quantity="3" />
+      <StockIndicator :quantity="0" />
+    </div>
+  </Demo>
+
+  <Demo name="rating-breakdown" title="Rating breakdown" description="How many reviews gave each number of stars, as bars. Pressing a row can filter the reviews to it.">
+    <div class="stack">
+      <RatingBreakdown v-model="ratingFilter" :counts="[4, 6, 18, 61, 143]" selectable label="Customer ratings" />
+      <p class="readout">showing: {{ ratingFilter ? `${ratingFilter} stars` : 'all reviews' }}</p>
+    </div>
+  </Demo>
+
+  <Demo name="review" title="Review" description="One customer's review: stars, a title, who wrote it and when, and the text.">
+    <div class="stack" style="max-width: 32rem">
+      <Review author="Lena S." :rating="4" title="Holds heat for ages" date="2026-10-21" verified title-as="h3">
+        The mug keeps coffee hot through a long call. The glaze chipped a little on the rim after a month in the dishwasher.
+      </Review>
     </div>
   </Demo>
 </template>

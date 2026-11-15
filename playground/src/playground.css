@@ -570,3 +570,60 @@ body {
   font-family: var(--er-font-mono);
   font-size: 0.8125rem;
 }
+
+/* Embedded in a page of the website: the one demo fills the frame, with no page around it. */
+[data-embedded] body {
+  background: transparent;
+}
+
+[data-embedded] .page {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+[data-embedded] .demos {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+[data-embedded] .demo {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Lightbox demo thumbnails */
+.lightbox-thumbs {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lightbox-thumbs button {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--er-border);
+  border-radius: var(--er-radius-md);
+  background: none;
+  cursor: zoom-in;
+}
+
+.lightbox-thumbs img {
+  display: block;
+  width: 7rem;
+  height: 4.5rem;
+  object-fit: cover;
+}
+
+.lightbox-thumbs button:focus-visible {
+  outline: 2px solid var(--er-ring);
+  outline-offset: 2px;
+}
+
+/* The readouts echo values for the playground's tests; on the website they would read as debugging. */
+[data-embedded] .readout {
+  display: none;
+}

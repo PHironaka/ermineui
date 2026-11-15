@@ -159,6 +159,7 @@ import GeneralDemos from './demos/GeneralDemos.vue'
 import MobileDemos from './demos/MobileDemos.vue'
 import ShopDemos from './demos/ShopDemos.vue'
 import UtilityDemos from './demos/UtilityDemos.vue'
+import { embedded } from './embed'
 
 // Theme: follows the system until the visitor picks one. Read after mount, so the page can also be rendered on a server.
 const theme = ref<'light' | 'dark'>('light')
@@ -204,6 +205,26 @@ onMounted(() => {
     { immediate: true },
   )
 })
+
+// Embedded in the website: take the site's colour theme (on load, and as it changes there), and say how tall the
+// demo is, so its frame can fit it. Messages are only taken from, and sent to, the same site.
+if (embedded) {
+  const query = new URLSearchParams(location.search)
+  baseTheme.value = query.get('base') ?? 'neutral'
+  accentTheme.value = query.get('accent') ?? 'mono'
+  document.documentElement.dataset.embedded = ''
+  onMounted(() => {
+    window.addEventListener('message', (event) => {
+      if (event.origin !== location.origin || event.data?.type !== 'ermine-theme') return
+      baseTheme.value = event.data.base ?? 'neutral'
+      accentTheme.value = event.data.accent ?? 'mono'
+    })
+    const page = document.querySelector('.page')!
+    new ResizeObserver(() => {
+      window.parent.postMessage({ type: 'ermine-embed-height', name: embedded, height: Math.ceil(page.getBoundingClientRect().height) }, location.origin)
+    }).observe(page)
+  })
+}
 
 // Button: loading
 const saving = ref(false)
@@ -891,14 +912,14 @@ function undoable() {
 </script>
 
 <template>
-  <Banner v-model:open="bannerOpen" variant="info" dismissible>
+  <Banner v-if="!embedded" v-model:open="bannerOpen" variant="info" dismissible>
     Ermine now has 156 components and 40 blocks.
     <template #action><a href="#navigation-menu">See what is new</a></template>
   </Banner>
-  <OfflineBanner />
-  <ScrollProgress />
+  <OfflineBanner v-if="!embedded" />
+  <ScrollProgress v-if="!embedded" />
   <div class="page">
-    <header class="topbar">
+    <header v-if="!embedded" class="topbar">
       <div class="brand"><span class="brand-mark" aria-hidden="true" /> Ermine UI</div>
       <div class="row">
         <Badge variant="outline">v0.6.1</Badge>
@@ -947,7 +968,7 @@ function undoable() {
       </div>
     </header>
 
-    <section class="intro" aria-label="Introduction">
+    <section v-if="!embedded" class="intro" aria-label="Introduction">
       <h1>Vue components you copy in and own.</h1>
       <p>
         156 accessible components and 40 blocks for Vue, Nuxt and Astro. Plain CSS and variables, no styling framework, no
@@ -975,7 +996,7 @@ function undoable() {
         <Button variant="outline" size="icon" aria-label="Refresh" :loading="saving" @click="save"><Icon name="refresh" /></Button>
       </Demo>
 
-      <Demo name="navigation-menu" title="Navigation menu and Menubar" description="A site's main links with panels that open on hover or click, and an application-style menu bar." wide>
+      <Demo name="navigation-menu" also="menubar" title="Navigation menu and Menubar" description="A site's main links with panels that open on hover or click, and an application-style menu bar." wide>
         <div class="stack" style="justify-items: center; max-width: none">
           <NavigationMenu label="Site">
             <NavigationMenuItem>
@@ -1070,7 +1091,7 @@ function undoable() {
         </div>
       </Demo>
 
-      <Demo name="share-button" title="Share button and QR code" description="The device's own share sheet where there is one, a copied link where there is not, and a code to scan generated in the page.">
+      <Demo name="share-button" also="qr-code" title="Share button and QR code" description="The device's own share sheet where there is one, a copied link where there is not, and a code to scan generated in the page.">
         <div class="stack">
           <div class="field">
             <Label for="share-url">Link</Label>
@@ -1097,7 +1118,7 @@ function undoable() {
         </div>
       </Demo>
 
-      <Demo name="scroll-progress" title="Scroll progress, Reveal, Count up" description="The thin bar at the very top of this page fills as you scroll. Below, items appear as they come into view and numbers run up to their value.">
+      <Demo name="scroll-progress" also="reveal count-up" title="Scroll progress, Reveal, Count up" description="The thin bar at the very top of this page fills as you scroll. Below, items appear as they come into view and numbers run up to their value.">
         <div class="stack">
           <div class="stat-row">
             <Card v-reveal><CardContent><Stat label="Deployments" :value="21480" count-up /></CardContent></Card>
@@ -1109,7 +1130,7 @@ function undoable() {
         </div>
       </Demo>
 
-      <Demo name="wake-lock" title="Wake lock, Fullscreen, Notification prompt, Offline banner" description="Small wrappers around one browser feature each. Each hides itself where the browser cannot do it.">
+      <Demo name="wake-lock" also="fullscreen notification-prompt" title="Wake lock, Fullscreen, Notification prompt, Offline banner" description="Small wrappers around one browser feature each. Each hides itself where the browser cannot do it.">
         <div class="stack">
           <div class="row">
             <WakeLockToggle v-model="keepAwake" />
@@ -1289,7 +1310,7 @@ function undoable() {
         </div>
       </Demo>
 
-      <Demo name="multi-select" title="Multi-select and Number input" description="Several choices as removable tags, and a number with minus and plus buttons.">
+      <Demo name="multi-select" also="number-input" title="Multi-select and Number input" description="Several choices as removable tags, and a number with minus and plus buttons.">
         <div class="stack">
           <div class="field">
             <Label for="notify-regions">Alert me about</Label>
@@ -1323,7 +1344,7 @@ function undoable() {
         </div>
       </Demo>
 
-      <Demo name="input-group" title="Input group, Tags input, Toggle" description="Inputs with something before or after, ready-made password and search fields, free-form tags, and a button that stays pressed.">
+      <Demo name="input-group" also="tags-input toggle" title="Input group, Tags input, Toggle" description="Inputs with something before or after, ready-made password and search fields, free-form tags, and a button that stays pressed.">
         <div class="stack">
           <div class="field">
             <Label for="amount">Monthly budget</Label>
@@ -1354,7 +1375,7 @@ function undoable() {
         </div>
       </Demo>
 
-      <Demo name="time-picker" title="Time picker, Date-time picker, Colour picker" description="Times at regular steps, a date and time as one value, and a colour by dragging, hue, preset or hex code.">
+      <Demo name="time-picker" also="date-time-picker color-picker" title="Time picker, Date-time picker, Colour picker" description="Times at regular steps, a date and time as one value, and a colour by dragging, hue, preset or hex code.">
         <div class="stack">
           <div class="field" style="max-width: 12rem">
             <Label for="standup">Daily stand-up</Label>
@@ -1372,7 +1393,7 @@ function undoable() {
         </div>
       </Demo>
 
-      <Demo name="pin-input" title="PIN input and Rating" description="One box per character with paste and autofill, and stars to choose or show a score.">
+      <Demo name="pin-input" also="rating" title="PIN input and Rating" description="One box per character with paste and autofill, and stars to choose or show a score.">
         <div class="stack" style="justify-items: start">
           <div class="field">
             <Label for="verify-code">Verification code</Label>
@@ -1391,7 +1412,7 @@ function undoable() {
         </div>
       </Demo>
 
-      <Demo name="input" title="Input, Textarea, Label" description="Native fields with v-model and validation styling.">
+      <Demo name="input" also="textarea label" title="Input, Textarea, Label" description="Native fields with v-model and validation styling.">
         <div class="stack">
           <div class="field">
             <Label for="project-name">Project name</Label>
@@ -1639,7 +1660,7 @@ function undoable() {
         </div>
       </Demo>
 
-      <Demo name="alert-dialog" title="Alert dialog and Tour" description="A question that must be answered before something irreversible, and a step-by-step introduction to a page.">
+      <Demo name="alert-dialog" also="tour" title="Alert dialog and Tour" description="A question that must be answered before something irreversible, and a step-by-step introduction to a page.">
         <div class="stack" style="justify-items: start">
           <AlertDialog>
             <AlertDialogTrigger as-child><Button variant="destructive">Delete project</Button></AlertDialogTrigger>
@@ -1670,7 +1691,7 @@ function undoable() {
         </div>
       </Demo>
 
-      <Demo name="code-block" title="Code block, Copy button, Kbd" description="Code with a copy button and optional line numbers, a button that copies any text, and keycaps for shortcuts.">
+      <Demo name="code-block" also="copy-button kbd" title="Code block, Copy button, Kbd" description="Code with a copy button and optional line numbers, a button that copies any text, and keycaps for shortcuts.">
         <div class="stack">
           <CodeBlock :code="installSnippet" />
           <CodeBlock :code="configSnippet" filename="nuxt.config.ts" line-numbers />
@@ -1683,7 +1704,7 @@ function undoable() {
         </div>
       </Demo>
 
-      <Demo name="timeline" title="Timeline and Scroll area" description="Things that happened, in order, inside a box that scrolls with slim themed scrollbars.">
+      <Demo name="timeline" also="scroll-area" title="Timeline and Scroll area" description="Things that happened, in order, inside a box that scrolls with slim themed scrollbars.">
         <ScrollArea label="Deployment history" style="width: 100%; max-width: 24rem; height: 16rem; padding-right: 0.75rem">
           <Timeline>
             <TimelineItem title="Promoted to production" time="12 min ago" tone="success">
@@ -1860,7 +1881,7 @@ function undoable() {
         <p class="readout">{{ lastContext }} · hidden files: {{ showHidden }}</p>
       </Demo>
 
-      <Demo name="hover-card" title="Hover card and Collapsible" description="A preview on hover or focus that you can move into, and a single section that opens and closes.">
+      <Demo name="hover-card" also="collapsible" title="Hover card and Collapsible" description="A preview on hover or focus that you can move into, and a single section that opens and closes.">
         <div class="stack">
           <p class="hint" style="font-size: 0.875rem">
             Last deployed by
@@ -1895,7 +1916,7 @@ function undoable() {
         </div>
       </Demo>
 
-      <Demo name="sidebar" title="Sidebar and Empty state" description="App navigation in groups that shrinks to a rail of icons. On a narrow screen it slides in from the Menu button.">
+      <Demo name="sidebar" also="empty-state" title="Sidebar and Empty state" description="App navigation in groups that shrinks to a rail of icons. On a narrow screen it slides in from the Menu button.">
         <div class="app-frame">
           <Sidebar v-model:collapsed="sidebarCollapsed" v-model:open="sidebarOpen" off-canvas label="Project">
             <template #header>
@@ -2134,7 +2155,7 @@ function undoable() {
         </Table>
       </Demo>
 
-      <Demo name="pagination" title="Pagination and Breadcrumb" description="Numbered pages with long ranges shortened, and the trail back to where you came from.">
+      <Demo name="pagination" also="breadcrumb" title="Pagination and Breadcrumb" description="Numbered pages with long ranges shortened, and the trail back to where you came from.">
         <div class="stack" style="justify-items: center; max-width: none">
           <Breadcrumb>
             <BreadcrumbItem href="#button">Northwind</BreadcrumbItem>
@@ -2195,7 +2216,7 @@ function undoable() {
         </div>
       </Demo>
 
-      <Demo name="progress" title="Progress and Spinner" description="A bar for a known amount or an unknown one, and a ring for short waits.">
+      <Demo name="progress" also="spinner" title="Progress and Spinner" description="A bar for a known amount or an unknown one, and a ring for short waits.">
         <div class="stack">
           <div class="field">
             <div class="row-between">
@@ -2262,7 +2283,7 @@ function undoable() {
         </div>
       </Demo>
 
-      <Demo name="badge" title="Badge and Separator" description="Small status labels, and a dividing line in either direction.">
+      <Demo name="badge" also="separator" title="Badge and Separator" description="Small status labels, and a dividing line in either direction.">
         <div class="row" style="height: 1.5rem">
           <Badge>Ready</Badge>
           <Separator orientation="vertical" />
@@ -2330,7 +2351,7 @@ function undoable() {
         </StickyScroll>
       </Demo>
 
-      <Demo name="product-card" title="Product card, Price, Swatch" description="A product as one link with its picture, score and price; money with the old price struck through; and colour or size choices with sold-out ones crossed off." wide>
+      <Demo name="product-card" also="price swatch" title="Product card, Price, Swatch" description="A product as one link with its picture, score and price; money with the old price struck through; and colour or size choices with sold-out ones crossed off." wide>
         <div class="shop-grid">
           <ProductCard v-for="product in shopProducts" :key="product.title" v-bind="product" href="#product-gallery">
             <template #action>
@@ -2372,7 +2393,7 @@ function undoable() {
         </div>
       </Demo>
 
-      <Demo name="range-slider" title="Range slider and Masked input" description="Two thumbs on one track for a lowest and highest value, and fields that lay out card numbers, dates and phone numbers as they are typed.">
+      <Demo name="range-slider" also="masked-input" title="Range slider and Masked input" description="Two thumbs on one track for a lowest and highest value, and fields that lay out card numbers, dates and phone numbers as they are typed.">
         <div class="stack">
           <div class="field">
             <div class="row-between">
@@ -2399,7 +2420,7 @@ function undoable() {
         </div>
       </Demo>
 
-      <Demo name="option-card" title="Option card, Cart line item, Order summary" description="The pieces of a cart and a checkout: a choice as a whole card, one product in a cart, and the sums.">
+      <Demo name="option-card" also="cart-line-item order-summary" title="Option card, Cart line item, Order summary" description="The pieces of a cart and a checkout: a choice as a whole card, one product in a cart, and the sums.">
         <div class="stack">
           <RadioGroup v-model="delivery" aria-label="Delivery">
             <OptionCard value="standard" title="Standard" description="3 to 5 working days"><template #end>Free</template></OptionCard>
@@ -2479,7 +2500,7 @@ function undoable() {
       <BlockDemos />
     </main>
 
-    <footer class="footer">Every demo above is the unmodified source that <code>ermine add</code> copies into a project.</footer>
+    <footer v-if="!embedded" class="footer">Every demo above is the unmodified source that <code>ermine add</code> copies into a project.</footer>
     <Toaster />
   </div>
 </template>

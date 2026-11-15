@@ -48,7 +48,7 @@ const updateEvent = ref('up to date')
 </script>
 
 <template>
-  <Demo name="app-bar" title="App bar and FAB" description="A phone's top bar with a back button, the name of the screen and an action; and a round button over the corner that opens into a short stack of things to do.">
+  <Demo name="app-bar" also="fab" title="App bar and FAB" description="A phone's top bar with a back button, the name of the screen and an action; and a round button over the corner that opens into a short stack of things to do.">
     <div class="stack">
       <div class="phone-frame">
         <AppBar title="Orders" back :sticky="false" title-as="h3" @back="appBarEvent = 'back'">
@@ -72,7 +72,7 @@ const updateEvent = ref('up to date')
     </div>
   </Demo>
 
-  <Demo name="action-sheet" title="Action sheet and Swipe actions" description="A short list of things to do, sliding up from the bottom with Cancel underneath; and rows that slide aside under a finger to uncover buttons, which the keyboard reaches by tabbing.">
+  <Demo name="action-sheet" also="swipe-actions" title="Action sheet and Swipe actions" description="A short list of things to do, sliding up from the bottom with Cancel underneath; and rows that slide aside under a finger to uncover buttons, which the keyboard reaches by tabbing.">
     <div class="stack">
       <div class="row">
         <ActionSheet title="Wool throw" description="Moss / 130 × 180 cm">
@@ -102,7 +102,7 @@ const updateEvent = ref('up to date')
     </div>
   </Demo>
 
-  <Demo name="pull-to-refresh" title="Pull to refresh and Infinite scroll" description="On a phone, drag the list down to load it again; the button does the same for everyone else. Scroll to its end and the next rows arrive by themselves.">
+  <Demo name="pull-to-refresh" also="infinite-scroll" title="Pull to refresh and Infinite scroll" description="On a phone, drag the list down to load it again; the button does the same for everyone else. Scroll to its end and the next rows arrive by themselves.">
     <div class="stack">
       <div class="feed" tabindex="0" role="group" aria-label="Activity">
         <PullToRefresh v-slot="{ refresh, refreshing }" :on-refresh="refreshList">
@@ -121,7 +121,7 @@ const updateEvent = ref('up to date')
     </div>
   </Demo>
 
-  <Demo name="install-prompt" title="Install prompt and Update prompt" description="An offer to add the app to the home screen, shown when the browser allows it (here it is forced on); and a notice that a new version is ready.">
+  <Demo name="install-prompt" also="update-prompt" title="Install prompt and Update prompt" description="An offer to add the app to the home screen, shown when the browser allows it (here it is forced on); and a notice that a new version is ready.">
     <div class="stack">
       <InstallPrompt preview storage-key="" title="Install Ermine" description="Opens straight to your orders, and works offline." @dismiss="installEvent = 'not now'" @installed="installEvent = 'installed'" />
       <p class="readout">install: {{ installEvent }}</p>
