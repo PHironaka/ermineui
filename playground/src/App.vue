@@ -223,6 +223,7 @@ const previews = ref(false)
 // Date picker and calendar
 const launchDate = ref<string>()
 const reviewDate = ref(addDays(today(), 3))
+const dueDate = ref<string>()
 const earliestReview = today()
 const latestReview = addDays(today(), 60)
 const isWeekend = (date: string) => [0, 6].includes(new Date(date).getUTCDay())
@@ -250,6 +251,47 @@ const timezones = [
   ['Australia/Sydney', 'Sydney'],
   ['Asia/Tokyo', 'Tokyo'],
 ] as const
+
+// Remote search: a stand-in server that answers after a pause, slower for short queries,
+// so an old answer can arrive after a newer one and has to be dropped.
+const people = [
+  ['ada', 'Ada Brennan'], ['bo', 'Bo Lindqvist'], ['cyrus', 'Cyrus Adeyemi'], ['dana', 'Dana Whitfield'],
+  ['eli', 'Eli Moreau'], ['farah', 'Farah Qureshi'], ['gus', 'Gus Tanaka'], ['hana', 'Hana Oyelaran'],
+  ['ines', 'Inès Carvalho'], ['jonah', 'Jonah Pike'], ['kit', 'Kit Ramsay'], ['lena', 'Lena Sørensen'],
+] as const
+type Person = { id: string; name: string }
+function searchPeople(query: string, signal: AbortSignal): Promise<Person[]> {
+  return new Promise((resolve, reject) => {
+    const wait = query.length <= 1 ? 600 : 250
+    const timer = setTimeout(() => {
+      const term = query.toLowerCase()
+      resolve(people.filter(([, name]) => name.toLowerCase().includes(term)).map(([id, name]) => ({ id, name })))
+    }, wait)
+    signal.addEventListener('abort', () => {
+      clearTimeout(timer)
+      reject(new DOMException('Aborted', 'AbortError'))
+    })
+  })
+}
+function remoteSearch(results: { value: Person[] }, loading: { value: boolean }) {
+  return async (query: string, signal: AbortSignal) => {
+    loading.value = true
+    try {
+      results.value = await searchPeople(query, signal)
+      loading.value = false
+    } catch {
+      // Aborted: a newer search is already running and will set the results.
+    }
+  }
+}
+const assignee = ref<string>()
+const assigneeResults = ref<Person[]>([])
+const assigneeLoading = ref(false)
+const searchAssignee = remoteSearch(assigneeResults, assigneeLoading)
+const reviewers = ref<string[]>([])
+const reviewerResults = ref<Person[]>([])
+const reviewerLoading = ref(false)
+const searchReviewers = remoteSearch(reviewerResults, reviewerLoading)
 
 // Progress and spinner
 const buildProgress = ref(35)
@@ -497,13 +539,13 @@ const configSnippet = `export default defineNuxtConfig({
 const monthStart = today().slice(0, 8) + '01'
 const calendarEvents: CalendarEvent[] = [
   { id: 'e1', title: 'Release 2.5', start: addDays(monthStart, 5), color: 1 },
-  { id: 'e2', title: 'Design review', start: addDays(monthStart, 5), color: 3 },
+  { id: 'e2', title: 'Design review', start: addDays(monthStart, 5), startTime: '10:00', endTime: '11:30', color: 3 },
   { id: 'e3', title: 'On-call: Ines', start: addDays(monthStart, 7), end: addDays(monthStart, 10), color: 2 },
   { id: 'e4', title: 'Database upgrade', start: addDays(monthStart, 13), color: 1 },
-  { id: 'e5', title: 'Customer call', start: addDays(monthStart, 13), color: 3 },
-  { id: 'e6', title: 'Security audit', start: addDays(monthStart, 13), color: 2 },
-  { id: 'e7', title: 'Team lunch', start: addDays(monthStart, 13), color: 3 },
-  { id: 'e8', title: 'Planning', start: addDays(monthStart, 13), color: 1 },
+  { id: 'e5', title: 'Customer call', start: addDays(monthStart, 13), startTime: '09:00', endTime: '10:00', color: 3 },
+  { id: 'e6', title: 'Security audit', start: addDays(monthStart, 13), startTime: '09:30', endTime: '11:00', color: 2 },
+  { id: 'e7', title: 'Team lunch', start: addDays(monthStart, 13), startTime: '12:00', endTime: '13:00', color: 3 },
+  { id: 'e8', title: 'Planning', start: addDays(monthStart, 13), startTime: '15:00', color: 1 },
   { id: 'e9', title: 'Maintenance window', start: addDays(monthStart, 20), end: addDays(monthStart, 21), color: 2 },
 ]
 const calendarPick = ref('Nothing chosen yet')
@@ -626,6 +668,21 @@ const fileTree: TreeNode[] = [
 ]
 const openFolders = ref(['app'])
 const openFile = ref<string>()
+const backupFolders = ref(['photos'])
+const backupTree: TreeNode[] = [
+  {
+    id: 'photos',
+    label: 'Photos',
+    children: [
+      { id: 'photos/2025', label: '2025', children: [{ id: 'photos/2025/spring', label: 'Spring trip' }, { id: 'photos/2025/summer', label: 'Summer' }] },
+      { id: 'photos/screenshots', label: 'Screenshots' },
+      { id: 'photos/shared', label: 'Shared with me', disabled: true },
+    ],
+  },
+  { id: 'documents', label: 'Documents', children: [{ id: 'documents/taxes', label: 'Taxes' }, { id: 'documents/letters', label: 'Letters' }] },
+  { id: 'music', label: 'Music' },
+]
+const backupChecked = ref(['photos/2025/spring', 'photos/shared'])
 
 // Carousel and resizable panels
 const releaseSlide = ref(1)
@@ -1242,11 +1299,19 @@ function undoable() {
             </MultiSelect>
             <p class="hint">Up to three.</p>
           </div>
+          <div class="field">
+            <Label for="reviewers">Reviewers</Label>
+            <MultiSelect id="reviewers" v-model="reviewers" name="reviewers" :filter="false" :loading="reviewerLoading" placeholder="Type a name…" @search="searchReviewers">
+              <MultiSelectItem v-for="person in reviewerResults" :key="person.id" :value="person.id">{{ person.name }}</MultiSelectItem>
+              <template #empty>No one by that name.</template>
+            </MultiSelect>
+            <p class="hint">Searches as you type.</p>
+          </div>
           <div class="field" style="max-width: 10rem">
             <Label for="replicas">Replicas</Label>
             <NumberInput id="replicas" v-model="replicas" :min="1" :max="10" />
           </div>
-          <p class="readout">regions: {{ notifyRegions.join(', ') || 'none' }} · replicas: {{ replicas ?? 'empty' }}</p>
+          <p class="readout">regions: {{ notifyRegions.join(', ') || 'none' }} · replicas: {{ replicas ?? 'empty' }} · reviewers: {{ reviewers.join(', ') || 'none' }}</p>
         </div>
       </Demo>
 
@@ -1378,7 +1443,7 @@ function undoable() {
         </div>
       </Demo>
 
-      <Demo name="date-picker" title="Date picker" description="A field that opens a calendar. Arrow keys move by day and week, Page Up and Down by month.">
+      <Demo name="date-picker" title="Date picker" description="A field that opens a calendar. Arrow keys move by day and week, Page Up and Down by month. An editable one takes a typed date too.">
         <div class="stack">
           <div class="field">
             <Label for="launch-date">Launch date</Label>
@@ -1397,7 +1462,11 @@ function undoable() {
             />
             <p class="hint">Weekdays in the next 60 days.</p>
           </div>
-          <p class="readout">launch: {{ launchDate ?? 'none' }} · review: {{ reviewDate }}</p>
+          <div class="field">
+            <Label for="due-date">Due date</Label>
+            <DatePicker id="due-date" v-model="dueDate" name="due" :min="earliestReview" placeholder="Type or pick a date" editable />
+          </div>
+          <p class="readout">launch: {{ launchDate ?? 'none' }} · review: {{ reviewDate }} · due: {{ dueDate ?? 'none' }}</p>
         </div>
       </Demo>
 
@@ -1450,8 +1519,16 @@ function undoable() {
         <p class="readout">{{ freezeDate }}</p>
       </Demo>
 
-      <Demo name="combobox" title="Combobox" description="A select you can type in. Arrow keys move, Enter chooses, Escape puts the text back.">
+      <Demo name="combobox" title="Combobox" description="A select you can type in. Arrow keys move, Enter chooses, Escape puts the text back. Options can come from a search as you type.">
         <div class="stack">
+          <div class="field">
+            <Label for="assignee">Assign to</Label>
+            <Combobox id="assignee" v-model="assignee" :filter="false" :loading="assigneeLoading" placeholder="Type a name…" @search="searchAssignee">
+              <ComboboxItem v-for="person in assigneeResults" :key="person.id" :value="person.id">{{ person.name }}</ComboboxItem>
+              <template #empty>No one by that name.</template>
+            </Combobox>
+            <p class="hint" data-testid="assignee">Searches as you type. assignee: {{ assignee ?? 'none' }}</p>
+          </div>
           <div class="field">
             <Label for="timezone">Time zone</Label>
             <Combobox id="timezone" v-model="timezone" name="timezone" placeholder="Search cities…">
@@ -1858,10 +1935,12 @@ function undoable() {
         </div>
       </Demo>
 
-      <Demo name="tree" title="Tree" description="Folders that open and close. Arrow keys move and expand, typing a letter jumps to a match.">
+      <Demo name="tree" title="Tree" description="Folders that open and close. Arrow keys move and expand, typing a letter jumps to a match. With checkboxes, Space ticks a folder and everything in it.">
         <div class="stack" style="max-width: 20rem">
           <Tree v-model:expanded="openFolders" v-model:selected="openFile" :nodes="fileTree" label="Project files" />
           <p class="readout">{{ openFile ?? 'nothing selected' }}</p>
+          <Tree v-model:expanded="backupFolders" v-model:checked="backupChecked" :nodes="backupTree" label="Folders to back up" checkable />
+          <p class="readout" data-testid="tree-checked">{{ backupChecked.length ? backupChecked.join(', ') : 'nothing ticked' }}</p>
         </div>
       </Demo>
 
@@ -2068,9 +2147,9 @@ function undoable() {
         </div>
       </Demo>
 
-      <Demo name="event-calendar" title="Event calendar" description="A month as a grid of days, each listing what is on. Extra events fold into a count." wide>
+      <Demo name="event-calendar" title="Event calendar" description="A month as a grid of days, each listing what is on. Extra events fold into a count. The week view lays them out by the hour." wide>
         <div class="stack" style="max-width: none">
-          <EventCalendar :events="calendarEvents" @select="calendarPick = `Event: ${$event.title}`" @select-date="calendarPick = `Day: ${$event}`" />
+          <EventCalendar :events="calendarEvents" :views="['month', 'week']" @select="calendarPick = `Event: ${$event.title}`" @select-date="calendarPick = `Day: ${$event}`" />
           <p class="readout">{{ calendarPick }}</p>
         </div>
       </Demo>

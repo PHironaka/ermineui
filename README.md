@@ -28,15 +28,15 @@ The npm package for the command line is `ermineui` (published on 7 October 2026)
 | `checkbox`, `switch` | Native checkboxes, restyled; checkbox supports indeterminate |
 | `radio-group` | Native radio buttons, restyled; vertical or horizontal |
 | `select` | Listbox with keyboard navigation, type-to-select, form support |
-| `multi-select` | Several choices from a filterable list, shown as removable tags |
-| `combobox` | Select you can type in to filter; keyboard navigation, form support |
+| `multi-select` | Several choices from a filterable list, shown as removable tags; can search a server as you type |
+| `combobox` | Select you can type in to filter, or that searches a server as you type; keyboard navigation, form support |
 | `slider` | Native range input, restyled, with a filled track |
 | `range-slider` | Two thumbs on one track for a lowest and a highest value, such as a price range |
 | `masked-input` | Field that lays out what is typed in a fixed shape: card numbers, expiry dates, phone numbers |
 | `swatch` | One choice from a few as colour dots or small labelled boxes; unavailable ones struck through |
 | `option-card` | A radio button as a whole card with a title, a line of detail and a price |
 | `toggle-group` | Row of buttons with one, or several, switched on |
-| `date-picker` | Field that opens a calendar; min / max, disabled dates, form support |
+| `date-picker` | Field that opens a calendar, optionally typed into; min / max, disabled dates, form support |
 | `date-range-picker` | Field for a start and end date, with quick presets beside the calendar |
 | `calendar` | Month grid for choosing a date, with full keyboard navigation |
 | `haptics` | Short vibration patterns on phones that support it, added with `v-haptic` |
@@ -78,7 +78,7 @@ The npm package for the command line is `ermineui` (published on 7 October 2026)
 | `stepper` | Numbered progress: done, current and still to come |
 | `tabs` | Arrow-key navigation, horizontal or vertical |
 | `accordion` | Sections that expand and collapse, one at a time or several |
-| `tree` | Nested list that expands, collapses and selects, with full keyboard support |
+| `tree` | Nested list that expands, collapses and selects, with optional checkboxes and full keyboard support |
 | `carousel` | Slides on native scroll snapping, with buttons, dots and arrow keys |
 | `resizable` | Panels with handles to drag or move with the arrow keys |
 | `collapsible` | One section that a button shows and hides |
@@ -99,7 +99,7 @@ The npm package for the command line is `ermineui` (published on 7 October 2026)
 | `timeline` | Things that happened, in order, joined by a line |
 | `code-block`, `copy-button`, `kbd` | Code with a copy button; a button that copies any text; keycaps |
 | `scroll-area` | Scrolling box with slim themed scrollbars |
-| `event-calendar` | Month grid of days, each listing its events |
+| `event-calendar` | Month grid of days, each listing its events, or a week laid out by the hour |
 | `kanban` | Columns of cards to drag or move with the keyboard |
 | `virtual-list` | Very long list that only draws the rows in view |
 | `empty-state` | Icon, heading, text and actions for when there is nothing to list |
@@ -444,6 +444,28 @@ Triggers accept `as-child` to use your own element instead of rendering one:
 
 Typing filters on each item's text (or its `text-value`). Emptying the field and leaving it clears the value.
 
+To search a server instead, turn the built-in filter off and render the results yourself. `search` fires when the list opens (with an empty query) and when typing pauses for `search-delay` ms (250 by default). Its `AbortSignal` aborts once a newer search starts, so a slow answer to an old query is dropped. The list shows "Loading…" while you set `loading`, and during the pause before a search. A chosen option keeps its label after a later search no longer lists it. `MultiSelect` takes the same `filter`, `loading`, `search-delay` and `search`.
+
+```vue
+<Combobox v-model="assignee" :filter="false" :loading="loading" @search="findPeople">
+  <ComboboxItem v-for="person in people" :key="person.id" :value="person.id">{{ person.name }}</ComboboxItem>
+</Combobox>
+```
+
+```ts
+async function findPeople(query: string, signal: AbortSignal) {
+  loading.value = true
+  try {
+    people.value = await (await fetch(`/api/people?q=${encodeURIComponent(query)}`, { signal })).json()
+    loading.value = false
+  } catch {
+    // Aborted: a newer search is under way.
+  }
+}
+```
+
+A value chosen before any search has run (one set from outside) shows as its raw value until an item for it is rendered.
+
 **Radio group**
 
 ```vue
@@ -644,7 +666,7 @@ The sidebar is the navigation only; placing it beside your page is up to your la
 ]" label="Project files" />
 ```
 
-`PinInput` is numeric by default (`type="alphanumeric"` for letters too) and spreads a pasted or autofilled code across the boxes. `Rating` is 0 until rated, and pressing the chosen star again clears it. In `Tree`, a node with a `children` array is a folder, even when the array is empty; use the `#item` slot to add icons.
+`PinInput` is numeric by default (`type="alphanumeric"` for letters too) and spreads a pasted or autofilled code across the boxes. `Rating` is 0 until rated, and pressing the chosen star again clears it. In `Tree`, a node with a `children` array is a folder, even when the array is empty; use the `#item` slot to add icons. With `checkable`, each row gets a checkbox and `v-model:checked` holds the ids of the ticked nodes with nothing inside them (files and empty folders). A folder is ticked when everything in it is, and shows a dash (`aria-checked="mixed"`) when only some is. Ticking a folder ticks everything in it except what sits under a disabled node; Space ticks, while Enter and a click still select and open.
 
 **Carousel, resizable panels**
 
@@ -913,6 +935,10 @@ Press <Kbd>⌘</Kbd> <Kbd>K</Kbd>
   { id: '2', title: 'On-call', start: '2026-10-08', end: '2026-10-11', color: 2 },
 ]" @select="openEvent" @select-date="openDay" />
 
+<EventCalendar v-model:view="view" v-model:date="day" :views="['month', 'week']" :day-start="8" :day-end="18" :events="[
+  { id: '3', title: 'Design review', start: '2026-10-07', startTime: '09:30', endTime: '11:00', color: 3 },
+]" />
+
 <Kanban v-model="columns" label="Sprint board" @move="save" />
 <!-- columns: [{ id: 'todo', title: 'To do', cards: [{ id: 'k1', title: 'Gift cards' }] }] -->
 
@@ -920,6 +946,8 @@ Press <Kbd>⌘</Kbd> <Kbd>K</Kbd>
   <template #default="{ item }">{{ item.text }}</template>
 </VirtualList>
 ```
+
+With more than one of `views`, a Month / Week switch shows in the header. The week view lays out events with a `startTime` (and `endTime`, `'HH:MM'`, an hour later by default) by the hour between `day-start` and `day-end`, and puts overlapping events side by side. Events without times, and timed ones that run over several days, go in an all-day row. Each day is a list named by its date, and each event is announced with its times. In the month view, timed events are listed in time order after all-day ones.
 
 In the kanban board, cards are dragged with a mouse, or moved with Alt plus an arrow key when focused; each move is announced. `VirtualList` needs every row to be the same height.
 
@@ -1449,7 +1477,9 @@ The value is `{ start, end }`, both `'YYYY-MM-DD'` and both included. Press a fi
 <DatePicker v-model="due" name="due" :min="today()" :is-date-disabled="isWeekend" />
 ```
 
-The value is a `'YYYY-MM-DD'` string, the same as `<input type="date">`, so it carries no time or time zone. Month names and the button text use `en-US` unless you pass `locale`; `format` takes any `Intl.DateTimeFormat` options. `Calendar` takes the same `min`, `max`, `is-date-disabled`, `locale` and `week-starts-on` props when you want the grid inline, and the `calendar` folder exports small helpers (`today`, `addDays`, `addMonths`, `formatDate`).
+The value is a `'YYYY-MM-DD'` string, the same as `<input type="date">`, so it carries no time or time zone. Month names and the button text use `en-US` unless you pass `locale`; `format` takes any `Intl.DateTimeFormat` options. `Calendar` takes the same `min`, `max`, `is-date-disabled`, `locale` and `week-starts-on` props when you want the grid inline, and the `calendar` folder exports small helpers (`today`, `addDays`, `addMonths`, `formatDate`, `parseTypedDate`).
+
+With `editable`, the field is a text input with a calendar button beside it, so a date can be typed as well as picked. The text is read on Enter or when the field loses focus: `2026-03-05`, numbers in the locale's own order (`3/5/2026` in `en-US`, `5.3.26` in `de-DE`), or a month name (`Mar 5`, `5 mars 2026`). A missing year is this year. A date that can't be read, or that `min`, `max` or `is-date-disabled` rules out, keeps the previous value, marks the field invalid and shows why. Escape puts back the text of the chosen date, and Alt+Down opens the calendar. Your `id` and `aria-*` attributes go to the text input.
 
 **Skeleton**
 

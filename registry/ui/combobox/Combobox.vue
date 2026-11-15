@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, reactive, ref, useId, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, reactive, ref, useId, watch } from 'vue'
 import { useFloating } from '../../lib/floating'
 import { useLayer } from '../../lib/layer'
 import { Portal } from '../../lib/primitive'
@@ -8,11 +8,39 @@ import { provideCombobox } from './context'
 // Attributes such as id and aria-invalid go to the input, so <Label for="..."> works.
 defineOptions({ inheritAttrs: false })
 
-const props = defineProps<{
-  /** Submit the value with a form under this name. */
-  name?: string
-  disabled?: boolean
-  placeholder?: string
+const props = withDefaults(
+  defineProps<{
+    /** Submit the value with a form under this name. */
+    name?: string
+    disabled?: boolean
+    placeholder?: string
+    /**
+     * Filter the options by what is typed. Set it to `false` when the options come from a search
+     * of your own (see the `search` event), so the component shows whatever items you render.
+     */
+    filter?: boolean
+    /** Show "Loading…" in the list, while a search is running. */
+    loading?: boolean
+    /** How long typing has to pause, in milliseconds, before `search` fires. */
+    searchDelay?: number
+  }>(),
+  { filter: true, searchDelay: 250 },
+)
+
+const emit = defineEmits<{
+  /**
+   * What the user has typed, once they pause; an empty string when the list opens. The signal aborts when a newer search starts, so a
+   * slow answer to an old query can be dropped: pass it to `fetch`, or check `signal.aborted`.
+   */
+  search: [query: string, signal: AbortSignal]
+}>()
+
+defineSlots<{
+  default?: () => unknown
+  /** Shown when nothing matches. */
+  empty?: () => unknown
+  /** Shown while `loading` is set. */
+  loading?: () => unknown
 }>()
 
 const value = defineModel<string>()
@@ -22,6 +50,13 @@ const anchor = ref<HTMLElement | null>(null)
 const list = ref<HTMLElement | null>(null)
 const listId = useId()
 const labels = reactive(new Map<string, string>())
+let timer: ReturnType<typeof setTimeout> | undefined
+let controller: AbortController | undefined
+/** Typing has paused for less than `searchDelay`: a search is about to start, so the list waits too. */
+const waiting = ref(false)
+const busy = computed(() => props.loading || waiting.value)
+/** Labels of options chosen before, so a choice keeps its label after a new search removes its item. */
+const remembered = reactive(new Map<string, string>())
 const activeId = ref<string>()
 
 /** What is in the input: the chosen option's label, or whatever the user is typing. */
@@ -29,16 +64,19 @@ const text = ref('')
 /** Only filter once the user types — opening the list with a value chosen shows every option. */
 const filtering = ref(false)
 
-const selectedLabel = computed(() =>
-  value.value === undefined || value.value === '' ? '' : (labels.get(value.value) ?? value.value),
-)
+const labelOf = (option: string) => labels.get(option) ?? remembered.get(option) ?? option
+const isSelected = (option: string) => value.value === option
+
+const selectedLabel = computed(() => (value.value === undefined || value.value === '' ? '' : labelOf(value.value)))
 const query = computed(() => (filtering.value ? text.value.trim().toLowerCase() : ''))
-const matches = (label: string) => label.toLowerCase().includes(query.value)
-const empty = computed(() => ![...labels.values()].some(matches))
+const matches = (label: string) => !props.filter || label.toLowerCase().includes(query.value)
+const visibleCount = computed(() => [...labels.values()].filter(matches).length)
+const empty = computed(() => !busy.value && visibleCount.value === 0)
 /** Said aloud while typing: the list changes on screen, but focus stays in the input and nothing else reports it. */
 const status = computed(() => {
   if (!open.value || !filtering.value) return ''
-  const count = [...labels.values()].filter(matches).length
+  if (busy.value) return 'Loading'
+  const count = visibleCount.value
   return count === 0 ? 'No results' : `${count} ${count === 1 ? 'result' : 'results'}`
 })
 
@@ -49,6 +87,14 @@ watch(
   },
   { immediate: true },
 )
+
+// A new set of options (from a search) moves the highlight to the first one.
+watch(visibleCount, async () => {
+  if (!open.value) return
+  await nextTick()
+  const items = options()
+  if (!items.some((item) => item.id === activeId.value)) setActive(items[0])
+})
 
 function options(): HTMLElement[] {
   return Array.from(
@@ -64,14 +110,17 @@ function setActive(option: HTMLElement | undefined) {
 async function show() {
   if (props.disabled || open.value) return
   open.value = true
+  // With a search of your own, opening asks for the first options.
+  if (!props.filter) startSearch('')
   await nextTick()
   const items = options()
   setActive(items.find((item) => item.getAttribute('aria-selected') === 'true') ?? items[0])
 }
 
 function select(next: string) {
+  remembered.set(next, labelOf(next))
   value.value = next
-  text.value = labels.get(next) ?? next
+  text.value = labelOf(next)
   open.value = false
   filtering.value = false
   activeId.value = undefined
@@ -88,10 +137,30 @@ function close() {
   activeId.value = undefined
 }
 
+function startSearch(term: string, delay = 0) {
+  clearTimeout(timer)
+  const run = () => {
+    waiting.value = false
+    controller?.abort()
+    controller = new AbortController()
+    emit('search', term, controller.signal)
+  }
+  if (delay > 0) {
+    waiting.value = !props.filter
+    timer = setTimeout(run, delay)
+  } else run()
+}
+
+onBeforeUnmount(() => {
+  clearTimeout(timer)
+  controller?.abort()
+})
+
 async function onInput(event: Event) {
   text.value = (event.target as HTMLInputElement).value
   filtering.value = true
   if (!props.disabled) open.value = true
+  startSearch(text.value.trim(), props.searchDelay)
   await nextTick()
   setActive(options()[0])
 }
@@ -117,7 +186,7 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
-provideCombobox({ value, select, labels, matches, activeId })
+provideCombobox({ isSelected, select, labels, matches, activeId })
 
 useFloating(anchor, list, open, { side: 'bottom', align: 'start', sideOffset: 4 })
 useLayer(list, open, {
@@ -141,6 +210,7 @@ useLayer(list, open, {
       :aria-expanded="open"
       :aria-controls="listId"
       :aria-activedescendant="open ? activeId : undefined"
+      :aria-busy="busy || undefined"
       :placeholder="placeholder"
       :disabled="disabled"
       :value="text"
@@ -162,11 +232,17 @@ useLayer(list, open, {
       ref="list"
       role="listbox"
       class="er-floating er-combobox-content"
+      :aria-busy="busy || undefined"
       :data-state="open ? 'open' : 'closed'"
       @mousedown.prevent
     >
       <slot />
-      <div v-if="empty" class="er-combobox-empty"><slot name="empty">No results.</slot></div>
+      <div v-if="busy" class="er-combobox-empty">
+        <slot name="loading">Loading…</slot>
+      </div>
+      <div v-else-if="empty" class="er-combobox-empty">
+        <slot name="empty">No results.</slot>
+      </div>
     </div>
   </Portal>
 

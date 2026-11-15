@@ -202,7 +202,7 @@ test.describe('tree', () => {
     await page.keyboard.press('ArrowRight')
     await expect(tree.getByRole('treeitem', { name: 'index.vue' })).toBeFocused()
     await page.keyboard.press('Enter')
-    await expect(readout(page, 'tree')).toHaveText('app/pages/index.vue')
+    await expect(demo(page, 'tree').locator('.readout').first()).toHaveText('app/pages/index.vue')
     await page.keyboard.press('ArrowLeft')
     await expect(pages).toBeFocused()
     await page.keyboard.press('ArrowLeft')
@@ -218,6 +218,39 @@ test.describe('tree', () => {
     await tree.getByRole('treeitem', { name: 'nuxt.config.ts' }).focus()
     await page.keyboard.press('ArrowUp')
     await expect(tree.getByRole('treeitem', { name: 'server' })).toBeFocused()
+  })
+
+  test('with checkboxes, Space ticks a folder and everything in it, and a partly ticked folder is mixed', async ({ page }) => {
+    const tree = demo(page, 'tree').getByRole('tree', { name: 'Folders to back up' })
+    const photos = tree.getByRole('treeitem', { name: 'Photos' })
+    const year = tree.getByRole('treeitem', { name: '2025' })
+    const ticked = page.getByTestId('tree-checked')
+    await expect(photos).toHaveAttribute('aria-checked', 'mixed')
+    await expect(tree.getByRole('treeitem', { name: 'Music' })).toHaveAttribute('aria-checked', 'false')
+
+    await photos.focus()
+    await page.keyboard.press('Space')
+    await expect(photos).toHaveAttribute('aria-checked', 'true')
+    await expect(ticked).toHaveText('photos/2025/spring, photos/shared, photos/2025/summer, photos/screenshots')
+    // Space ticks without opening or selecting.
+    await expect(photos).toHaveAttribute('aria-expanded', 'true')
+    await expect(photos).toHaveAttribute('aria-selected', 'false')
+
+    // Unticking leaves the disabled folder as it was, so Photos stays partly ticked.
+    await page.keyboard.press('Space')
+    await expect(photos).toHaveAttribute('aria-checked', 'mixed')
+    await expect(ticked).toHaveText('photos/shared')
+
+    // Pressing a box ticks just that row; its folder follows.
+    await year.locator('.er-tree-check').click()
+    await expect(year).toHaveAttribute('aria-checked', 'true')
+    await expect(photos).toHaveAttribute('aria-checked', 'mixed')
+    await expect(year).toHaveAttribute('aria-expanded', 'false')
+
+    // Enter still opens.
+    await year.focus()
+    await page.keyboard.press('Enter')
+    await expect(tree.getByRole('treeitem', { name: 'Summer' })).toHaveAttribute('aria-checked', 'true')
   })
 })
 

@@ -7,6 +7,41 @@ const addDays = (date: string, days: number) => new Date(new Date(date).getTime(
 const longDate = (date: string) => new Intl.DateTimeFormat('en-US', { dateStyle: 'full', timeZone: 'UTC' }).format(new Date(date))
 
 test.describe('date picker', () => {
+  test('an editable one reads a typed date, says why it cannot use one, and Escape puts the text back', async ({ page }) => {
+    const card = demo(page, 'date-picker')
+    const field = card.getByRole('textbox', { name: 'Due date' })
+    const next = new Date().getFullYear() + 1
+
+    await field.fill('banana')
+    await field.press('Enter')
+    await expect(field).toHaveAttribute('aria-invalid', 'true')
+    await expect(field).toHaveAccessibleDescription(`Enter a date such as Mar 5, ${next - 1}.`)
+    await expect(readout(page, 'date-picker')).toContainText('due: none')
+
+    await field.fill('1/2/2020')
+    await field.press('Tab')
+    await expect(card.getByText('That date cannot be chosen.')).toBeVisible()
+
+    await field.fill(`march 5 ${next}`)
+    await field.press('Enter')
+    await expect(field).not.toHaveAttribute('aria-invalid', 'true')
+    await expect(field).toHaveValue(`Mar 5, ${next}`)
+    await expect(readout(page, 'date-picker')).toContainText(`due: ${next}-03-05`)
+    await expect(card.locator('input[name="due"]')).toHaveValue(`${next}-03-05`)
+
+    await field.fill('3/6')
+    await field.press('Escape')
+    await expect(field).toHaveValue(`Mar 5, ${next}`)
+
+    // The calendar opens on the typed date, and a day picked there fills the field.
+    await card.getByRole('button', { name: 'Choose date from calendar' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Choose a date' })
+    await expect(dialog.getByRole('button', { name: longDate(`${next}-03-05`) })).toBeFocused()
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.press('Enter')
+    await expect(field).toHaveValue(`Mar 6, ${next}`)
+  })
+
   test('opens on today; arrow keys move by day and week; Enter chooses', async ({ page }) => {
     const card = demo(page, 'date-picker')
     const trigger = card.getByRole('button', { name: 'Launch date' })
@@ -161,6 +196,39 @@ test.describe('event calendar', () => {
 
   test('a multi-day event shows on each of its days', async ({ page }) => {
     await expect(demo(page, 'event-calendar').getByRole('button', { name: 'On-call: Ines' })).toHaveCount(4)
+  })
+
+  test('the week view lays events out by the hour, side by side when they overlap', async ({ page }) => {
+    const card = demo(page, 'event-calendar')
+    const day = addDays(`${today.slice(0, 8)}01`, 13)
+    const weekStart = (date: string) => addDays(date, -new Date(date).getUTCDay())
+    const weeks = Math.round((new Date(weekStart(day)).getTime() - new Date(weekStart(today)).getTime()) / (7 * 86_400_000))
+
+    const week = card.getByRole('button', { name: 'Week', exact: true })
+    await week.click()
+    await expect(week).toHaveAttribute('aria-pressed', 'true')
+    for (let step = 0; step < Math.abs(weeks); step++) await card.getByRole('button', { name: weeks > 0 ? 'Next week' : 'Previous week' }).click()
+
+    const column = card.getByRole('list', { name: longDate(day), exact: true })
+    const call = column.getByRole('button', { name: 'Customer call, 9:00 AM to 10:00 AM' })
+    const audit = column.getByRole('button', { name: 'Security audit, 9:30 AM to 11:00 AM' })
+    await expect(call).toBeVisible()
+    await expect(audit).toBeVisible()
+    await expect(column.getByRole('button', { name: 'Planning, 3:00 PM to 4:00 PM' })).toBeVisible()
+    // Overlapping: half the width each, one beside the other.
+    const [a, b] = [await call.boundingBox(), await audit.boundingBox()]
+    expect(b!.x).toBeGreaterThan(a!.x + a!.width - 4)
+    expect(b!.y).toBeGreaterThan(a!.y)
+    // An event without times goes in the all-day row.
+    await expect(card.getByRole('list', { name: `All day, ${longDate(day)}` }).getByRole('button', { name: 'Database upgrade' })).toBeVisible()
+
+    await column.getByRole('button', { name: /^Team lunch/ }).click()
+    await expect(readout(page, 'event-calendar')).toHaveText('Event: Team lunch')
+
+    // Back to the month the week is in.
+    await card.getByRole('button', { name: 'Month', exact: true }).click()
+    const monthName = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(weekStart(day)))
+    await expect(card.getByRole('heading', { level: 3 })).toHaveText(monthName)
   })
 
   test('month buttons move the view and Today comes back', async ({ page }) => {

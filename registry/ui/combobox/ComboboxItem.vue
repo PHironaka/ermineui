@@ -13,7 +13,7 @@ const combobox = useCombobox()
 const el = ref<HTMLElement | null>(null)
 const id = useId()
 
-const selected = computed(() => combobox.value.value === props.value)
+const selected = computed(() => combobox.isSelected(props.value))
 const visible = computed(() => combobox.matches(combobox.labels.get(props.value) ?? ''))
 
 function register() {

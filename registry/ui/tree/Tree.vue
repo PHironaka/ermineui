@@ -7,17 +7,27 @@ const props = defineProps<{
   nodes: readonly TreeNode[]
   /** Accessible name of the tree. */
   label?: string
+  /**
+   * Give every row a checkbox. Ticking a folder ticks everything in it, and a folder with only
+   * some of its contents ticked shows a dash. Space ticks; Enter still selects and opens.
+   */
+  checkable?: boolean
 }>()
 
 defineSlots<{
   /** Replaces the contents of a row — for icons, badges or counts beside the label. */
-  item?: (props: { node: TreeNode; level: number; expanded: boolean; selected: boolean }) => unknown
+  item?: (props: { node: TreeNode; level: number; expanded: boolean; selected: boolean; checked: boolean | 'mixed' }) => unknown
 }>()
 
 /** ids of the open folders. */
 const expanded = defineModel<string[]>('expanded', { default: () => [] })
 /** id of the chosen node. */
 const selected = defineModel<string | undefined>('selected')
+/**
+ * ids of the ticked nodes with nothing inside them (files, and empty folders), with `checkable`.
+ * A folder's own tick is worked out from these, so it is never listed.
+ */
+const checked = defineModel<string[]>('checked', { default: () => [] })
 
 const root = ref<HTMLElement | null>(null)
 /** The row Tab lands on and the arrow keys move from. */
@@ -49,6 +59,45 @@ const rows = computed(() => {
   walk(props.nodes, 1)
   return result
 })
+
+const isLeaf = (node: TreeNode) => !node.children?.length
+
+/** For every node, the ids of the leaves under it (itself, for a leaf), and those not held back by a disabled node. */
+const leaves = computed(() => {
+  const all = new Map<string, string[]>()
+  const toggleable = new Map<string, string[]>()
+  const walk = (node: TreeNode, blocked: boolean): [string[], string[]] => {
+    const off = blocked || !!node.disabled
+    let result: [string[], string[]]
+    if (isLeaf(node)) result = [[node.id], off ? [] : [node.id]]
+    else {
+      const parts = node.children!.map((child) => walk(child, off))
+      result = [parts.flatMap((part) => part[0]), parts.flatMap((part) => part[1])]
+    }
+    all.set(node.id, result[0])
+    toggleable.set(node.id, result[1])
+    return result
+  }
+  props.nodes.forEach((node) => walk(node, false))
+  return { all, toggleable }
+})
+
+function checkState(node: TreeNode): boolean | 'mixed' {
+  const ids = leaves.value.all.get(node.id) ?? []
+  const ticked = ids.filter((id) => checked.value.includes(id)).length
+  if (ticked === 0) return false
+  return ticked === ids.length ? true : 'mixed'
+}
+
+function toggleCheck(row: Row) {
+  if (!props.checkable || row.node.disabled) return
+  const ids = leaves.value.toggleable.get(row.node.id) ?? []
+  if (!ids.length) return
+  focused.value = row.node.id
+  // Untick only when everything that can change is already ticked; a dash ticks the rest.
+  const allOn = ids.every((id) => checked.value.includes(id))
+  checked.value = allOn ? checked.value.filter((id) => !ids.includes(id)) : [...checked.value, ...ids.filter((id) => !checked.value.includes(id))]
+}
 
 const tabStop = computed(() => {
   const ids = rows.value.map((row) => row.node.id)
@@ -111,8 +160,11 @@ function onKeydown(event: KeyboardEvent) {
       if (row.open) setOpen(row.node.id, false)
       else target = list.find((candidate) => candidate.node.id === row.parent)
       break
-    case 'Enter':
     case ' ':
+      if (props.checkable) toggleCheck(row)
+      else activate(row)
+      break
+    case 'Enter':
       activate(row)
       break
     default: {
@@ -142,6 +194,7 @@ function onKeydown(event: KeyboardEvent) {
       :aria-setsize="row.size"
       :aria-expanded="row.folder ? row.open : undefined"
       :aria-selected="selected === row.node.id"
+      :aria-checked="checkable ? checkState(row.node) : undefined"
       :aria-disabled="row.node.disabled || undefined"
       :data-id="row.node.id"
       :style="{ '--er-tree-level': row.level - 1 }"
@@ -152,7 +205,20 @@ function onKeydown(event: KeyboardEvent) {
         <path d="m9 18 6-6-6-6" />
       </svg>
       <span v-else class="er-tree-chevron" />
-      <slot name="item" :node="row.node" :level="row.level" :expanded="row.open" :selected="selected === row.node.id">
+      <!-- The row carries aria-checked, so the box is only a picture of it; pressing it ticks without selecting. -->
+      <span
+        v-if="checkable"
+        class="er-tree-check"
+        :data-state="checkState(row.node) === 'mixed' ? 'mixed' : checkState(row.node) ? 'checked' : 'unchecked'"
+        aria-hidden="true"
+        @click.stop="toggleCheck(row)"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path v-if="checkState(row.node) === 'mixed'" d="M6 12h12" />
+          <path v-else d="M5 12.5 10 17 19 7" />
+        </svg>
+      </span>
+      <slot name="item" :node="row.node" :level="row.level" :expanded="row.open" :selected="selected === row.node.id" :checked="checkable ? checkState(row.node) : false">
         <span class="er-tree-label">{{ row.node.label }}</span>
       </slot>
     </div>
@@ -219,6 +285,33 @@ function onKeydown(event: KeyboardEvent) {
     width: 1rem;
     height: 1rem;
     color: var(--er-muted-foreground);
+  }
+
+  .er-tree-check {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid var(--er-input);
+    border-radius: calc(var(--er-radius-sm) * 0.75);
+    background: var(--er-background);
+    color: var(--er-primary-foreground);
+  }
+
+  .er-tree-check svg {
+    width: 0.75rem;
+    height: 0.75rem;
+    visibility: hidden;
+  }
+
+  .er-tree-check:not([data-state='unchecked']) {
+    border-color: var(--er-primary);
+    background: var(--er-primary);
+  }
+
+  .er-tree-check:not([data-state='unchecked']) svg {
+    visibility: visible;
   }
 
   .er-tree-label {

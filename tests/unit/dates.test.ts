@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { addDays, addMonths, formatDate, parseDate, startOfMonth, toDateString, today, weekday } from '../../registry/ui/calendar/dates.ts'
+import { addDays, addMonths, formatDate, parseDate, parseTypedDate, startOfMonth, toDateString, today, weekday } from '../../registry/ui/calendar/dates.ts'
 
 test('parseDate accepts real dates only', () => {
   assert.equal(toDateString(parseDate('2024-02-29')!), '2024-02-29')
@@ -54,4 +54,28 @@ test('formatDate writes in the given locale and ignores the local time zone', ()
 test('today is a valid date string', () => {
   assert.match(today(), /^\d{4}-\d{2}-\d{2}$/)
   assert.notEqual(parseDate(today()), null)
+})
+
+test('parseTypedDate reads typed dates in the locale\'s order and language', () => {
+  assert.equal(parseTypedDate('2026-03-05'), '2026-03-05')
+  assert.equal(parseTypedDate('2026-3-5'), '2026-03-05')
+  assert.equal(parseTypedDate('3/5/2026', 'en-US'), '2026-03-05')
+  assert.equal(parseTypedDate('3/5/2026', 'en-GB'), '2026-05-03')
+  assert.equal(parseTypedDate('5.3.26', 'de-DE'), '2026-03-05')
+  assert.equal(parseTypedDate('2026/03/05', 'ja-JP'), '2026-03-05')
+  assert.equal(parseTypedDate('3/5', 'en-US', 2030), '2030-03-05', 'no year: the given one')
+  assert.equal(parseTypedDate('Mar 5, 2026'), '2026-03-05')
+  assert.equal(parseTypedDate('march 5th 2026'), '2026-03-05')
+  assert.equal(parseTypedDate('Thu, Mar 5, 2026'), '2026-03-05', 'a weekday is ignored')
+  assert.equal(parseTypedDate('5 sept 2026', 'en-GB'), '2026-09-05')
+  assert.equal(parseTypedDate('5 Dec', 'en-US', 2027), '2027-12-05')
+  assert.equal(parseTypedDate('2026 Mar 5'), '2026-03-05')
+  assert.equal(parseTypedDate('5 mars 2026', 'fr-FR'), '2026-03-05')
+  assert.equal(parseTypedDate('  2026-02-28  '), '2026-02-28')
+  assert.equal(parseTypedDate('2026-02-30'), null, 'a day that does not exist')
+  assert.equal(parseTypedDate('2/30/2026'), null)
+  assert.equal(parseTypedDate('13/1/2026', 'en-US'), null, 'no month 13')
+  assert.equal(parseTypedDate('soon'), null)
+  assert.equal(parseTypedDate('5'), null)
+  assert.equal(parseTypedDate(''), null)
 })

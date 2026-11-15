@@ -2,7 +2,8 @@ import type { Ref } from 'vue'
 import { createContext } from '../../lib/context'
 
 export interface ComboboxContext {
-  value: Ref<string | undefined>
+  /** Whether an option is the chosen one. */
+  isSelected: (value: string) => boolean
   /** Choose a value and close the list. */
   select: (value: string) => void
   /** value → visible label, filled in by each ComboboxItem. Filtering and the input text both read it. */

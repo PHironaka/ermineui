@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, reactive, ref, useId, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, reactive, ref, useId, watch } from 'vue'
 import { useFloating } from '../../lib/floating'
 import { useLayer } from '../../lib/layer'
 import { Portal } from '../../lib/primitive'
@@ -8,14 +8,42 @@ import { provideMultiSelect } from './context'
 // Attributes such as id and aria-invalid go to the input, so <Label for="..."> works.
 defineOptions({ inheritAttrs: false })
 
-const props = defineProps<{
-  /** Submit the values with a form under this name, one entry per choice. */
-  name?: string
-  disabled?: boolean
-  /** Shown while nothing is chosen. */
-  placeholder?: string
-  /** Most choices allowed. Further options cannot be added until one is removed. */
-  max?: number
+const props = withDefaults(
+  defineProps<{
+    /** Submit the values with a form under this name, one entry per choice. */
+    name?: string
+    disabled?: boolean
+    /** Shown while nothing is chosen. */
+    placeholder?: string
+    /** Most choices allowed. Further options cannot be added until one is removed. */
+    max?: number
+    /**
+     * Filter the options by what is typed. Set it to `false` when the options come from a search
+     * of your own (see the `search` event), so the component shows whatever items you render.
+     */
+    filter?: boolean
+    /** Show "Loading…" in the list, while a search is running. */
+    loading?: boolean
+    /** How long typing has to pause, in milliseconds, before `search` fires. */
+    searchDelay?: number
+  }>(),
+  { filter: true, searchDelay: 250 },
+)
+
+const emit = defineEmits<{
+  /**
+   * What the user has typed, once they pause; an empty string when the list opens or the typing is cleared.
+   * The signal aborts when a newer search starts, so a slow answer to an old query can be dropped.
+   */
+  search: [query: string, signal: AbortSignal]
+}>()
+
+defineSlots<{
+  default?: () => unknown
+  /** Shown when nothing matches. */
+  empty?: () => unknown
+  /** Shown while `loading` is set. */
+  loading?: () => unknown
 }>()
 
 const values = defineModel<string[]>({ default: () => [] })
@@ -26,20 +54,68 @@ const input = ref<HTMLInputElement | null>(null)
 const list = ref<HTMLElement | null>(null)
 const listId = useId()
 const labels = reactive(new Map<string, string>())
+let timer: ReturnType<typeof setTimeout> | undefined
+let controller: AbortController | undefined
+/** Typing has paused for less than `searchDelay`: a search is about to start, so the list waits too. */
+const waiting = ref(false)
+const busy = computed(() => props.loading || waiting.value)
+/** Labels of options chosen before, so a tag keeps its label after a new search removes its item. */
+const remembered = reactive(new Map<string, string>())
+const labelOf = (value: string) => labels.get(value) ?? remembered.get(value) ?? value
 const activeId = ref<string>()
 const text = ref('')
 
 const query = computed(() => text.value.trim().toLowerCase())
-const matches = (label: string) => label.toLowerCase().includes(query.value)
-const empty = computed(() => ![...labels.values()].some(matches))
+const matches = (label: string) => !props.filter || label.toLowerCase().includes(query.value)
+const visibleCount = computed(() => [...labels.values()].filter(matches).length)
+const empty = computed(() => !busy.value && visibleCount.value === 0)
 const full = computed(() => props.max !== undefined && values.value.length >= props.max)
 
 /** Said aloud: tags appear and disappear, and the list shrinks as you type, all without focus moving. */
 const status = ref('')
-watch(query, (text) => {
-  if (!open.value || !text) return
-  const count = [...labels.values()].filter(matches).length
+function announceCount() {
+  if (!open.value || !query.value) return
+  if (busy.value) {
+    status.value = 'Loading'
+    return
+  }
+  const count = visibleCount.value
   status.value = count === 0 ? 'No results' : `${count} ${count === 1 ? 'result' : 'results'}`
+}
+watch(query, announceCount)
+// A search's answer arriving: count again, and highlight the first new option.
+watch([visibleCount, busy], async () => {
+  announceCount()
+  if (!open.value) return
+  await nextTick()
+  const items = options()
+  if (!items.some((item) => item.id === activeId.value)) setActive(items[0])
+})
+
+function startSearch(term: string, delay = 0) {
+  clearTimeout(timer)
+  const run = () => {
+    waiting.value = false
+    controller?.abort()
+    controller = new AbortController()
+    emit('search', term, controller.signal)
+  }
+  if (delay > 0) {
+    waiting.value = !props.filter
+    timer = setTimeout(run, delay)
+  } else run()
+}
+
+/** Empties the typed text, and tells a search of your own to start over. */
+function clearText() {
+  if (text.value === '') return
+  text.value = ''
+  startSearch('')
+}
+
+onBeforeUnmount(() => {
+  clearTimeout(timer)
+  controller?.abort()
 })
 
 function options(): HTMLElement[] {
@@ -56,6 +132,8 @@ function setActive(option: HTMLElement | undefined) {
 async function show() {
   if (props.disabled || open.value) return
   open.value = true
+  // With a search of your own, opening asks for the first options.
+  if (!props.filter) startSearch('')
   await nextTick()
   setActive(options()[0])
 }
@@ -63,12 +141,13 @@ async function show() {
 function close() {
   if (!open.value) return
   open.value = false
-  text.value = ''
+  clearText()
   activeId.value = undefined
 }
 
 function toggle(value: string) {
-  const name = labels.get(value) ?? value
+  const name = labelOf(value)
+  remembered.set(value, name)
   if (values.value.includes(value)) {
     values.value = values.value.filter((other) => other !== value)
     status.value = `${name} removed`
@@ -77,19 +156,20 @@ function toggle(value: string) {
     status.value = `${name} added`
   }
   // The list stays open for the next choice; only what was typed is cleared.
-  text.value = ''
+  clearText()
   input.value?.focus()
 }
 
 function remove(value: string) {
   values.value = values.value.filter((other) => other !== value)
-  status.value = `${labels.get(value) ?? value} removed`
+  status.value = `${labelOf(value)} removed`
   input.value?.focus()
 }
 
 async function onInput(event: Event) {
   text.value = (event.target as HTMLInputElement).value
   if (!props.disabled) open.value = true
+  startSearch(text.value.trim(), props.searchDelay)
   await nextTick()
   setActive(options()[0])
 }
@@ -134,8 +214,8 @@ useLayer(list, open, {
   <!-- Pressing anywhere in the box puts the cursor in the input, as it would in a plain text field. -->
   <div ref="anchor" class="er-multi-select" :data-disabled="disabled ? '' : undefined" @mousedown="($event.target as HTMLElement).tagName !== 'INPUT' && $event.preventDefault()" @click="input?.focus()">
     <span v-for="value in values" :key="value" class="er-multi-select-tag">
-      {{ labels.get(value) ?? value }}
-      <button type="button" tabindex="-1" :aria-label="`Remove ${labels.get(value) ?? value}`" :disabled="disabled" @click.stop="remove(value)">
+      {{ labelOf(value) }}
+      <button type="button" tabindex="-1" :aria-label="`Remove ${labelOf(value)}`" :disabled="disabled" @click.stop="remove(value)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
       </button>
     </span>
@@ -149,6 +229,7 @@ useLayer(list, open, {
       :aria-expanded="open"
       :aria-controls="listId"
       :aria-activedescendant="open ? activeId : undefined"
+      :aria-busy="busy || undefined"
       :placeholder="values.length ? undefined : placeholder"
       :disabled="disabled"
       :value="text"
@@ -173,7 +254,12 @@ useLayer(list, open, {
       @mousedown.prevent
     >
       <slot />
-      <div v-if="empty" class="er-multi-select-empty"><slot name="empty">No results.</slot></div>
+      <div v-if="busy" class="er-multi-select-empty">
+        <slot name="loading">Loading…</slot>
+      </div>
+      <div v-else-if="empty" class="er-multi-select-empty">
+        <slot name="empty">No results.</slot>
+      </div>
     </div>
   </Portal>
 
