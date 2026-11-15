@@ -567,6 +567,14 @@ test.describe('docs layout block', () => {
 })
 
 test.describe('blog post block', () => {
+  test('fills the space it is given, up to its reading width', async ({ page }) => {
+    const article = demo(page, 'blog-post').locator('.er-blog-post')
+    const space = (await article.locator('xpath=..').boundingBox())!.width
+    const width = (await article.boundingBox())!.width
+    // 46rem at 16px, or all of a narrower space.
+    expect(width).toBeGreaterThanOrEqual(Math.min(space, 736) - 1)
+  })
+
   test('shows the byline with the date and reading time, the post, and what to read next', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-11-14T12:00:00Z'))
     await page.reload()

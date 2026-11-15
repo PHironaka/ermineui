@@ -157,6 +157,8 @@ const initials = computed(() =>
     container-type: inline-size;
     display: grid;
     gap: 2rem;
+    /* A size container takes no width from its content, so centred with auto margins it would shrink to nothing. */
+    width: 100%;
     max-width: 46rem;
     margin-inline: auto;
   }
