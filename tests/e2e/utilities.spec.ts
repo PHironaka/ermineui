@@ -118,3 +118,103 @@ test.describe('activity calendar', () => {
     await expect(readout(page, 'activity-calendar')).toHaveText(/^picked: 2025-11-14: \d+$/)
   })
 })
+
+test.describe('slot picker', () => {
+  test('starts on the first day with times; arrow keys change day; a time is chosen and sent with the form', async ({ page }) => {
+    const card = demo(page, 'slot-picker')
+    const days = card.getByRole('group', { name: 'Day' })
+    const monday = days.getByRole('radio', { name: 'Monday, November 16, 5 times' })
+    await expect(monday).toBeChecked()
+    await expect(days.getByRole('radio', { name: 'Saturday, November 21, full' })).toBeDisabled()
+
+    const times = card.getByRole('group', { name: 'Times on Monday, November 16' })
+    await expect(times.getByRole('radio')).toHaveCount(5)
+    await times.getByRole('radio', { name: '10:00 AM to 10:30 AM' }).check()
+    await expect(readout(page, 'slot-picker')).toHaveText('slot: 2026-11-16T10:00')
+    await expect(card.locator('input[name="slot"]:checked')).toHaveValue('2026-11-16T10:00')
+
+    await monday.focus()
+    await page.keyboard.press('ArrowRight')
+    const tuesday = days.getByRole('radio', { name: /^Tuesday, November 17/ })
+    await expect(tuesday).toBeChecked()
+    await expect(tuesday).toBeFocused()
+    await expect(card.getByRole('group', { name: 'Times on Tuesday, November 17' })).toBeVisible()
+    // The slot chosen on Monday stays chosen until another time is picked.
+    await expect(readout(page, 'slot-picker')).toHaveText('slot: 2026-11-16T10:00')
+    await expect(card.getByText('Times are in New York time (EST).')).toBeVisible()
+  })
+})
+
+test.describe('before / after', () => {
+  test('the divider is a slider: keys move it and the picture is cut where it sits', async ({ page }) => {
+    const card = demo(page, 'before-after')
+    const slider = card.getByRole('slider', { name: 'Divider between before and after' })
+    await expect(slider).toHaveAttribute('aria-valuetext', '50% Before, 50% After')
+    await expect(card.getByRole('img', { name: /flat greys/ })).toBeAttached()
+    await slider.focus()
+    await page.keyboard.press('ArrowLeft')
+    await page.keyboard.press('ArrowLeft')
+    await expect(readout(page, 'before-after')).toHaveText('divider: 48%')
+    await page.keyboard.press('End')
+    await expect(readout(page, 'before-after')).toHaveText('divider: 100%')
+    await expect(card.locator('.er-before-after-before')).toHaveCSS('clip-path', 'inset(0px 0% 0px 0px)')
+
+    // Pressing a point on the picture moves the divider there.
+    const box = (await card.locator('.er-before-after').boundingBox())!
+    await page.mouse.click(box.x + box.width * 0.25, box.y + box.height / 2)
+    await expect(readout(page, 'before-after')).toHaveText(/divider: 2[3-7]%/)
+  })
+})
+
+test.describe('transfer list', () => {
+  test('ticked items move across, all can move at once, filters narrow a side, and a disabled item stays', async ({ page }) => {
+    const card = demo(page, 'transfer-list')
+    const hidden = card.getByRole('group', { name: /Hidden columns/ })
+    const shown = card.getByRole('group', { name: /Shown columns/ })
+    await expect(shown.getByRole('checkbox')).toHaveCount(3)
+    const add = card.getByRole('button', { name: 'Move ticked to Shown columns' })
+    await expect(add).toBeDisabled()
+
+    await hidden.getByRole('checkbox', { name: 'Branch' }).check()
+    await hidden.getByRole('checkbox', { name: 'Author' }).check()
+    await add.click()
+    await expect(readout(page, 'transfer-list')).toHaveText('shown: name, status, created, branch, author')
+    await expect(card.getByRole('status')).toHaveText('2 items moved to Shown columns.')
+    await expect(card.locator('input[name="columns"]')).toHaveCount(5)
+
+    await hidden.getByRole('searchbox', { name: 'Filter Hidden columns' }).fill('re')
+    await expect(hidden.getByRole('checkbox')).toHaveCount(1)
+    await card.getByRole('button', { name: 'Move all to Shown columns' }).click()
+    await expect(readout(page, 'transfer-list')).toHaveText('shown: name, status, created, branch, author, region')
+
+    await card.getByRole('button', { name: 'Move all to Hidden columns' }).click()
+    await expect(readout(page, 'transfer-list')).toHaveText('shown: none')
+    await hidden.getByRole('searchbox').fill('')
+    await expect(hidden.getByRole('checkbox', { name: 'Deployment ID' })).toBeDisabled()
+  })
+})
+
+test.describe('keyboard shortcuts', () => {
+  test('? opens the list from the page but not from a text field, keys are spelled out, and the list can be searched', async ({ page }) => {
+    const card = demo(page, 'keyboard-shortcuts')
+    const dialog = page.getByRole('dialog', { name: 'Keyboard shortcuts' })
+
+    await page.locator('#transfer-list').getByRole('searchbox').first().focus()
+    await page.keyboard.type('?')
+    await expect(dialog).toBeHidden()
+
+    await card.getByRole('button', { name: 'Keyboard shortcuts' }).focus()
+    await page.keyboard.press('Shift+?')
+    await expect(dialog).toBeVisible()
+    const row = dialog.getByRole('term').filter({ hasText: 'Deploy the current branch' }).locator('xpath=..')
+    // Spoken names are in the page for screen readers; the keycaps show symbols or short names.
+    await expect(row.getByRole('definition')).toContainText(/(Command|Control) plus.*Shift plus.*D/)
+
+    await dialog.getByRole('searchbox', { name: 'Search shortcuts' }).fill('deploy')
+    await expect(dialog.getByRole('term')).toHaveText(['Deploy the current branch', 'Next deployment', 'Previous deployment'])
+    await dialog.getByRole('searchbox').fill('zzz')
+    await expect(dialog.getByRole('status')).toHaveText('No shortcut matches “zzz”.')
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+  })
+})

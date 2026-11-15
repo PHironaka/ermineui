@@ -25,13 +25,69 @@ import { Testimonials } from '../../../registry/blocks/testimonials'
 import { SiteFooter } from '../../../registry/blocks/site-footer'
 import { SiteHeader } from '../../../registry/blocks/site-header'
 import { TeamMembers } from '../../../registry/blocks/team-members'
+import { BillingPage } from '../../../registry/blocks/billing'
+import { ApiKeys, sampleKeys, type ApiKey, type ApiKeyRequest, type NewApiKey } from '../../../registry/blocks/api-keys'
+import { addDays, today } from '../../../registry/ui/calendar'
+import { TwoFactor } from '../../../registry/blocks/two-factor'
+import { CalendarApp } from '../../../registry/blocks/calendar-app'
+import { StatusPage, sampleServices } from '../../../registry/blocks/status-page'
+import { LogoCloud } from '../../../registry/blocks/logo-cloud'
+import { StatsBand } from '../../../registry/blocks/stats-band'
+import { CallToAction } from '../../../registry/blocks/call-to-action'
+import { TeamGrid } from '../../../registry/blocks/team-grid'
+import { Maintenance } from '../../../registry/blocks/maintenance'
 import { Button } from '../../../registry/ui/button'
 import { SegmentedControl, SegmentedControlItem } from '../../../registry/ui/segmented-control'
 import Demo from '../Demo.vue'
 import heroVideo from '../assets/hero-sample.webm'
 
-// Team members
+// Team members and billing
 const teamEvent = ref('nothing yet')
+const billingEvent = ref('nothing yet')
+const planCancelled = ref(false)
+
+// Two-step sign-in: a pretend check. 123456 and the recovery code abcd-efgh are right.
+const twoFactorError = ref('')
+const twoFactorLoading = ref(false)
+const twoFactorEvent = ref('waiting for a code')
+function verifyCode(code: string, { recovery, trust }: { recovery: boolean; trust: boolean }) {
+  twoFactorError.value = ''
+  twoFactorLoading.value = true
+  setTimeout(() => {
+    twoFactorLoading.value = false
+    const right = recovery ? code.toLowerCase() === 'abcd-efgh' : code === '123456'
+    if (right) twoFactorEvent.value = `signed in with ${recovery ? 'a recovery code' : 'a code'}${trust ? ', device trusted' : ''}`
+    else twoFactorError.value = recovery ? 'That recovery code is not right, or has been used.' : 'That code did not work. Check the newest one and try again.'
+  }, 300)
+}
+
+// Status page: history fixed to one date, so the bars and numbers stay the same.
+const statusServices = sampleServices('2026-11-14')
+const statusEvent = ref('nothing yet')
+
+// Maintenance: back in about two hours from when the page opened.
+const maintenanceUntil = new Date(Date.now() + 2 * 3_600_000 + 5 * 60_000).toISOString()
+const maintenanceEvent = ref('nothing yet')
+
+// Calendar app
+const calendarAppEvent = ref('nothing yet')
+
+// API keys: a pretend server that makes the secret. A real one returns it once and stores only a hash.
+const apiKeys = ref<ApiKey[]>([...sampleKeys])
+const newKey = ref<NewApiKey | null>(null)
+const keyEvent = ref('nothing yet')
+let keyCount = 0
+function createKey(request: ApiKeyRequest) {
+  keyCount += 1
+  const secret = `nw_live_demo${keyCount}x8Kq2mVt9LrW4ZpYc7Hs3`
+  const created = today()
+  apiKeys.value = [
+    { id: `new${keyCount}`, name: request.name, hint: `nw_live_…${secret.slice(-4)}`, scope: request.scope, created, expires: request.expiresIn ? addDays(created, request.expiresIn) : undefined },
+    ...apiKeys.value,
+  ]
+  newKey.value = { name: request.name, secret }
+  keyEvent.value = `created ${request.name} (${request.scope}, ${request.expiresIn || 'never'})`
+}
 
 // Pricing page
 const pricingEvent = ref('no plan chosen')
@@ -390,6 +446,84 @@ const searched = ref('nothing searched')
         @revoke="(invite) => (teamEvent = `cancelled ${invite.email}`)"
       />
       <p class="readout">{{ teamEvent }}</p>
+    </div>
+  </Demo>
+
+  <Demo name="billing" title="Block: Billing" description="The plan with its renewal date, usage against the plan's limits, the card on file and past invoices. Cancelling asks first and can be undone until the plan ends." wide>
+    <div class="stack" style="width: 100%; max-width: 52rem">
+      <BillingPage
+        v-model:cancelled="planCancelled"
+        title-as="h3"
+        @change-plan="billingEvent = 'change plan'"
+        @update-payment="billingEvent = 'update card'"
+        @cancel="billingEvent = 'cancelled'"
+        @resume="billingEvent = 'resumed'"
+      />
+      <p class="readout">{{ billingEvent }} · cancelled: {{ planCancelled }}</p>
+    </div>
+  </Demo>
+
+  <Demo name="api-keys" title="Block: API keys" description="Create a key with a name, access level and expiry. Its secret is shown once, with a copy button; the list shows when each key was last used, and revoking asks first." wide>
+    <div class="stack" style="width: 100%; max-width: 56rem">
+      <ApiKeys v-model:keys="apiKeys" v-model:created="newKey" title-as="h3" @create="createKey" @revoke="(key) => (keyEvent = `revoked ${key.id}`)" />
+      <p class="readout">{{ keyEvent }}</p>
+    </div>
+  </Demo>
+
+  <Demo name="two-factor" title="Block: Two-step sign-in" description="The code is checked as soon as the last box is filled. A new code can be sent after a short wait, and a recovery code works instead. Here 123456 and abcd-efgh are right.">
+    <div class="stack">
+      <TwoFactor method="sms" destination="•••• 0142" :error="twoFactorError" :loading="twoFactorLoading" back-href="#sign-in" @verify="verifyCode" @resend="twoFactorEvent = 'resent'" />
+      <p class="readout">{{ twoFactorEvent }}</p>
+    </div>
+  </Demo>
+
+  <Demo name="calendar-app" title="Block: Calendar app" description="A week by the hour or a whole month, beside a small month to jump with and calendars to show or hide. Pressing an event opens its details." wide>
+    <div class="stack" style="width: 100%; max-width: none">
+      <CalendarApp
+        @create="(day) => (calendarAppEvent = `new event on ${day}`)"
+        @edit="(event) => (calendarAppEvent = `edit ${event.id}`)"
+        @delete="(event) => (calendarAppEvent = `delete ${event.id}`)"
+      />
+      <p class="readout">{{ calendarAppEvent }}</p>
+    </div>
+  </Demo>
+
+  <Demo name="status-page" title="Block: Status page" description="How every service is doing now, ninety days of uptime each (the days with issues are listed too), and past incidents with their updates." wide>
+    <div class="stack" style="width: 100%; max-width: 48rem">
+      <StatusPage :services="statusServices" title-as="h3" @subscribe="statusEvent = 'subscribe'" />
+      <p class="readout">{{ statusEvent }}</p>
+    </div>
+  </Demo>
+
+  <Demo name="logo-cloud" title="Block: Logo cloud" description="Customer or partner logos under a short line, as images or as names set in type, greyed to match until hovered." wide>
+    <div class="stack" style="width: 100%; max-width: 52rem">
+      <LogoCloud :logos="[{ name: 'Contoso', href: '#' }, { name: 'Fabrikam' }, { name: 'Tailspin' }, { name: 'Litware' }, { name: 'Adatum' }, { name: 'Wingtip' }]" />
+    </div>
+  </Demo>
+
+  <Demo name="stats-band" title="Block: Stats band" description="A few big numbers with what each counts. They count up once scrolled into view; with reduced motion they are simply there." wide>
+    <div class="stack" style="width: 100%; max-width: 56rem">
+      <StatsBand title-as="h3" />
+    </div>
+  </Demo>
+
+  <Demo name="call-to-action" title="Block: Call to action" description="A band with a heading, a sentence and one or two buttons, filled with the brand colour or a quiet grey." wide>
+    <div class="stack" style="width: 100%; max-width: 52rem">
+      <CallToAction title-as="h3" />
+      <CallToAction title-as="h3" variant="muted" align="start" title="Questions before you start?" description="Our engineers answer, usually within the hour." :primary-action="{ label: 'Book a call', href: '#' }" :secondary-action="null" />
+    </div>
+  </Demo>
+
+  <Demo name="team-grid" title="Block: Team grid" description="The people behind the company, each with a picture or initials, their role, a line about them and links." wide>
+    <div class="stack" style="width: 100%; max-width: 56rem">
+      <TeamGrid title-as="h3" />
+    </div>
+  </Demo>
+
+  <Demo name="maintenance" title="Block: Maintenance" description="The page for planned downtime: what is happening, when it should be over with a countdown, and where to follow progress. For an unplanned error, use the not-found block with a code of 500 and a retry button.">
+    <div class="stack">
+      <Maintenance title-as="h3" :until="maintenanceUntil" status-href="#status-page" @retry="maintenanceEvent = 'retry'" />
+      <p class="readout">{{ maintenanceEvent }}</p>
     </div>
   </Demo>
 </template>

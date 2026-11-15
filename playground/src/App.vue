@@ -892,7 +892,7 @@ function undoable() {
 
 <template>
   <Banner v-model:open="bannerOpen" variant="info" dismissible>
-    Ermine now has 152 components and 29 blocks.
+    Ermine now has 156 components and 40 blocks.
     <template #action><a href="#navigation-menu">See what is new</a></template>
   </Banner>
   <OfflineBanner />
@@ -950,7 +950,7 @@ function undoable() {
     <section class="intro" aria-label="Introduction">
       <h1>Vue components you copy in and own.</h1>
       <p>
-        152 accessible components and 29 blocks for Vue, Nuxt and Astro. Plain CSS and variables, no styling framework, no
+        156 accessible components and 40 blocks for Vue, Nuxt and Astro. Plain CSS and variables, no styling framework, no
         runtime dependencies beyond Vue. The command line copies the source into your project, so every line is
         yours to change.
       </p>

@@ -140,6 +140,10 @@ The npm package for the command line is `ermineui` (published on 7 October 2026)
 | `show-more` | Long text cut to a few lines, or anything cut to a height, with a button for the rest; no button when it all fits |
 | `cookie-consent` | A banner that asks once, with refusing as easy as agreeing, preferences per kind of cookie, and `useConsent()` to check before loading a script |
 | `activity-calendar` | A year of days as squares shaded by how much happened on each, with month labels, a legend and arrow-key reading |
+| `slot-picker` | A strip of days, then the free times on the chosen one, for booking; native radio buttons, so arrow keys and forms work |
+| `before-after` | Two pictures of the same thing, with a divider to drag or move with the arrow keys to compare them |
+| `transfer-list` | Two lists with buttons to move ticked items (or all of them) from one to the other, each with a filter |
+| `keyboard-shortcuts` | A dialog listing an app's shortcuts in groups, with keys written for the reader's system; opens with ? and can be searched |
 
 ## Blocks
 
@@ -176,6 +180,17 @@ A block is a section of a page, or a whole page, already put together from the c
 | `docs-layout` | A documentation page: section links down the side, a breadcrumb, the article, previous and next, and "On this page" following the reading |
 | `blog-post` | An article page: title, author, date and reading time, a cover picture, the text, tags, sharing, an author box and posts to read next |
 | `changelog` | Releases newest first along a line, each with its date, version, a summary and changes marked new, improved or fixed, with a filter by kind |
+| `team-members` | Invite people by email with a role, change roles, remove members after a confirmation, and resend or cancel pending invites |
+| `billing` | The plan and when it renews, usage against its limits, the card on file, past invoices, and cancelling (or keeping) the plan after a confirmation |
+| `api-keys` | Create a key with a name, access level and expiry, show its secret once with a copy button, and list keys with when each was last used, to revoke |
+| `two-factor` | The second sign-in step: a code checked as soon as it is typed, sending a new one after a wait, a recovery code instead, and "trust this device" |
+| `calendar-app` | A week by the hour or a month of events beside a small month to jump with, calendars to show or hide, and a panel with an event's details |
+| `status-page` | How every service is doing, ninety days of uptime each with the days that had issues, and past incidents with their updates |
+| `logo-cloud` | A row of customer or partner logos under a short line, as images or names set in type |
+| `stats-band` | A few big numbers with what each counts, counting up as they scroll into view |
+| `call-to-action` | A band with a heading, a sentence and one or two buttons, in the brand colour or a quiet grey |
+| `team-grid` | The people behind a company, with pictures or initials, roles, a line about each and links |
+| `maintenance` | The page for planned downtime: what is happening, when it should be over with a countdown, and where to follow progress |
 
 ## Try it
 
@@ -1424,6 +1439,57 @@ Both keep their list in a `v-model` and change it themselves: opening a message 
 
 Both article blocks take the text through their default slot, as HTML, and style it with `Prose`. Its headings should start one level below `title-as` (h2 by default). `DocsLayout` works out the breadcrumb and the previous and next links from `nav` and `current`, and "On this page" lists the two heading levels below the title, giving ids to headings without them. Set `offset` to the height of a sticky header, and `scroll-root` if the page scrolls inside a box. The side links fold behind a Menu button when the block is narrower than 48rem, and "On this page" shows from 56rem. `DocsLayout` is not a `<main>`, since your page has its own. `BlogPost` works out the reading time from the text (about 230 words a minute) unless you pass `minutes`, and shows the date as "3 days ago" for a week, then as the date. Each `Changelog` release gets an id from its version (`#v4-2-0`) so it can be linked to, and the filter hides releases with nothing of the chosen kind.
 
+**Team members, billing, API keys**
+
+```vue
+<TeamMembers v-model:members="members" v-model:invites="invites" :current-user-id="me.id" @invite="sendInvite" @change-role="saveRole" @remove="removeMember" />
+
+<BillingPage v-model:cancelled="cancelled" :plan="plan" :usage="usage" :payment="card" :invoices="invoices" @change-plan="showPlans" @cancel="cancelPlan" />
+
+<ApiKeys v-model:keys="keys" v-model:created="newKey" @create="createKey" @revoke="revokeKey" />
+```
+
+`TeamMembers` checks an invite's address (including against people already on the team or invited), adds it to the pending list and emits `invite`; send the email yourself. The `owner` role and the person in `current-user-id` cannot be changed or removed here. `BillingPage` shows usage with `Meter`s that turn amber past 90% of a limit; cancelling keeps the plan until its renewal date and turns the button into "Keep my plan". `ApiKeys` never makes a secret itself: on `create`, make the key on your server, add it to `keys` with a `hint` (its start and end, never the whole secret), and set `created` to `{ name, secret }` to show it once. Focus moves to it, and "Done" clears it.
+
+**Two-step sign-in, calendar app, status page, maintenance**
+
+```vue
+<TwoFactor method="sms" destination="•••• 0142" :error="error" :loading="checking" @verify="check" @resend="sendCode" />
+
+<CalendarApp v-model:view="view" v-model:date="day" :calendars="calendars" :events="events" @create="newEvent" @edit="editEvent" />
+
+<StatusPage :services="services" :incidents="incidents" @subscribe="subscribe" />
+
+<Maintenance until="2026-11-15T19:00:00Z" status-href="https://status.example.com" @retry="reload" />
+```
+
+`TwoFactor` emits `verify` with the code and `{ recovery, trust }` as soon as the last box is filled. Setting `error` clears the boxes for another try, so clear it again when `verify` fires. With `method` set to `sms` or `email`, "Send a new code" waits `resend-after` seconds (30) between sends. `CalendarApp` events are those of `EventCalendar` plus the `calendar` they belong to, which sets their colour; pressing a day in the month view opens its week. `StatusPage` takes each service's history as days, oldest first, and works out uptime from the minutes of downtime (maintenance does not count against it); the ninety bars are one picture for screen readers, with a summary as its name and the days with issues listed under it. Times are written in UTC unless you pass `time-zone`. `Maintenance` counts down to `until` and says so when it runs over. For an unplanned error, use `NotFound` with `code="500"` and `retry`.
+
+**Logo cloud, stats band, call to action, team grid**
+
+```vue
+<LogoCloud :logos="[{ name: 'Contoso', src: '/logos/contoso.svg', href: 'https://contoso.example' }]" />
+<StatsBand :stats="[{ value: 99.99, suffix: '%', decimals: 2, label: 'Uptime' }]" />
+<CallToAction title="Start building" :primary-action="{ label: 'Start free', href: '/sign-up' }" :secondary-action="null" />
+<TeamGrid :people="people" :columns="3" />
+```
+
+Logos without an image show the name in type, and images are greyed to match unless you pass `color`. The stats count up once in view (reduced motion shows them straight away, and screen readers always get the final number); pass `:animate="false"` to skip it.
+
+**Slot picker, before / after, transfer list, keyboard shortcuts**
+
+```vue
+<SlotPicker v-model="slot" :days="[{ date: '2026-11-16', times: ['09:30', '10:00'] }]" name="slot" time-zone-note="Times are in New York time." />
+
+<BeforeAfter v-model="split" before="/before.jpg" after="/after.jpg" before-alt="The kitchen before" after-alt="The kitchen after the refit" />
+
+<TransferList v-model="columns" :items="allColumns" source-label="Hidden" target-label="Shown" filter />
+
+<ShortcutsDialog v-model:open="open" :groups="[{ title: 'General', shortcuts: [{ label: 'Search', keys: ['Mod', 'K'] }] }]" />
+```
+
+`SlotPicker`'s value is `'YYYY-MM-DDTHH:MM'`, and a chosen slot that disappears from `days` is let go. Times are shown as given; convert them to the reader's time zone first if they differ, and say which in `time-zone-note`. `BeforeAfter`'s divider is a real range input over the whole picture, so pressing anywhere moves it. `ShortcutsDialog` lists the shortcuts you give it; it does not run them. `Mod` is drawn ⌘ on Apple systems and Ctrl elsewhere, and each key is spelled out for screen readers.
+
 **Pagination, breadcrumb, slider, toggle group**
 
 ```vue
@@ -1557,7 +1623,7 @@ The browser tests need the browsers once: `npx playwright install chromium firef
 ## What has been checked
 
 - The suite above passes: 121 unit tests and 948 browser tests (337 in Chromium, 301 in Firefox, 302 in WebKit, 8 on the phone profile), run one worker at a time on 14 November 2026. One WebKit test (option cards) timed out in the full run and passed when run again alone; the tests for tree checkboxes, remote search, typed dates and the week view were added after that run and were run with their spec files in all three browsers. Firefox and WebKit skip the axe scans and the simulated screen reader tests, which read the page's structure and so do not differ by browser, and two tests that need clipboard access only Chromium grants.
-- On 6 October 2026 the CLI was run in three fresh projects with the 72 components that existed then (the 80 added since have been through the per-component registry check, not this run): `init`, `add --all`, `list`, then the project's own type-check and production build, with a page that renders every component.
+- On 6 October 2026 the CLI was run in three fresh projects with the 72 components that existed then (the 84 added since have been through the per-component registry check, not this run): `init`, `add --all`, `list`, then the project's own type-check and production build, with a page that renders every component.
   - Vue 3.5 + Vite 8 + TypeScript 6 (`npm create vite`, `vue-ts` template): `vue-tsc -b` and build pass; the built page runs with no console errors.
   - Nuxt 4.6: `nuxt typecheck` and `nuxt build` pass, with the `components` auto-import setting shown above. The page renders on the server and hydrates with no hydration warnings in development mode, and components used by auto-import alone (no import statements) work.
   - Astro 7.3 with `@astrojs/vue`: `astro check` and `astro build` pass. The page hydrates as one island with no warnings, and `Button`, `Badge` and `Card` render straight from an `.astro` file with no client directive.

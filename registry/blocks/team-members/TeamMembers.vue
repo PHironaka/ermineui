@@ -97,20 +97,19 @@ function changeRole(member: TeamMember, role: string | undefined) {
 }
 
 // Removing asks first.
+// The dialog closes itself before its button's click runs, so who to remove is kept apart from whether it is open.
 const removing = ref<TeamMember>()
-const confirmOpen = computed({
-  get: () => removing.value !== undefined,
-  set: (open) => {
-    if (!open) removing.value = undefined
-  },
-})
+const confirmOpen = ref(false)
+function askToRemove(member: TeamMember) {
+  removing.value = member
+  confirmOpen.value = true
+}
 function remove() {
   const member = removing.value
   if (!member) return
   members.value = members.value.filter((other) => other.id !== member.id)
   emit('remove', member)
   status.value = `${member.name} was removed from the team.`
-  removing.value = undefined
 }
 
 function resend(invite: TeamInvite) {
@@ -175,7 +174,7 @@ function revoke(invite: TeamInvite) {
                 <SelectItem v-for="role in assignable" :key="role.value" :value="role.value">{{ role.label }}</SelectItem>
               </SelectContent>
             </Select>
-            <Button v-if="!fixed(member) && !readonly" variant="ghost" size="sm" :aria-label="`Remove ${member.name}`" @click="removing = member">Remove</Button>
+            <Button v-if="!fixed(member) && !readonly" variant="ghost" size="sm" :aria-label="`Remove ${member.name}`" @click="askToRemove(member)">Remove</Button>
           </div>
         </li>
       </ul>

@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { ActivityCalendar, type ActivityDay } from '../../../registry/ui/activity-calendar'
+import { BeforeAfter } from '../../../registry/ui/before-after'
+import { addDays } from '../../../registry/ui/calendar'
+import { ShortcutsDialog, type ShortcutGroup } from '../../../registry/ui/keyboard-shortcuts'
+import { SlotPicker, type SlotDay } from '../../../registry/ui/slot-picker'
+import { TransferList } from '../../../registry/ui/transfer-list'
 import { Button } from '../../../registry/ui/button'
 import { CookieConsent, useConsent } from '../../../registry/ui/cookie-consent'
 import { RelativeTime } from '../../../registry/ui/relative-time'
@@ -16,6 +21,60 @@ const moments = [
   { what: 'Deployed', at: opened - 26 * 60 * minute },
   { what: 'Invoice due', at: opened + 5 * 24 * 60 * minute + minute },
   { what: 'Account opened', at: opened - 400 * 24 * 60 * minute },
+]
+
+// Slot picker: a fixed week, so the demo and its tests stay the same.
+const slotDays: SlotDay[] = Array.from({ length: 7 }, (_, index) => {
+  const date = addDays('2026-11-16', index)
+  const weekend = index >= 5
+  const times = weekend ? [] : ['09:00', '09:30', '10:00', '11:30', '13:00', '14:30', '15:00', '16:30'].filter((_, slot) => (slot + index) % 3 !== 0)
+  return { date, times }
+})
+const slot = ref<string>()
+
+// Before / after: one scene drawn twice, flat and grey, then with its colour back.
+const scene = (sky: [string, string], hill: string, far: string, sun: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs><rect width="600" height="400" fill="url(#s)"/><circle cx="440" cy="130" r="48" fill="${sun}"/><path d="M0 260 Q150 170 300 240 T600 220 V400 H0Z" fill="${far}"/><path d="M0 320 Q200 250 380 310 T600 300 V400 H0Z" fill="${hill}"/></svg>`,
+  )}`
+const beforeImage = scene(['#9aa0a6', '#c9cbcd'], '#6b6f73', '#8a8e92', '#d9dadb')
+const afterImage = scene(['#3b82f6', '#fbbf24'], '#15803d', '#4d7c0f', '#fde68a')
+const comparePosition = ref(50)
+
+// Transfer list
+const columnChoices = [
+  { value: 'name', label: 'Name' },
+  { value: 'status', label: 'Status' },
+  { value: 'branch', label: 'Branch' },
+  { value: 'commit', label: 'Commit' },
+  { value: 'author', label: 'Author' },
+  { value: 'duration', label: 'Duration' },
+  { value: 'region', label: 'Region' },
+  { value: 'created', label: 'Created' },
+  { value: 'id', label: 'Deployment ID', disabled: true },
+]
+const shownColumns = ref(['name', 'status', 'created'])
+
+// Keyboard shortcuts
+const shortcutsOpen = ref(false)
+const shortcutGroups: ShortcutGroup[] = [
+  {
+    title: 'General',
+    shortcuts: [
+      { label: 'Open the command palette', keys: ['Mod', 'K'] },
+      { label: 'Show keyboard shortcuts', keys: ['?'] },
+      { label: 'Close a dialog or panel', keys: ['Escape'] },
+    ],
+  },
+  {
+    title: 'Deployments',
+    shortcuts: [
+      { label: 'Deploy the current branch', keys: ['Mod', 'Shift', 'D'] },
+      { label: 'Next deployment', keys: ['ArrowDown'] },
+      { label: 'Previous deployment', keys: ['ArrowUp'] },
+      { label: 'Open logs', keys: ['Alt', 'L'] },
+    ],
+  },
 ]
 
 // Show more
@@ -88,6 +147,34 @@ function pickDay(day: ActivityDay) {
       <template #summary="{ total }">{{ total }} commits in the last year</template>
     </ActivityCalendar>
     <p class="readout">picked: {{ pickedDay }}</p>
+  </Demo>
+
+  <Demo name="slot-picker" title="Slot picker" description="A day from the strip, then a free time on it. Full days are crossed out and skipped. Native radio buttons: arrow keys move, and the slot is sent with a form.">
+    <div class="stack" style="max-width: 32rem">
+      <SlotPicker v-model="slot" :days="slotDays" name="slot" label="Book a demo" time-zone-note="Times are in New York time (EST)." />
+      <p class="readout">slot: {{ slot ?? 'none' }}</p>
+    </div>
+  </Demo>
+
+  <Demo name="before-after" title="Before / after" description="Two pictures of the same thing, with a divider to drag, or move with the arrow keys, Home and End.">
+    <div class="stack">
+      <BeforeAfter v-model="comparePosition" :before="beforeImage" :after="afterImage" before-alt="A valley at dusk in flat greys" after-alt="The same valley with its colour restored: blue sky, gold horizon, green hills" />
+      <p class="readout">divider: {{ comparePosition }}%</p>
+    </div>
+  </Demo>
+
+  <Demo name="transfer-list" title="Transfer list" description="Tick items on one side and move them to the other, or move everything at once. Each side can be filtered; a disabled item stays put.">
+    <div class="stack" style="max-width: 40rem">
+      <TransferList v-model="shownColumns" :items="columnChoices" source-label="Hidden columns" target-label="Shown columns" name="columns" filter />
+      <p class="readout">shown: {{ shownColumns.join(', ') || 'none' }}</p>
+    </div>
+  </Demo>
+
+  <Demo name="keyboard-shortcuts" title="Keyboard shortcuts" description="Every shortcut in one dialog, with keys written for the reader's system. Press ? anywhere outside a text field, or the button.">
+    <div class="stack" style="justify-items: start">
+      <Button variant="outline" @click="shortcutsOpen = true">Keyboard shortcuts</Button>
+      <ShortcutsDialog v-model:open="shortcutsOpen" :groups="shortcutGroups" />
+    </div>
   </Demo>
 </template>
 
