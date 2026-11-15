@@ -105,9 +105,10 @@ test.describe('combobox', () => {
 test.describe('remote search', () => {
   test('the combobox shows Loading, drops an older answer that arrives late, and keeps a choice\'s label', async ({ page }) => {
     const input = demo(page, 'combobox').getByRole('combobox', { name: 'Assign to' })
-    const list = page.getByRole('listbox').filter({ has: page.getByRole('option', { name: 'Ada Brennan' }) })
+    // Its own list: the lists are portalled to the end of the page, beside the other demos' lists.
+    const list = page.locator(`[id="${await input.getAttribute('aria-controls')}"]`)
     await input.click()
-    await expect(page.getByText('Loading…')).toBeVisible()
+    await expect(list.getByText('Loading…')).toBeVisible()
     await expect(list.getByRole('option')).toHaveCount(12)
 
     // "d" is slow to answer; "da" is asked after it and answers first. The answer to "d" must not win.
@@ -126,7 +127,7 @@ test.describe('remote search', () => {
 
     // A search that no longer lists Dana leaves the chosen label alone.
     await input.fill('zz')
-    await expect(page.getByText('No one by that name.')).toBeVisible()
+    await expect(list.getByText('No one by that name.')).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(input).toHaveValue('Dana Whitfield')
   })
@@ -134,19 +135,19 @@ test.describe('remote search', () => {
   test('the multi-select searches as you type and tags keep their names after the results change', async ({ page }) => {
     const card = demo(page, 'multi-select')
     const input = card.getByRole('combobox', { name: 'Reviewers' })
+    const list = page.locator(`[id="${await input.getAttribute('aria-controls')}"]`)
     await input.click()
     await input.pressSequentially('tanaka')
-    const option = page.getByRole('option', { name: 'Gus Tanaka' })
-    await expect(option).toBeVisible()
-    await expect(page.getByRole('option', { name: 'Ada Brennan' })).toBeHidden()
+    await expect(list.getByRole('option', { name: 'Gus Tanaka' })).toBeVisible()
+    await expect(list.getByRole('option', { name: 'Ada Brennan' })).toBeHidden()
     await page.keyboard.press('Enter')
     await expect(readout(page, 'multi-select')).toContainText('reviewers: gus')
     await expect(input).toHaveValue('')
     // Clearing the text asks again for everyone.
-    await expect(page.getByRole('option', { name: 'Ada Brennan' })).toBeVisible()
+    await expect(list.getByRole('option', { name: 'Ada Brennan' })).toBeVisible()
 
     await input.pressSequentially('zz')
-    await expect(page.getByText('No one by that name.')).toBeVisible()
+    await expect(list.getByText('No one by that name.')).toBeVisible()
     await expect(card.getByRole('button', { name: 'Remove Gus Tanaka' })).toBeAttached()
     await expect(card.locator('input[name="reviewers"]')).toHaveValue('gus')
   })

@@ -43,6 +43,14 @@ for (const scheme of ['light', 'dark'] as const) {
       await scan('date picker', '.er-date-picker-content')
       await page.keyboard.press('Escape')
 
+      await page.locator('#event-calendar').getByRole('button', { name: 'Week', exact: true }).click()
+      await scan('event calendar week', '#event-calendar')
+
+      await page.locator('#combobox').getByRole('combobox', { name: 'Assign to' }).click()
+      await page.locator('.er-combobox-content[data-state="open"] [role="option"]').first().waitFor()
+      await scan('remote combobox', '.er-combobox-content[data-state="open"]')
+      await page.keyboard.press('Escape')
+
       await page.locator('#date-range-picker').getByRole('button', { name: 'Report period' }).click()
       await scan('date range picker', '.er-date-range-picker-content')
       await page.keyboard.press('Escape')
