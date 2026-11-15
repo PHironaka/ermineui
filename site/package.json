@@ -2,7 +2,7 @@
   "name": "ermineui-site",
   "private": true,
   "type": "module",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "The Ermine UI website: landing page, component directory and benchmarks.",
   "engines": {
     "node": ">=22.12.0"
