@@ -46,7 +46,11 @@ function measure() {
     const box = step.getBoundingClientRect()
     const pinned = step.firstElementChild as HTMLElement | null
     const travel = pinned ? box.height - pinned.offsetHeight : 0
-    if (pinned && travel > 1) return clamp((pinned.getBoundingClientRect().top - box.top) / travel)
+    if (pinned && travel > 1) {
+      const moved = pinned.getBoundingClientRect().top - box.top
+      // The last two pixels count as the end: some browsers scroll in whole pixels, so the exact end can be out of reach.
+      return travel - moved < 2 ? 1 : clamp(moved / travel)
+    }
     return box.height > 0 ? clamp((middle - box.top) / box.height) : 0
   })
 }
