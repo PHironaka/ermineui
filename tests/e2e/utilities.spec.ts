@@ -218,3 +218,38 @@ test.describe('keyboard shortcuts', () => {
     await expect(dialog).toBeHidden()
   })
 })
+
+test.describe('site preview', () => {
+  test('draws a page at 1440×900, scaled down to a 16:10 card, and keeps it inert until asked', async ({ page }) => {
+    const card = demo(page, 'site-preview')
+    const hero = card.locator('.er-site-preview').nth(0)
+    await hero.scrollIntoViewIfNeeded()
+    const box = (await hero.boundingBox())!
+    expect(box.height).toBeCloseTo((box.width * 10) / 16, 0)
+
+    // The frame covers the card exactly: 1440 wide, scaled to the card's width.
+    const frame = card.locator('iframe[title="Hero block, live"]')
+    const frameBox = (await frame.boundingBox())!
+    expect(frameBox.width).toBeCloseTo(box.width, 0)
+    expect(frameBox.y).toBeCloseTo(box.y, 0)
+    await expect(page.frameLocator('iframe[title="Hero block, live"]').getByRole('heading').first()).toBeVisible()
+    await expect(frame).toHaveAttribute('inert', '')
+
+    await card.getByRole('switch', { name: 'Let the live pages take clicks and scrolling' }).check()
+    await expect(frame).not.toHaveAttribute('inert')
+  })
+
+  test('crops a taller page or a screenshot from the middle when anchored to the centre', async ({ page }) => {
+    const card = demo(page, 'site-preview')
+    const preview = card.locator('.er-site-preview').nth(1)
+    await preview.scrollIntoViewIfNeeded()
+    const box = (await preview.boundingBox())!
+    const frameBox = (await card.locator('iframe[title="Pricing page block, live"]').boundingBox())!
+    // 1440×1200 is taller than 16:10, so it overhangs the card equally above and below.
+    expect(frameBox.height).toBeGreaterThan(box.height)
+    expect(box.y - frameBox.y).toBeCloseTo(frameBox.y + frameBox.height - (box.y + box.height), 0)
+
+    await expect(card.getByRole('img', { name: /^Screenshot of a studio site/ })).toHaveCSS('object-position', '50% 0%')
+    await expect(card.getByRole('img', { name: /cropped from the middle/ })).toHaveCSS('object-position', '50% 50%')
+  })
+})

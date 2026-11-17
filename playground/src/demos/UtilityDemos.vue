@@ -10,6 +10,9 @@ import { Button } from '../../../registry/ui/button'
 import { CookieConsent, useConsent } from '../../../registry/ui/cookie-consent'
 import { RelativeTime } from '../../../registry/ui/relative-time'
 import { ShowMore } from '../../../registry/ui/show-more'
+import { SitePreview } from '../../../registry/ui/site-preview'
+import { Label } from '../../../registry/ui/label'
+import { Switch } from '../../../registry/ui/switch'
 import Demo from '../Demo.vue'
 
 // Relative time: moments around when the page was opened.
@@ -40,6 +43,12 @@ const scene = (sky: [string, string], hill: string, far: string, sun: string) =>
 const beforeImage = scene(['#9aa0a6', '#c9cbcd'], '#6b6f73', '#8a8e92', '#d9dadb')
 const afterImage = scene(['#3b82f6', '#fbbf24'], '#15803d', '#4d7c0f', '#fde68a')
 const comparePosition = ref(50)
+
+// Site preview: two blocks from this playground drawn live (its ?embed= pages work offline), and one screenshot.
+const previewsInteractive = ref(false)
+const previewScreenshot = `data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 2200"><rect width="1440" height="2200" fill="#f3efe7"/><rect x="80" y="56" width="140" height="20" rx="4" fill="#1c1917"/><rect x="1040" y="56" width="320" height="20" rx="4" fill="#a8a29e"/><text x="80" y="420" font-family="Georgia, serif" font-size="150" fill="#1c1917">Quiet rooms,</text><text x="80" y="580" font-family="Georgia, serif" font-size="150" fill="#1c1917">long tables.</text><rect x="80" y="680" width="1280" height="900" fill="#b45309"/><rect x="80" y="1660" width="600" height="400" fill="#d6d3d1"/><rect x="760" y="1660" width="600" height="400" fill="#d6d3d1"/></svg>`,
+)}`
 
 // Transfer list
 const columnChoices = [
@@ -176,9 +185,58 @@ function pickDay(day: ActivityDay) {
       <ShortcutsDialog v-model:open="shortcutsOpen" :groups="shortcutGroups" />
     </div>
   </Demo>
+
+  <Demo name="site-preview" title="Site preview" description="A page as a gallery thumbnail: drawn live at 1440×900, then scaled down and cropped to 16:10 from the top, the way showcase sites crop their screenshots. Or a screenshot cropped the same way. Live pages ignore clicks until asked." wide>
+    <div class="stack">
+      <div class="row-between">
+        <Label for="previews-interactive">Let the live pages take clicks and scrolling</Label>
+        <Switch id="previews-interactive" v-model="previewsInteractive" />
+      </div>
+      <div class="preview-grid">
+        <figure>
+          <SitePreview src="?embed=hero" title="Hero block, live" :interactive="previewsInteractive" />
+          <figcaption><span>Hero</span><span>1440×900 · top</span></figcaption>
+        </figure>
+        <figure>
+          <SitePreview src="?embed=pricing-page" title="Pricing page block, live" :interactive="previewsInteractive" :viewport-height="1200" anchor="center" />
+          <figcaption><span>Pricing page</span><span>1440×1200 · centre</span></figcaption>
+        </figure>
+        <figure>
+          <SitePreview :image="previewScreenshot" title="Screenshot of a studio site: a serif headline over a rust-coloured picture" />
+          <figcaption><span>Screenshot</span><span>1440×2200 · top</span></figcaption>
+        </figure>
+        <figure>
+          <SitePreview :image="previewScreenshot" title="The same screenshot, cropped from the middle" anchor="center" />
+          <figcaption><span>Same, centred</span><span>1440×2200 · centre</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </Demo>
 </template>
 
 <style>
+.preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 1.5rem 1.25rem;
+}
+
+.preview-grid figure {
+  margin: 0;
+}
+
+.preview-grid figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.preview-grid figcaption span + span {
+  color: var(--er-muted-foreground);
+}
+
 .relative-list {
   display: grid;
   gap: 0.375rem;
