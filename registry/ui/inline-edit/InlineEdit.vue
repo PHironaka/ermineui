@@ -158,12 +158,17 @@ defineExpose({ edit: start })
 
 <style>
 @layer components {
+  /* The hover background and the edit box reach 0.375rem past the text on each side. That reach is
+     taken back here, on the outside, so the text lines up with what's around it and the component still
+     measures exactly the text's width. Taken back on the button instead, it would come off the width the
+     text is given, and a value with a space in it would wrap before its last word. */
   .er-inline-edit {
     position: relative;
     display: inline-flex;
     flex-direction: column;
     gap: 0.25rem;
-    max-width: 100%;
+    max-width: calc(100% + 0.75rem);
+    margin-inline: -0.375rem;
     font: inherit;
   }
 
@@ -176,7 +181,7 @@ defineExpose({ edit: start })
     align-items: baseline;
     gap: 0.375rem;
     max-width: 100%;
-    margin: -0.25rem -0.375rem;
+    margin-block: -0.25rem;
     padding: 0.25rem 0.375rem;
     border: 0;
     border-radius: var(--er-radius-sm);
@@ -234,7 +239,7 @@ defineExpose({ edit: start })
   .er-inline-edit-box {
     width: 100%;
     min-width: 8rem;
-    margin: -0.3125rem -0.4375rem;
+    margin: -0.3125rem -0.0625rem;
     padding: 0.25rem 0.375rem;
     border: 1px solid var(--er-ring);
     border-radius: var(--er-radius-sm);
@@ -255,7 +260,7 @@ defineExpose({ edit: start })
   }
 
   .er-inline-edit-error {
-    margin: 0.3125rem 0 0;
+    margin: 0.3125rem 0.375rem 0;
     color: var(--er-destructive);
     font-size: 0.8125rem;
   }

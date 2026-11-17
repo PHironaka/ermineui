@@ -394,6 +394,23 @@ test.describe('inline edit', () => {
     await expect(readout(page, 'inline-edit')).toHaveText('renamed Northwind storefront → Harbour shop')
   })
 
+  test('a value with a space stays on one line, lined up with the text around it', async ({ page }) => {
+    const card = demo(page, 'inline-edit')
+    const heading = card.locator('.inline-edit-title')
+    const value = heading.locator('.er-inline-edit-value')
+    const lineHeight = await value.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.2)
+    expect((await value.boundingBox())!.height).toBeLessThan(lineHeight * 1.5)
+    const headingLeft = (await heading.boundingBox())!.x
+    expect(Math.abs((await value.boundingBox())!.x - headingLeft)).toBeLessThan(1)
+    // The box's text starts where the value's did, so nothing jumps when editing starts.
+    await card.getByRole('button', { name: /^Edit Project name/ }).click()
+    const textStart = await card.getByRole('textbox', { name: 'Project name' }).evaluate((el) => {
+      const style = getComputedStyle(el)
+      return el.getBoundingClientRect().left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft)
+    })
+    expect(Math.abs(textStart - headingLeft)).toBeLessThan(1)
+  })
+
   test('Escape puts the old value back', async ({ page }) => {
     const card = demo(page, 'inline-edit')
     await card.getByRole('button', { name: /^Edit Project name/ }).click()
