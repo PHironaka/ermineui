@@ -3008,16 +3008,8 @@
           "content": "<script setup lang=\"ts\">\ndefineOptions({ inheritAttrs: false })\n</script>\n\n<template>\n  <!-- The wrapper scrolls sideways, so a wide table never pushes the page wider on a phone. -->\n  <div class=\"er-table-wrap\">\n    <table v-bind=\"$attrs\" class=\"er-table\"><slot /></table>\n  </div>\n</template>\n\n<style>\n@layer components {\n  .er-table-wrap {\n    /* Positioned, so anything visually hidden inside scrolls with the table instead of widening the page. */\n    position: relative;\n    width: 100%;\n    overflow-x: auto;\n  }\n\n  .er-table {\n    width: 100%;\n    border-collapse: collapse;\n    font-size: 0.875rem;\n    caption-side: bottom;\n  }\n\n  .er-table-caption {\n    margin-top: 0.75rem;\n    color: var(--er-muted-foreground);\n    font-size: 0.8125rem;\n  }\n\n  .er-table-row {\n    border-bottom: 1px solid var(--er-border);\n    transition: background-color var(--er-duration);\n  }\n\n  .er-table-body .er-table-row:last-child {\n    border-bottom: 0;\n  }\n\n  .er-table-body .er-table-row:hover {\n    background: color-mix(in oklab, var(--er-muted) 50%, transparent);\n  }\n\n  .er-table-row[data-state='selected'],\n  .er-table-body .er-table-row[data-state='selected']:hover {\n    background: var(--er-muted);\n  }\n\n  .er-table-head,\n  .er-table-cell {\n    padding: 0.625rem 0.75rem;\n    text-align: left;\n    vertical-align: middle;\n  }\n\n  .er-table-head {\n    height: 2.5rem;\n    padding-block: 0;\n    color: var(--er-muted-foreground);\n    font-weight: var(--er-weight-medium);\n    white-space: nowrap;\n  }\n\n  .er-table-head[data-align='right'],\n  .er-table-cell[data-align='right'] {\n    text-align: right;\n    font-variant-numeric: tabular-nums;\n  }\n\n  .er-table-head[data-align='center'],\n  .er-table-cell[data-align='center'] {\n    text-align: center;\n  }\n\n  .er-table-footer {\n    border-top: 1px solid var(--er-border);\n    background: color-mix(in oklab, var(--er-muted) 50%, transparent);\n    font-weight: var(--er-weight-medium);\n  }\n\n  .er-table-footer .er-table-row {\n    border-bottom: 0;\n  }\n}\n</style>\n"
         },
         {
-          "file": "TableBody tbody sb-table-body.vue",
-          "content": "<template>\n  < class=\"\"><slot /></>\n</template>\n"
-        },
-        {
           "file": "TableBody.vue",
           "content": "<template>\n  <tbody class=\"er-table-body\"><slot /></tbody>\n</template>\n"
-        },
-        {
-          "file": "TableCaption caption sb-table-caption.vue",
-          "content": "<template>\n  < class=\"\"><slot /></>\n</template>\n"
         },
         {
           "file": "TableCaption.vue",
@@ -3028,20 +3020,12 @@
           "content": "<script setup lang=\"ts\">\nwithDefaults(\n  defineProps<{\n    /** Use \"right\" for numbers, so the digits line up. */\n    align?: 'left' | 'center' | 'right'\n  }>(),\n  { align: 'left' },\n)\n</script>\n\n<template>\n  <td class=\"er-table-cell\" :data-align=\"align\"><slot /></td>\n</template>\n"
         },
         {
-          "file": "TableFooter tfoot sb-table-footer.vue",
-          "content": "<template>\n  < class=\"\"><slot /></>\n</template>\n"
-        },
-        {
           "file": "TableFooter.vue",
           "content": "<template>\n  <tfoot class=\"er-table-footer\"><slot /></tfoot>\n</template>\n"
         },
         {
           "file": "TableHead.vue",
           "content": "<script setup lang=\"ts\">\nwithDefaults(\n  defineProps<{\n    /** Use \"right\" for columns of numbers, so the digits line up. */\n    align?: 'left' | 'center' | 'right'\n    /** \"col\" for a column heading (the default), \"row\" for a heading at the start of a row. */\n    scope?: 'col' | 'row'\n  }>(),\n  { align: 'left', scope: 'col' },\n)\n</script>\n\n<template>\n  <th class=\"er-table-head\" :scope=\"scope\" :data-align=\"align\"><slot /></th>\n</template>\n"
-        },
-        {
-          "file": "TableHeader thead sb-table-header.vue",
-          "content": "<template>\n  < class=\"\"><slot /></>\n</template>\n"
         },
         {
           "file": "TableHeader.vue",
