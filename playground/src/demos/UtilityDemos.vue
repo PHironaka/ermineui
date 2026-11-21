@@ -11,9 +11,27 @@ import { CookieConsent, useConsent } from '../../../registry/ui/cookie-consent'
 import { RelativeTime } from '../../../registry/ui/relative-time'
 import { ShowMore } from '../../../registry/ui/show-more'
 import { SitePreview } from '../../../registry/ui/site-preview'
+import { ShaderCanvas, shaderHeader, torusKnotScene, type GL } from '../../../registry/ui/shader-canvas'
+import { SegmentedControl, SegmentedControlItem } from '../../../registry/ui/segmented-control'
 import { Label } from '../../../registry/ui/label'
 import { Switch } from '../../../registry/ui/switch'
 import Demo from '../Demo.vue'
+
+// Shader canvas: a fragment shader written here, and a 3D scene through `setup`.
+const ripples = `${shaderHeader}
+void main() {
+  vec2 p = centred(gl_FragCoord.xy);
+  float d = length(p - pointerCentred());
+  float ring = 0.5 + 0.5 * sin(d * 40.0 - u_time * 2.0);
+  float fade = exp(-d * 2.5);
+  vec3 color = mix(u_background, u_primary, ring * fade * 0.7 + 0.08);
+  gl_FragColor = vec4(dither(color), 1.0);
+}`
+const shaderMotion = ref<'auto' | 'play' | 'pause'>('auto')
+const shaderContexts = ref<Record<string, string>>({})
+function shaderReady(name: string, gl: GL) {
+  shaderContexts.value = { ...shaderContexts.value, [name]: typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext ? 'WebGL 2' : 'WebGL 1' }
+}
 
 // Relative time: moments around when the page was opened.
 const opened = Date.now()
@@ -116,6 +134,21 @@ function pickDay(day: ActivityDay) {
 </script>
 
 <template>
+  <Demo name="shader-canvas" title="Shader canvas" description="WebGL with no library. On the left, a fragment shader written in the demo, rippling out from the pointer; on the right, a lit 3D torus knot drawn through setup. Both take the theme's colours, rest off screen, and hold still for readers who ask for less motion unless Play is chosen." wide>
+    <div class="stack" style="max-width: 60rem">
+      <SegmentedControl v-model="shaderMotion" label="Motion" size="sm">
+        <SegmentedControlItem value="auto">Auto</SegmentedControlItem>
+        <SegmentedControlItem value="play">Play</SegmentedControlItem>
+        <SegmentedControlItem value="pause">Pause</SegmentedControlItem>
+      </SegmentedControl>
+      <div class="shader-demo-grid">
+        <ShaderCanvas :fragment="ripples" :motion="shaderMotion" label="Rings rippling out from the pointer" @ready="shaderReady('ripples', $event)" />
+        <ShaderCanvas :setup="torusKnotScene" :motion="shaderMotion" label="A torus knot turning slowly" @ready="shaderReady('knot', $event)" />
+      </div>
+      <p class="readout">ripples: {{ shaderContexts.ripples ?? 'not ready' }} · knot: {{ shaderContexts.knot ?? 'not ready' }}</p>
+    </div>
+  </Demo>
+
   <Demo name="relative-time" title="Relative time" description="&quot;3 minutes ago&quot; or &quot;in 5 days&quot;, kept up to date on its own, with the full date on hover and in the markup. Long ago, it can show the date itself.">
     <ul class="relative-list">
       <li v-for="moment in moments" :key="moment.what">

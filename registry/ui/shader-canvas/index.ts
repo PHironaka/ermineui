@@ -2,3 +2,4 @@
 export { default as ShaderCanvas } from './ShaderCanvas.vue'
 export * from './shaders'
 export { colorToRgb, createProgram, fragmentScene, uniformMethod, vertexFor, type FrameState, type GL, type ShaderScene, type ShaderSetup, type UniformValue } from './webgl'
+export { torusKnotMesh, torusKnotScene } from './scenes'

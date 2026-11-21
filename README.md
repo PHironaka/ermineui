@@ -44,7 +44,7 @@ The npm package for the command line is `ermineui` (published on 7 October 2026)
 | `share-button` | The device's share sheet where there is one; copies the link where there is not |
 | `qr-code` | A scannable code for a link or short text, generated in the page |
 | `signature-pad` | Sign with finger, pen or mouse; exported as an image |
-| `shader-canvas` | A WebGL canvas, no library: runs a fragment shader (three ready-made, or your own) or your own scene in the theme's colours, rests off screen and holds still for reduced motion |
+| `shader-canvas` | A WebGL canvas, no library: runs a fragment shader (three ready-made, or your own) or your own 3D scene (a lit torus knot to start from) in the theme's colours, rests off screen and holds still for reduced motion |
 | `scroll-progress`, `reveal`, `count-up` | A reading progress bar; content that appears as it scrolls into view; numbers that run up |
 | `offline-banner` | Appears when the connection drops |
 | `idle-screen` | Covers the page after five minutes with no activity, time in other tabs included, and says when the reader left; `useIdle` on its own for your own response |
@@ -166,7 +166,7 @@ A block is a section of a page, or a whole page, already put together from the c
 | `not-found` | The page for a wrong address or an error: what happened, a search box and the way home |
 | `media-text` | A headline, body copy and a picture: side by side (either way round), stacked, or in three columns with the call to action on its own |
 | `hero` | The first section of a page over a full-bleed picture or looping video: small type on a hairline across the middle, a centred headline, or one along the bottom |
-| `webgl-hero` | The first section of a page over a live shader in the theme's colours (aurora, contour lines, a dot grid, or your own), with a pause button |
+| `webgl-hero` | The first section of a page over a live shader in the theme's colours (aurora, contour lines, a dot grid, a 3D torus knot, or your own), with a pause button |
 | `site-header` | The bar at the top of a site: the brand, the main links with panels of further links, sign-in and sign-up buttons and a theme toggle, folding into a menu panel on narrow screens |
 | `site-footer` | The brand and a line about it, columns of links under headings, and a bottom row with the copyright, legal links and links elsewhere |
 | `feature-grid` | A heading over a grid of features, each with an icon, a title and a line or two, in up to two, three or four columns |
@@ -1624,7 +1624,7 @@ The browser tests need the browsers once: `npx playwright install chromium firef
 
 ## What has been checked
 
-- The suite above passes: 121 unit tests and 1,047 browser tests (370 in Chromium, 334 in Firefox, 335 in WebKit, 8 on the phone profile). The full run, one worker at a time, was on 15 November 2026; two tests (show more in Firefox, marquee in WebKit) failed there under load and passed when run again alone, and the tests added after it (the website's embedded demos, the demos for components that had none, the blog post's width, site preview's two tests, and inline edit's check that a value stays on one line, and on 20 November the WebGL hero's three tests and three unit tests) were run with their spec files in all three browsers, along with the axe scans, the simulated screen reader and the phone profile. Firefox and WebKit skip the axe scans and the simulated screen reader tests, which read the page's structure and so do not differ by browser, and the tests that need clipboard access only Chromium grants.
+- The suite above passes: 121 unit tests and 1,047 browser tests (370 in Chromium, 334 in Firefox, 335 in WebKit, 8 on the phone profile). The full run, one worker at a time, was on 15 November 2026; two tests (show more in Firefox, marquee in WebKit) failed there under load and passed when run again alone, and the tests added after it (the website's embedded demos, the demos for components that had none, the blog post's width, site preview's two tests, and inline edit's check that a value stays on one line, and on 20 November the WebGL hero and shader canvas's five tests and three unit tests) were run with their spec files in all three browsers, along with the axe scans, the simulated screen reader and the phone profile. Firefox and WebKit skip the axe scans and the simulated screen reader tests, which read the page's structure and so do not differ by browser, and the tests that need clipboard access only Chromium grants.
 - On 6 October 2026 the CLI was run in three fresh projects with the 72 components that existed then (the 84 added since have been through the per-component registry check, not this run): `init`, `add --all`, `list`, then the project's own type-check and production build, with a page that renders every component.
   - Vue 3.5 + Vite 8 + TypeScript 6 (`npm create vite`, `vue-ts` template): `vue-tsc -b` and build pass; the built page runs with no console errors.
   - Nuxt 4.6: `nuxt typecheck` and `nuxt build` pass, with the `components` auto-import setting shown above. The page renders on the server and hydrates with no hydration warnings in development mode, and components used by auto-import alone (no import statements) work.

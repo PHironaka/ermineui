@@ -628,3 +628,15 @@ body {
 [data-embedded] .readout {
   display: none;
 }
+
+.shader-demo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.shader-demo-grid > .er-shader-canvas {
+  height: 18rem;
+  border: 1px solid var(--er-border);
+  border-radius: var(--er-radius-lg);
+}
