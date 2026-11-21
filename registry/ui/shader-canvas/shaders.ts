@@ -65,8 +65,8 @@ void main() {
   vec2 lean = pointerCentred() * 0.35;
   vec2 q = vec2(fbm(p * 1.4 + t), fbm(p * 1.4 - t + 4.0));
   float n = fbm(p * 1.1 + q * 1.8 + lean);
-  vec3 tint = mix(u_background, u_primary, 0.5);
-  vec3 color = mix(u_background, tint, smoothstep(0.35, 0.85, n));
+  vec3 tint = mix(u_background, u_primary, 0.6);
+  vec3 color = mix(u_background, tint, smoothstep(0.3, 0.72, n));
   color = mix(color, mix(u_background, u_foreground, 0.1), smoothstep(0.55, 1.0, q.y) * 0.6);
   gl_FragColor = vec4(dither(color), 1.0);
 }
