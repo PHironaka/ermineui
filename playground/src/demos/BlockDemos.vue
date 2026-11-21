@@ -9,6 +9,8 @@ import { Faq } from '../../../registry/blocks/faq'
 import { FeatureGrid } from '../../../registry/blocks/feature-grid'
 import { ForgotPassword } from '../../../registry/blocks/forgot-password'
 import { Hero, sampleHeroImage } from '../../../registry/blocks/hero'
+import { WebglHero } from '../../../registry/blocks/webgl-hero'
+import type { ShaderPreset } from '../../../registry/ui/shader-canvas'
 import { Inbox } from '../../../registry/blocks/inbox'
 import { MediaText } from '../../../registry/blocks/media-text'
 import { Newsletter } from '../../../registry/blocks/newsletter'
@@ -150,6 +152,10 @@ const heroLayout = ref<'rule' | 'center' | 'bottom'>('rule')
 const heroBackground = ref<'image' | 'video'>('image')
 const heroTitles = { rule: 'Field Studio', center: 'Rooms that hold the light', bottom: 'Houses for the way you live' }
 
+// WebGL hero
+const webglPreset = ref<ShaderPreset>('aurora')
+const webglAlign = ref<'center' | 'start'>('center')
+
 // Product detail
 const detailLoading = ref(false)
 const detailSaved = ref(false)
@@ -234,6 +240,25 @@ const searched = ref('nothing searched')
             </nav>
           </template>
         </Hero>
+      </div>
+    </div>
+  </Demo>
+
+  <Demo name="webgl-hero" also="shader-canvas" title="Block: WebGL hero, Shader canvas" description="A first section over a live WebGL shader drawn in the theme's colours, with no library: aurora, contour lines or a dot grid, each leaning towards the pointer. Switch the theme and the colours follow. It rests off screen, has a pause button, and holds still for readers who ask for less motion." wide>
+    <div class="stack" style="max-width: 72rem">
+      <div class="row">
+        <SegmentedControl v-model="webglPreset" label="Shader" size="sm">
+          <SegmentedControlItem value="aurora">Aurora</SegmentedControlItem>
+          <SegmentedControlItem value="contours">Contours</SegmentedControlItem>
+          <SegmentedControlItem value="dots">Dots</SegmentedControlItem>
+        </SegmentedControl>
+        <SegmentedControl v-model="webglAlign" label="WebGL hero alignment" size="sm">
+          <SegmentedControlItem value="center">Centre</SegmentedControlItem>
+          <SegmentedControlItem value="start">Start</SegmentedControlItem>
+        </SegmentedControl>
+      </div>
+      <div class="block-frame">
+        <WebglHero :preset="webglPreset" :align="webglAlign" title-as="h3" style="--er-webgl-hero-height: 34rem" />
       </div>
     </div>
   </Demo>
