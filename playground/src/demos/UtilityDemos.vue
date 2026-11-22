@@ -11,6 +11,8 @@ import { CookieConsent, useConsent } from '../../../registry/ui/cookie-consent'
 import { RelativeTime } from '../../../registry/ui/relative-time'
 import { ShowMore } from '../../../registry/ui/show-more'
 import { SitePreview } from '../../../registry/ui/site-preview'
+import { Container, Grid, GridItem, Stack } from '../../../registry/ui/layout'
+import { Typography } from '../../../registry/ui/typography'
 import { ShaderCanvas, shaderHeader, torusKnotScene, type GL } from '../../../registry/ui/shader-canvas'
 import { SegmentedControl, SegmentedControlItem } from '../../../registry/ui/segmented-control'
 import { Label } from '../../../registry/ui/label'
@@ -67,6 +69,18 @@ const previewsInteractive = ref(false)
 const previewScreenshot = `data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 2200"><rect width="1440" height="2200" fill="#f3efe7"/><rect x="80" y="56" width="140" height="20" rx="4" fill="#1c1917"/><rect x="1040" y="56" width="320" height="20" rx="4" fill="#a8a29e"/><text x="80" y="420" font-family="Georgia, serif" font-size="150" fill="#1c1917">Quiet rooms,</text><text x="80" y="580" font-family="Georgia, serif" font-size="150" fill="#1c1917">long tables.</text><rect x="80" y="680" width="1280" height="900" fill="#b45309"/><rect x="80" y="1660" width="600" height="400" fill="#d6d3d1"/><rect x="760" y="1660" width="600" height="400" fill="#d6d3d1"/></svg>`,
 )}`
+
+// Layout: the grid drawn in a frame of a chosen width, since items change span by the grid's width, not the screen's.
+const layoutWidth = ref<'phone' | 'tablet' | 'wide'>('wide')
+const layoutFrame = { phone: '24rem', tablet: '60rem', wide: '100%' }
+const indexSites = [
+  { name: 'Quiet rooms', kind: 'Interior studio' },
+  { name: 'Long tables', kind: 'Restaurant' },
+  { name: 'Field notes', kind: 'Journal' },
+  { name: 'North light', kind: 'Photographer' },
+  { name: 'Common ground', kind: 'Architecture' },
+  { name: 'Slow press', kind: 'Publisher' },
+]
 
 // Transfer list
 const columnChoices = [
@@ -245,9 +259,94 @@ function pickDay(day: ActivityDay) {
       </div>
     </div>
   </Demo>
+  <Demo name="layout" title="Layout" description="A centred container, a 12-column grid with a fluid gutter, and stacks, all spaced from the --er-space-* scale. Items change span by the grid's own width, so the same grid works in a sidebar or across a page: pick a width." wide>
+    <Stack :gap="6" class="layout-demo">
+      <SegmentedControl v-model="layoutWidth" label="Grid width" size="sm">
+        <SegmentedControlItem value="phone">Phone</SegmentedControlItem>
+        <SegmentedControlItem value="tablet">Tablet</SegmentedControlItem>
+        <SegmentedControlItem value="wide">Wide</SegmentedControlItem>
+      </SegmentedControl>
+      <div class="layout-frame" :style="{ maxWidth: layoutFrame[layoutWidth] }">
+        <Stack :gap="8" class="layout-frame-inner">
+          <Grid aria-hidden="true">
+            <GridItem v-for="column in 12" :key="column" class="layout-column">{{ column }}</GridItem>
+          </Grid>
+          <Grid :row-gap="4" class="layout-spans">
+            <GridItem :span="{ md: 8 }" class="layout-cell" data-cell="main">Main · 12 → 8</GridItem>
+            <GridItem :span="{ md: 4 }" class="layout-cell" data-cell="aside">Aside · 12 → 4</GridItem>
+            <GridItem v-for="card in 4" :key="card" :span="{ base: 6, lg: 3 }" class="layout-cell" :data-cell="`card-${card}`">Card · 6 → 3</GridItem>
+            <GridItem :span="{ md: 6 }" :start="{ md: 4 }" class="layout-cell" data-cell="offset">6, from column 4</GridItem>
+          </Grid>
+        </Stack>
+      </div>
+      <Container size="lg" class="layout-index-wrap">
+        <Stack :gap="2">
+          <Typography variant="overline">Index</Typography>
+          <Typography variant="h3" as="h3">Sites of the week</Typography>
+        </Stack>
+        <Grid min-item-width="15rem" :row-gap="8" as="ul" class="layout-index">
+          <li v-for="site in indexSites" :key="site.name">
+            <Stack as="figure" :gap="2">
+              <SitePreview :image="previewScreenshot" :title="`${site.name}, ${site.kind}`" />
+              <Stack as="figcaption" direction="row" justify="between" :gap="2">
+                <Typography variant="small" as="span">{{ site.name }}</Typography>
+                <Typography variant="caption" as="span">{{ site.kind }}</Typography>
+              </Stack>
+            </Stack>
+          </li>
+        </Grid>
+      </Container>
+    </Stack>
+  </Demo>
 </template>
 
 <style>
+.layout-demo {
+  width: 100%;
+}
+
+.layout-frame {
+  width: 100%;
+  border: 1px dashed var(--er-border);
+  border-radius: var(--er-radius-lg);
+  transition: max-width var(--er-duration) var(--er-ease);
+}
+
+.layout-frame-inner {
+  padding: var(--er-space-4);
+}
+
+.layout-index-wrap {
+  display: grid;
+  gap: var(--er-space-6);
+}
+
+.layout-column {
+  padding-block: var(--er-space-2);
+  border-radius: var(--er-radius-sm);
+  background: color-mix(in oklch, var(--er-chart-1) 14%, transparent);
+  color: var(--er-muted-foreground);
+  font-size: 0.6875rem;
+  text-align: center;
+}
+
+.layout-cell {
+  padding: var(--er-space-4);
+  border: 1px solid var(--er-border);
+  border-radius: var(--er-radius-md);
+  background: var(--er-muted);
+  font-size: 0.8125rem;
+}
+
+.layout-index {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.layout-index figure {
+  margin: 0;
+}
 .preview-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));

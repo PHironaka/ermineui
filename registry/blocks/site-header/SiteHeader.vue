@@ -128,18 +128,18 @@ const isCurrent = (link: Partial<SiteLink>) => !!props.current && link.href === 
   .er-site-header-bar {
     display: flex;
     align-items: center;
-    gap: 1.5rem;
+    gap: var(--er-space-6);
     max-width: 72rem;
     min-height: 3.75rem;
     margin-inline: auto;
-    padding: 0.5rem 1rem;
+    padding: var(--er-space-2) var(--er-space-4);
   }
 
   .er-site-header-brand {
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
     border-radius: var(--er-radius-sm);
     color: var(--er-foreground);
     font-family: var(--er-font-display, inherit);
@@ -156,13 +156,13 @@ const isCurrent = (link: Partial<SiteLink>) => !!props.current && link.href === 
   .er-site-header-actions {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
     margin-left: auto;
   }
 
   .er-site-header-wide {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
   }
 
   /* Narrow: the links and buttons give way to the menu button. */
@@ -186,7 +186,7 @@ const isCurrent = (link: Partial<SiteLink>) => !!props.current && link.href === 
   .er-site-header-sheet {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: var(--er-space-5);
   }
 
   .er-site-header-list,
@@ -199,12 +199,12 @@ const isCurrent = (link: Partial<SiteLink>) => !!props.current && link.href === 
   }
 
   .er-site-header-list ul {
-    margin-bottom: 0.75rem;
+    margin-bottom: var(--er-space-3);
   }
 
   .er-site-header-list a {
     display: block;
-    padding: 0.5rem 0.625rem;
+    padding: var(--er-space-2) calc(var(--er-space-unit) * 2.5);
     border-radius: var(--er-radius-md);
     color: var(--er-foreground);
     font-weight: var(--er-weight-medium);
@@ -226,8 +226,8 @@ const isCurrent = (link: Partial<SiteLink>) => !!props.current && link.href === 
   }
 
   .er-site-header-group {
-    margin: 0.5rem 0 0.25rem;
-    padding: 0 0.625rem;
+    margin: var(--er-space-2) 0 var(--er-space-1);
+    padding: 0 calc(var(--er-space-unit) * 2.5);
     color: var(--er-muted-foreground);
     font-size: 0.75rem;
     font-weight: var(--er-weight-semibold);
@@ -237,7 +237,7 @@ const isCurrent = (link: Partial<SiteLink>) => !!props.current && link.href === 
 
   .er-site-header-sheet-actions {
     display: grid;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
     margin-top: auto;
   }
 }

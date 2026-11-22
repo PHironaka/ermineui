@@ -216,18 +216,18 @@ function submit() {
   .er-checkout-layout {
     display: grid;
     align-items: start;
-    gap: 2rem;
+    gap: var(--er-space-8);
   }
 
   .er-checkout-form {
     display: grid;
-    gap: 2rem;
+    gap: var(--er-space-8);
     min-width: 0;
   }
 
   .er-checkout-section {
     display: grid;
-    gap: 1rem;
+    gap: var(--er-space-4);
     min-width: 0;
   }
 
@@ -242,14 +242,14 @@ function submit() {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
     align-items: start;
-    gap: 1rem;
+    gap: var(--er-space-4);
   }
 
   .er-checkout-items {
     display: grid;
-    gap: 1rem;
+    gap: var(--er-space-4);
     margin: 0;
-    padding: 0 0 1rem;
+    padding: 0 0 var(--er-space-4);
     border-bottom: 1px solid var(--er-border);
     list-style: none;
   }
@@ -257,7 +257,7 @@ function submit() {
   @container (min-width: 46rem) {
     .er-checkout-layout {
       grid-template-columns: minmax(0, 1fr) 21rem;
-      gap: 2.5rem;
+      gap: var(--er-space-10);
     }
   }
 }

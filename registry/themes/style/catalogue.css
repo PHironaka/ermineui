@@ -21,6 +21,7 @@
   --er-control-sm: 2.25rem;
   --er-control-md: 2.75rem;
   --er-control-lg: 3.5rem;
+  --er-space-unit: 0.275rem; /* density: a little roomier than the default, to go with the tall buttons */
   --er-shadow-xs: none;
   --er-shadow-sm: none;
 

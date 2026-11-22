@@ -51,6 +51,7 @@ The npm package for the command line is `ermineui` (published on 7 October 2026)
 | `wake-lock`, `fullscreen`, `notification-prompt` | Keep the screen on; fill the screen with one element; ask for notification permission politely |
 | `sound` | Short synthesized sounds for buttons and other controls, with a mute button and volume |
 | `typography` | Headings and text sized fluidly with `clamp()`; `Prose` styles long-form HTML |
+| `layout` | `Container`, a 12-column `Grid` with responsive `GridItem` spans and a fluid gutter, and `Stack`, all spaced from the `--er-space-*` scale |
 | `badge`, `card`, `separator` | Static building blocks |
 | `avatar` | Round picture that falls back to initials; `AvatarGroup` stacks several |
 | `alert` | Inline message in five variants, with an optional icon |
@@ -340,6 +341,36 @@ A style loads its fonts from Google Fonts with `@import` lines, which `ermine th
 | `--er-radius-control` | `var(--er-radius-md)` | single-line controls (buttons, inputs, selects, toggles); `999px` makes pills |
 | `--er-radius-pill` | `999px` | controls that are round by default (quantity steppers, round icon buttons) |
 | `--er-control-sm` / `-md` / `-lg` | 2, 2.25, 2.5rem | heights of buttons, inputs, selects and toggles |
+| `--er-space-unit` | `0.25rem` | density: every step of the space scale is a multiple of it (`soft` 0.225rem, `catalogue` 0.275rem, `editorial` 0.3rem) |
+
+**Spacing and layout.** Every gap, padding and margin in the blocks comes from one scale, `--er-space-1` to `--er-space-24`, where step *n* is *n* × `--er-space-unit` (so `--er-space-4` is 1rem by default). Change the unit and the whole library gets tighter or looser together. Set it on `:root`: the steps are worked out there, so setting it on an inner element does not change them. The layout tokens grow with the screen like the type does, with no breakpoints:
+
+| Variable | Default | What it sets |
+|---|---|---|
+| `--er-space-1` … `--er-space-24` | 0.25rem … 6rem | the scale: 1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24 units |
+| `--er-gutter` | 16px → 32px | space between grid columns |
+| `--er-margin` | 16px → 64px | space at the page's edges |
+| `--er-space-section` | 48px → 96px | space above and below a section of a page |
+| `--er-grid-columns` | `12` | columns in a `Grid` |
+| `--er-container-sm` / `-md` / `-lg` / `-xl` | 40, 48, 72, 90rem | content widths for forms, articles, most pages, dashboards |
+
+The `layout` component puts them to use. A `GridItem` changes its span by the width of its grid rather than the screen's (sm 30rem, md 48rem, lg 64rem, xl 80rem), so the same grid works across a page or in a sidebar. Spans given only from a breakpoint up are full width below it.
+
+```vue
+<Container size="lg" section>
+  <Stack :gap="6">
+    <Typography variant="h2">Sites of the week</Typography>
+    <Grid>
+      <GridItem :span="{ md: 8 }">Main</GridItem>
+      <GridItem :span="{ md: 4 }">Aside</GridItem>
+      <GridItem :span="{ md: 6 }" :start="{ md: 4 }">Six columns, from the fourth</GridItem>
+    </Grid>
+    <Grid min-item-width="16rem" :row-gap="8">
+      <SitePreview v-for="site in sites" :key="site.url" :image="site.shot" :title="site.name" />
+    </Grid>
+  </Stack>
+</Container>
+```
 
 The command writes each theme at the end of your stylesheet in its own marked block and replaces only that block next time; nothing else in the file changes. To adjust a colour, set it again in a rule after the block. The website's Themes page previews them and gives the CSS to paste by hand.
 

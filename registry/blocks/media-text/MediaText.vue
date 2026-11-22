@@ -99,13 +99,13 @@ const id = useId()
   .er-media-text-grid {
     display: grid;
     grid-template-areas: 'media' 'copy' 'cta';
-    gap: 1.25rem;
+    gap: var(--er-space-5);
   }
 
   .er-media-text-copy {
     grid-area: copy;
     display: grid;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
     align-content: start;
   }
 
@@ -130,7 +130,7 @@ const id = useId()
 
   .er-media-text-body {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
     color: var(--er-muted-foreground);
     font-family: var(--er-font-prose);
     font-size: 1rem;
@@ -161,7 +161,7 @@ const id = useId()
   .er-media-text-cta {
     grid-area: cta;
     display: grid;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
     align-content: start;
   }
 
@@ -174,7 +174,7 @@ const id = useId()
   .er-media-text-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
   }
 
   /* Stacked: centred text under a wide picture. */
@@ -207,7 +207,7 @@ const id = useId()
     }
 
     .er-media-text[data-layout='split'] .er-media-text-cta {
-      margin-top: 1.5rem;
+      margin-top: var(--er-space-6);
     }
 
     .er-media-text[data-layout='stacked'] .er-media-text-media {
@@ -219,7 +219,7 @@ const id = useId()
       grid-template-columns: 1fr 1fr;
       grid-template-areas: 'copy media' 'cta cta';
       align-items: center;
-      row-gap: 2rem;
+      row-gap: var(--er-space-8);
     }
 
     .er-media-text[data-layout='columns'][data-reverse] .er-media-text-grid {

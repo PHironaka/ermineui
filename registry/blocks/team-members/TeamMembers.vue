@@ -224,12 +224,12 @@ function revoke(invite: TeamInvite) {
   .er-team-members {
     container-type: inline-size;
     display: grid;
-    gap: 1.5rem;
+    gap: var(--er-space-6);
   }
 
   .er-team-members-header {
     display: grid;
-    gap: 0.375rem;
+    gap: calc(var(--er-space-unit) * 1.5);
   }
 
   .er-team-members-title {
@@ -247,8 +247,8 @@ function revoke(invite: TeamInvite) {
 
   .er-team-members-invite {
     display: grid;
-    gap: 0.75rem;
-    padding: 1rem;
+    gap: var(--er-space-3);
+    padding: var(--er-space-4);
     border: 1px solid var(--er-border);
     border-radius: var(--er-radius-lg);
     background: var(--er-card);
@@ -262,7 +262,7 @@ function revoke(invite: TeamInvite) {
 
     /* Lines the button up with the controls, below their labels. */
     .er-team-members-send {
-      margin-top: 1.625rem;
+      margin-top: calc(var(--er-space-unit) * 6.5);
     }
   }
 
@@ -278,20 +278,20 @@ function revoke(invite: TeamInvite) {
 
   .er-team-members-group {
     display: grid;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
   }
 
   .er-team-members-heading {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
     margin: 0;
     font-size: 0.9375rem;
     font-weight: var(--er-weight-semibold);
   }
 
   .er-team-members-count {
-    padding: 0 0.4375rem;
+    padding: 0 calc(var(--er-space-unit) * 1.75);
     border-radius: 999px;
     background: var(--er-muted);
     color: var(--er-muted-foreground);
@@ -312,8 +312,8 @@ function revoke(invite: TeamInvite) {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem 1rem;
-    padding: 0.75rem 1rem;
+    gap: var(--er-space-2) var(--er-space-4);
+    padding: var(--er-space-3) var(--er-space-4);
   }
 
   .er-team-members-row + .er-team-members-row {
@@ -323,7 +323,7 @@ function revoke(invite: TeamInvite) {
   .er-team-members-person {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
     min-width: 0;
   }
 
@@ -339,7 +339,7 @@ function revoke(invite: TeamInvite) {
   .er-team-members-name {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
     margin: 0;
     font-weight: var(--er-weight-medium);
     overflow-wrap: anywhere;
@@ -355,7 +355,7 @@ function revoke(invite: TeamInvite) {
   .er-team-members-actions {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
     margin-left: auto;
   }
 
@@ -364,7 +364,7 @@ function revoke(invite: TeamInvite) {
   }
 
   .er-team-members-fixed {
-    padding: 0 0.75rem;
+    padding: 0 var(--er-space-3);
     color: var(--er-muted-foreground);
     font-size: 0.875rem;
   }

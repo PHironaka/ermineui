@@ -105,22 +105,22 @@ const shownYear = computed(() => props.year ?? new Date().getFullYear())
 
   .er-site-footer-inner {
     display: grid;
-    gap: 2.5rem;
+    gap: var(--er-space-10);
     max-width: 72rem;
     margin-inline: auto;
-    padding: 3rem 1rem 2rem;
+    padding: var(--er-space-12) var(--er-space-4) var(--er-space-8);
   }
 
   .er-site-footer-top {
     display: grid;
-    gap: 2.5rem;
+    gap: var(--er-space-10);
   }
 
   .er-site-footer-brand {
     display: grid;
     align-content: start;
     justify-items: start;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
     max-width: 22rem;
   }
 
@@ -140,11 +140,11 @@ const shownYear = computed(() => props.year ?? new Date().getFullYear())
   .er-site-footer-columns {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    gap: 2rem 1.5rem;
+    gap: var(--er-space-8) var(--er-space-6);
   }
 
   .er-site-footer-heading {
-    margin: 0 0 0.75rem;
+    margin: 0 0 var(--er-space-3);
     color: var(--er-foreground);
     font-size: 0.875rem;
     font-weight: var(--er-weight-semibold);
@@ -158,7 +158,7 @@ const shownYear = computed(() => props.year ?? new Date().getFullYear())
 
   .er-site-footer-column ul {
     display: grid;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
   }
 
   .er-site-footer a {
@@ -187,8 +187,8 @@ const shownYear = computed(() => props.year ?? new Date().getFullYear())
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem 1.5rem;
-    padding-top: 1.5rem;
+    gap: var(--er-space-3) var(--er-space-6);
+    padding-top: var(--er-space-6);
     border-top: 1px solid var(--er-border);
   }
 
@@ -199,7 +199,7 @@ const shownYear = computed(() => props.year ?? new Date().getFullYear())
   .er-site-footer-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
+    gap: var(--er-space-2) var(--er-space-5);
   }
 
   .er-site-footer-social {

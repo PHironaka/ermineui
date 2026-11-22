@@ -90,12 +90,12 @@ function submit() {
 
   .er-sign-in form {
     display: grid;
-    gap: 1.5rem;
+    gap: var(--er-space-6);
   }
 
   .er-sign-in-fields {
     display: grid;
-    gap: 1rem;
+    gap: var(--er-space-4);
   }
 
   .er-sign-in-row {
@@ -103,13 +103,13 @@ function submit() {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem 1rem;
+    gap: var(--er-space-2) var(--er-space-4);
     font-size: 0.875rem;
   }
 
   .er-sign-in .er-sign-in-footer {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
   }
 
   .er-sign-in-note {

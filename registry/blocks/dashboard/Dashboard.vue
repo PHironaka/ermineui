@@ -172,7 +172,7 @@ const statusVariant = { Paid: 'outline', Pending: 'secondary', Refunded: 'destru
   .er-dashboard-stats,
   .er-dashboard-split {
     display: grid;
-    gap: 1rem;
+    gap: var(--er-space-4);
   }
 
   /* Cards in a grid must be allowed to shrink, or a wide chart or table pushes the page sideways. */

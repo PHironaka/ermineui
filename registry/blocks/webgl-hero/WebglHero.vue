@@ -188,7 +188,7 @@ function toggle() {
   .er-webgl-hero-content {
     display: grid;
     grid-template-rows: auto 1fr auto;
-    --er-webgl-hero-gutter: 1.25rem;
+    --er-webgl-hero-gutter: var(--er-space-5);
     min-height: inherit;
     padding: var(--er-webgl-hero-gutter);
   }
@@ -200,12 +200,12 @@ function toggle() {
   .er-webgl-hero-body {
     grid-row: 2;
     display: grid;
-    gap: 1rem;
+    gap: var(--er-space-4);
     align-content: center;
     justify-items: center;
     max-width: 48rem;
     margin-inline: auto;
-    padding-block: 4rem;
+    padding-block: var(--er-space-16);
     text-align: center;
   }
 
@@ -237,7 +237,7 @@ function toggle() {
 
   .er-webgl-hero-description {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
     max-width: 36rem;
     font-family: var(--er-font-prose);
     font-size: clamp(1rem, 1.6cqi, 1.25rem);
@@ -253,8 +253,8 @@ function toggle() {
     display: flex;
     flex-wrap: wrap;
     justify-content: inherit;
-    gap: 0.75rem;
-    margin-top: 0.5rem;
+    gap: var(--er-space-3);
+    margin-top: var(--er-space-2);
   }
 
   .er-webgl-hero[data-align='center'] .er-webgl-hero-actions {
@@ -293,7 +293,7 @@ function toggle() {
 
   @container (min-width: 48rem) {
     .er-webgl-hero-content {
-      --er-webgl-hero-gutter: 2rem;
+      --er-webgl-hero-gutter: var(--er-space-8);
     }
   }
 }

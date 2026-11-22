@@ -86,7 +86,7 @@ const subtotal = computed(() => props.order.items.reduce((sum, item) => sum + it
 @layer components {
   .er-order-confirmation {
     display: grid;
-    gap: 2rem;
+    gap: var(--er-space-8);
     width: 100%;
     min-width: 0;
     /* Side by side once there is room for both; the block measures itself, not the screen. */
@@ -96,7 +96,7 @@ const subtotal = computed(() => props.order.items.reduce((sum, item) => sum + it
   .er-order-confirmation-header {
     display: grid;
     justify-items: center;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
     text-align: center;
   }
 
@@ -142,14 +142,14 @@ const subtotal = computed(() => props.order.items.reduce((sum, item) => sum + it
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.5rem;
-    margin-top: 0.25rem;
+    gap: var(--er-space-2);
+    margin-top: var(--er-space-1);
   }
 
   .er-order-confirmation-layout {
     display: grid;
     align-items: start;
-    gap: 1.5rem;
+    gap: var(--er-space-6);
   }
 
   @container (min-width: 46rem) {
@@ -161,7 +161,7 @@ const subtotal = computed(() => props.order.items.reduce((sum, item) => sum + it
   .er-order-confirmation-main,
   .er-order-confirmation .er-order-confirmation-stack {
     display: grid;
-    gap: 1.5rem;
+    gap: var(--er-space-6);
     min-width: 0;
   }
 
@@ -171,7 +171,7 @@ const subtotal = computed(() => props.order.items.reduce((sum, item) => sum + it
 
   .er-order-confirmation-items {
     display: grid;
-    gap: 1rem;
+    gap: var(--er-space-4);
     margin: 0;
     padding: 0;
     list-style: none;

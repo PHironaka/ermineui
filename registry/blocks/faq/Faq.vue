@@ -64,13 +64,13 @@ const questionLevel = (): 'h2' | 'h3' | 'h4' | 'h5' | 'h6' => `h${Math.min(Numbe
   .er-faq {
     container-type: inline-size;
     display: grid;
-    gap: 2rem;
+    gap: var(--er-space-8);
   }
 
   .er-faq-head {
     display: grid;
     align-content: start;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
     max-width: 36rem;
   }
 
@@ -109,13 +109,13 @@ const questionLevel = (): 'h2' | 'h3' | 'h4' | 'h5' | 'h6' => `h${Math.min(Numbe
   }
 
   .er-faq-list p + p {
-    margin-top: 0.75rem;
+    margin-top: var(--er-space-3);
   }
 
   @container (min-width: 48rem) {
     .er-faq[data-layout='split'] {
       grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-      gap: 3rem;
+      gap: var(--er-space-12);
     }
   }
 }

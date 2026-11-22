@@ -110,17 +110,17 @@ function submit() {
 
   .er-sign-up form {
     display: grid;
-    gap: 1.5rem;
+    gap: var(--er-space-6);
   }
 
   .er-sign-up-fields {
     display: grid;
-    gap: 1rem;
+    gap: var(--er-space-4);
   }
 
   .er-sign-up .er-sign-up-footer {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
   }
 
   .er-sign-up-note {

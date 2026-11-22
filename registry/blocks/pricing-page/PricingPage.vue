@@ -100,13 +100,13 @@ const columns = computed<ComparisonColumn[]>(() =>
 @layer components {
   .er-pricing-page {
     display: grid;
-    gap: 3.5rem;
+    gap: calc(var(--er-space-unit) * 14);
   }
 
   .er-pricing-page-head {
     display: grid;
     justify-items: center;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
     max-width: 40rem;
     margin-inline: auto;
     text-align: center;
@@ -139,7 +139,7 @@ const columns = computed<ComparisonColumn[]>(() =>
 
   .er-pricing-page-section {
     display: grid;
-    gap: 1.25rem;
+    gap: var(--er-space-5);
     min-width: 0;
   }
 

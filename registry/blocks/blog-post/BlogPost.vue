@@ -156,7 +156,7 @@ const initials = computed(() =>
   .er-blog-post {
     container-type: inline-size;
     display: grid;
-    gap: 2rem;
+    gap: var(--er-space-8);
     /* A size container takes no width from its content, so centred with auto margins it would shrink to nothing. */
     width: 100%;
     max-width: 46rem;
@@ -166,7 +166,7 @@ const initials = computed(() =>
   .er-blog-post-head {
     display: grid;
     justify-items: start;
-    gap: 0.875rem;
+    gap: calc(var(--er-space-unit) * 3.5);
   }
 
   .er-blog-post a {
@@ -210,8 +210,8 @@ const initials = computed(() =>
   .er-blog-post-byline {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    margin-top: 0.5rem;
+    gap: var(--er-space-3);
+    margin-top: var(--er-space-2);
   }
 
   .er-blog-post-byline-text {
@@ -241,7 +241,7 @@ const initials = computed(() =>
   }
 
   .er-blog-post-cover figcaption {
-    margin-top: 0.625rem;
+    margin-top: calc(var(--er-space-unit) * 2.5);
     color: var(--er-muted-foreground);
     font-size: 0.8125rem;
   }
@@ -249,15 +249,15 @@ const initials = computed(() =>
   .er-blog-post-foot {
     display: grid;
     justify-items: start;
-    gap: 1.5rem;
-    padding-top: 1.5rem;
+    gap: var(--er-space-6);
+    padding-top: var(--er-space-6);
     border-top: 1px solid var(--er-border);
   }
 
   .er-blog-post-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -265,7 +265,7 @@ const initials = computed(() =>
 
   .er-blog-post-tags a {
     display: inline-block;
-    padding: 0.25rem 0.75rem;
+    padding: var(--er-space-1) var(--er-space-3);
     border: 1px solid var(--er-border);
     border-radius: 999px;
     color: var(--er-foreground);
@@ -280,15 +280,15 @@ const initials = computed(() =>
   .er-blog-post-author-box {
     display: flex;
     align-items: flex-start;
-    gap: 1rem;
+    gap: var(--er-space-4);
     width: 100%;
-    padding: 1.25rem;
+    padding: var(--er-space-5);
     border-radius: var(--er-radius-lg);
     background: var(--er-muted);
   }
 
   .er-blog-post-author-name {
-    margin: 0 0 0.25rem;
+    margin: 0 0 var(--er-space-1);
     color: var(--er-foreground);
     font-size: 1rem;
     font-weight: var(--er-weight-semibold);
@@ -312,7 +312,7 @@ const initials = computed(() =>
 
   .er-blog-post-related {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
     width: 100%;
   }
 
@@ -326,7 +326,7 @@ const initials = computed(() =>
   .er-blog-post-related ul {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-    gap: 0.75rem;
+    gap: var(--er-space-3);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -334,9 +334,9 @@ const initials = computed(() =>
 
   .er-blog-post-related a {
     display: grid;
-    gap: 0.25rem;
+    gap: var(--er-space-1);
     height: 100%;
-    padding: 1rem;
+    padding: var(--er-space-4);
     border: 1px solid var(--er-border);
     border-radius: var(--er-radius-md);
     color: var(--er-muted-foreground);

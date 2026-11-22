@@ -184,7 +184,7 @@ function resume() {
   .er-billing {
     container-type: inline-size;
     display: grid;
-    gap: 1.25rem;
+    gap: var(--er-space-5);
   }
 
   .er-billing-title {
@@ -207,7 +207,7 @@ function resume() {
 
   .er-billing-grid {
     display: grid;
-    gap: 1.25rem;
+    gap: var(--er-space-5);
   }
 
   @container (min-width: 40rem) {
@@ -219,8 +219,8 @@ function resume() {
   .er-billing-card {
     display: grid;
     align-content: start;
-    gap: 0.625rem;
-    padding: 1.25rem;
+    gap: calc(var(--er-space-unit) * 2.5);
+    padding: var(--er-space-5);
     border: 1px solid var(--er-border);
     border-radius: var(--er-radius-lg);
     background: var(--er-card);
@@ -229,7 +229,7 @@ function resume() {
 
   .er-billing-invoices {
     display: grid;
-    gap: 0.625rem;
+    gap: calc(var(--er-space-unit) * 2.5);
   }
 
   .er-billing-heading {
@@ -243,13 +243,13 @@ function resume() {
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
   }
 
   .er-billing-plan-name {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
     margin: 0;
     font-family: var(--er-font-display, inherit);
     font-size: 1.5rem;
@@ -281,14 +281,14 @@ function resume() {
   .er-billing-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 0.375rem;
+    gap: var(--er-space-2);
+    margin-top: calc(var(--er-space-unit) * 1.5);
   }
 
   .er-billing-payment {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
   }
 
   .er-billing-brand {
@@ -308,13 +308,13 @@ function resume() {
 
   .er-billing-meters {
     display: grid;
-    gap: 1rem;
+    gap: var(--er-space-4);
   }
 
   @container (min-width: 40rem) {
     .er-billing-meters {
       grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-      gap: 1.5rem;
+      gap: var(--er-space-6);
     }
   }
 

@@ -78,12 +78,12 @@ const rest = computed(() => (featured.value ? props.items.slice(1) : props.items
 @layer components {
   .er-testimonials {
     display: grid;
-    gap: 2.5rem;
+    gap: var(--er-space-10);
   }
 
   .er-testimonials-head {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
   }
 
   .er-testimonials-eyebrow {
@@ -106,7 +106,7 @@ const rest = computed(() => (featured.value ? props.items.slice(1) : props.items
   .er-testimonials figure {
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: var(--er-space-5);
     margin: 0;
   }
 
@@ -133,7 +133,7 @@ const rest = computed(() => (featured.value ? props.items.slice(1) : props.items
   .er-testimonials figcaption {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
     font-size: 0.875rem;
   }
 
@@ -163,7 +163,7 @@ const rest = computed(() => (featured.value ? props.items.slice(1) : props.items
   .er-testimonials-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-    gap: 1rem;
+    gap: var(--er-space-4);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -171,7 +171,7 @@ const rest = computed(() => (featured.value ? props.items.slice(1) : props.items
 
   .er-testimonials-card {
     height: 100%;
-    padding: 1.5rem;
+    padding: var(--er-space-6);
     border: 1px solid var(--er-border);
     border-radius: var(--er-radius-lg);
     background: var(--er-card);

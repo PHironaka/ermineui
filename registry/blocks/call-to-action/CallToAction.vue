@@ -58,7 +58,7 @@ const id = useId()
   .er-call-to-action {
     container-type: inline-size;
     display: grid;
-    gap: 1.5rem;
+    gap: var(--er-space-6);
     padding: clamp(2rem, 6cqi, 3.5rem) clamp(1.25rem, 6cqi, 3.5rem);
     border-radius: var(--er-radius-xl, var(--er-radius-lg));
   }
@@ -81,7 +81,7 @@ const id = useId()
 
   .er-call-to-action-copy {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
     max-width: 38rem;
   }
 
@@ -102,7 +102,7 @@ const id = useId()
   .er-call-to-action-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
   }
 
   .er-call-to-action[data-align='center'] .er-call-to-action-actions {

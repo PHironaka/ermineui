@@ -165,9 +165,9 @@ function send(text: string) {
   .er-chat-app-side {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
     min-height: 0;
-    padding: 1rem 0.5rem;
+    padding: var(--er-space-4) var(--er-space-2);
     border-right: 1px solid var(--er-border);
     overflow-y: auto;
   }
@@ -178,7 +178,7 @@ function send(text: string) {
 
   .er-chat-app-title {
     margin: 0;
-    padding: 0 0.5rem;
+    padding: 0 var(--er-space-2);
     color: var(--er-foreground);
     font-size: 1.125rem;
     font-weight: var(--er-weight-semibold);
@@ -195,9 +195,9 @@ function send(text: string) {
   .er-chat-app-item {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
     width: 100%;
-    padding: 0.625rem 0.5rem;
+    padding: calc(var(--er-space-unit) * 2.5) var(--er-space-2);
     border: 0;
     border-radius: var(--er-radius-md);
     background: transparent;
@@ -241,7 +241,7 @@ function send(text: string) {
 
   .er-chat-app-unread {
     min-width: 1.25rem;
-    padding: 0.125rem 0.375rem;
+    padding: 0.125rem calc(var(--er-space-unit) * 1.5);
     border-radius: 999px;
     background: var(--er-primary);
     color: var(--er-primary-foreground);
@@ -271,8 +271,8 @@ function send(text: string) {
   .er-chat-app-head {
     display: flex;
     align-items: center;
-    gap: 0.625rem;
-    padding: 0.625rem 1rem;
+    gap: calc(var(--er-space-unit) * 2.5);
+    padding: calc(var(--er-space-unit) * 2.5) var(--er-space-4);
     border-bottom: 1px solid var(--er-border);
   }
 
@@ -289,7 +289,7 @@ function send(text: string) {
   }
 
   .er-chat-app-composer {
-    padding: 0.75rem;
+    padding: var(--er-space-3);
     border-top: 1px solid var(--er-border);
   }
 

@@ -156,7 +156,7 @@ onMounted(() => {
   .er-docs {
     container-type: inline-size;
     display: grid;
-    gap: 1.5rem;
+    gap: var(--er-space-6);
   }
 
   .er-docs-side {
@@ -166,7 +166,7 @@ onMounted(() => {
   }
 
   .er-docs-summary {
-    padding: 0.625rem 0.875rem;
+    padding: calc(var(--er-space-unit) * 2.5) calc(var(--er-space-unit) * 3.5);
     border-radius: var(--er-radius-md);
     color: var(--er-foreground);
     font-size: 0.875rem;
@@ -181,13 +181,13 @@ onMounted(() => {
 
   .er-docs-nav {
     display: grid;
-    gap: 1.25rem;
-    padding: 0.5rem 0.5rem 1rem;
+    gap: var(--er-space-5);
+    padding: var(--er-space-2) var(--er-space-2) var(--er-space-4);
   }
 
   .er-docs-section-title {
-    margin: 0 0 0.375rem;
-    padding: 0 0.5rem;
+    margin: 0 0 calc(var(--er-space-unit) * 1.5);
+    padding: 0 var(--er-space-2);
     color: var(--er-foreground);
     font-size: 0.8125rem;
     font-weight: var(--er-weight-semibold);
@@ -203,7 +203,7 @@ onMounted(() => {
 
   .er-docs-nav a {
     display: block;
-    padding: 0.375rem 0.5rem;
+    padding: calc(var(--er-space-unit) * 1.5) var(--er-space-2);
     border-radius: var(--er-radius-sm);
     color: var(--er-muted-foreground);
     font-size: 0.875rem;
@@ -230,14 +230,14 @@ onMounted(() => {
   .er-docs-main {
     display: grid;
     align-content: start;
-    gap: 1.25rem;
+    gap: var(--er-space-5);
     min-width: 0;
   }
 
   .er-docs-head {
     display: grid;
-    gap: 0.5rem;
-    margin-bottom: 1.25rem;
+    gap: var(--er-space-2);
+    margin-bottom: var(--er-space-5);
   }
 
   .er-docs-title {
@@ -259,15 +259,15 @@ onMounted(() => {
   .er-docs-pager {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-    gap: 0.75rem;
-    padding-top: 1.5rem;
+    gap: var(--er-space-3);
+    padding-top: var(--er-space-6);
     border-top: 1px solid var(--er-border);
   }
 
   .er-docs-pager-link {
     display: grid;
     gap: 0.125rem;
-    padding: 0.875rem 1rem;
+    padding: calc(var(--er-space-unit) * 3.5) var(--er-space-4);
     border: 1px solid var(--er-border);
     border-radius: var(--er-radius-md);
     color: var(--er-muted-foreground);
@@ -298,7 +298,7 @@ onMounted(() => {
   @container (min-width: 48rem) {
     .er-docs {
       grid-template-columns: 13rem minmax(0, 1fr);
-      gap: 2.5rem;
+      gap: var(--er-space-10);
     }
 
     .er-docs-side {

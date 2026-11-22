@@ -21,6 +21,7 @@
   --er-control-sm: 1.625rem;
   --er-control-md: 1.875rem;
   --er-control-lg: 2.25rem;
+  --er-space-unit: 0.225rem; /* density: compact, to match the small controls */
   --er-shadow-xs: none;
   --er-shadow-sm: none;
 

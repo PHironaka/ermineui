@@ -135,7 +135,7 @@ async function goTo(next: number) {
 @layer components {
   .er-product-listing {
     display: grid;
-    gap: 1.25rem;
+    gap: var(--er-space-5);
     width: 100%;
     min-width: 0;
   }
@@ -144,7 +144,7 @@ async function goTo(next: number) {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.25rem 0.75rem;
+    gap: var(--er-space-1) var(--er-space-3);
   }
 
   .er-product-listing-title {
@@ -168,7 +168,7 @@ async function goTo(next: number) {
     flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
   }
 
   .er-product-listing-toolbar .er-product-listing-sort {
@@ -179,7 +179,7 @@ async function goTo(next: number) {
   .er-product-listing-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
-    gap: 2rem 1rem;
+    gap: var(--er-space-8) var(--er-space-4);
     margin: 0;
     padding: 0;
     list-style: none;

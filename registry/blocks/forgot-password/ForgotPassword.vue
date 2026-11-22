@@ -95,12 +95,12 @@ async function again() {
 
   .er-forgot-password form {
     display: grid;
-    gap: 1.5rem;
+    gap: var(--er-space-6);
   }
 
   .er-forgot-password-fields {
     display: grid;
-    gap: 1rem;
+    gap: var(--er-space-4);
   }
 
   .er-forgot-password .er-forgot-password-sent {
@@ -125,7 +125,7 @@ async function again() {
 
   .er-forgot-password .er-forgot-password-footer {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
   }
 
   .er-forgot-password-link {

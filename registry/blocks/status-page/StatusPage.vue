@@ -166,7 +166,7 @@ const serviceNames = (incident: StatusIncident) =>
   .er-status-page {
     container-type: inline-size;
     display: grid;
-    gap: 1.5rem;
+    gap: var(--er-space-6);
   }
 
   .er-status-page-header {
@@ -174,7 +174,7 @@ const serviceNames = (incident: StatusIncident) =>
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
   }
 
   .er-status-page-title {
@@ -218,9 +218,9 @@ const serviceNames = (incident: StatusIncident) =>
   .er-status-page-banner {
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: calc(var(--er-space-unit) * 2.5);
     margin: 0;
-    padding: 1rem 1.25rem;
+    padding: var(--er-space-4) var(--er-space-5);
     border: 1px solid color-mix(in oklab, var(--er-status-colour) 45%, var(--er-border));
     border-radius: var(--er-radius-lg);
     background: color-mix(in oklab, var(--er-status-colour) 10%, var(--er-background));
@@ -236,7 +236,7 @@ const serviceNames = (incident: StatusIncident) =>
 
   .er-status-page-group {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
   }
 
   .er-status-page-heading {
@@ -255,8 +255,8 @@ const serviceNames = (incident: StatusIncident) =>
 
   .er-status-page-service {
     display: grid;
-    gap: 0.5rem;
-    padding: 1rem 1.25rem;
+    gap: var(--er-space-2);
+    padding: var(--er-space-4) var(--er-space-5);
   }
 
   .er-status-page-service + .er-status-page-service {
@@ -268,7 +268,7 @@ const serviceNames = (incident: StatusIncident) =>
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
   }
 
   .er-status-page-name {
@@ -278,7 +278,7 @@ const serviceNames = (incident: StatusIncident) =>
   .er-status-page-state {
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: calc(var(--er-space-unit) * 1.5);
     color: var(--er-muted-foreground);
     font-size: 0.875rem;
   }
@@ -324,8 +324,8 @@ const serviceNames = (incident: StatusIncident) =>
   }
 
   .er-status-page-days ul {
-    margin: 0.375rem 0 0;
-    padding-left: 1.25rem;
+    margin: calc(var(--er-space-unit) * 1.5) 0 0;
+    padding-left: var(--er-space-5);
   }
 
   .er-status-page-muted {
@@ -336,8 +336,8 @@ const serviceNames = (incident: StatusIncident) =>
 
   .er-status-page-incident {
     display: grid;
-    gap: 0.5rem;
-    padding: 1rem 1.25rem;
+    gap: var(--er-space-2);
+    padding: var(--er-space-4) var(--er-space-5);
     border: 1px solid var(--er-border);
     border-radius: var(--er-radius-lg);
   }
@@ -354,9 +354,9 @@ const serviceNames = (incident: StatusIncident) =>
 
   .er-status-page-updates {
     display: grid;
-    gap: 0.75rem;
-    margin: 0.25rem 0 0;
-    padding: 0 0 0 1rem;
+    gap: var(--er-space-3);
+    margin: var(--er-space-1) 0 0;
+    padding: 0 0 0 var(--er-space-4);
     border-left: 2px solid var(--er-border);
     list-style: none;
   }

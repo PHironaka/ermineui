@@ -210,7 +210,7 @@ watch(videoEl, (video) => {
     color-scheme: dark;
     display: grid;
     grid-template-rows: auto 1fr auto;
-    --er-hero-gutter: 1.25rem;
+    --er-hero-gutter: var(--er-space-5);
     min-height: inherit;
     padding: var(--er-hero-gutter);
     color: var(--er-foreground);
@@ -223,13 +223,13 @@ watch(videoEl, (video) => {
   .er-hero-body {
     grid-row: 2;
     display: grid;
-    gap: 1rem;
+    gap: var(--er-space-4);
     align-content: center;
   }
 
   .er-hero-heading {
     display: grid;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
   }
 
   .er-hero-eyebrow {
@@ -253,7 +253,7 @@ watch(videoEl, (video) => {
 
   .er-hero-description {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
     max-width: 36rem;
     font-family: var(--er-font-prose);
     font-size: clamp(1rem, 1.6cqi, 1.25rem);
@@ -268,8 +268,8 @@ watch(videoEl, (video) => {
   .er-hero-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 0.5rem;
+    gap: var(--er-space-3);
+    margin-top: var(--er-space-2);
   }
 
   .er-hero-toggle {
@@ -279,7 +279,7 @@ watch(videoEl, (video) => {
     place-items: center;
     width: 2.25rem;
     height: 2.25rem;
-    margin-top: 1rem;
+    margin-top: var(--er-space-4);
     border: 1px solid color-mix(in oklab, var(--er-foreground) 40%, transparent);
     border-radius: 999px;
     background: color-mix(in oklab, var(--er-scrim) 25%, transparent);
@@ -339,7 +339,7 @@ watch(videoEl, (video) => {
   .er-hero[data-layout='bottom'] .er-hero-body {
     align-content: end;
     max-width: 50rem;
-    padding-top: 6rem;
+    padding-top: var(--er-space-24);
   }
 
   /*
@@ -362,14 +362,14 @@ watch(videoEl, (video) => {
   .er-hero[data-layout='rule'] .er-hero-body {
     align-self: center;
     align-items: start;
-    gap: 0.75rem;
-    padding-top: 0.75rem;
+    gap: var(--er-space-3);
+    padding-top: var(--er-space-3);
     border-top: 1px solid color-mix(in oklab, var(--er-foreground) 85%, transparent);
     font-size: 0.9375rem;
   }
 
   .er-hero[data-layout='rule'] .er-hero-heading {
-    gap: 0.25rem;
+    gap: var(--er-space-1);
   }
 
   .er-hero[data-layout='rule'] .er-hero-eyebrow {
@@ -390,7 +390,7 @@ watch(videoEl, (video) => {
 
   .er-hero[data-layout='rule'] .er-hero-actions {
     flex-direction: column;
-    gap: 0.25rem;
+    gap: var(--er-space-1);
     margin-top: 0;
   }
 
@@ -408,12 +408,12 @@ watch(videoEl, (video) => {
 
   @container (min-width: 48rem) {
     .er-hero-content {
-      --er-hero-gutter: 2rem;
+      --er-hero-gutter: var(--er-space-8);
     }
 
     .er-hero[data-layout='rule'] .er-hero-body {
       grid-template-columns: 2fr 1fr 1fr;
-      gap: 2rem;
+      gap: var(--er-space-8);
     }
 
     .er-hero[data-layout='rule'] .er-hero-actions {
@@ -421,7 +421,7 @@ watch(videoEl, (video) => {
     }
 
     .er-hero[data-layout='bottom'] .er-hero-content {
-      padding-block: 2rem 2.5rem;
+      padding-block: var(--er-space-8) var(--er-space-10);
     }
   }
 

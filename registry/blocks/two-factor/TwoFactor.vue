@@ -158,35 +158,35 @@ onBeforeUnmount(() => clearInterval(timer))
 
   .er-two-factor .er-two-factor-body {
     display: grid;
-    gap: 1.25rem;
+    gap: var(--er-space-5);
   }
 
   .er-two-factor-code {
     display: grid;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
   }
 
   .er-two-factor-recovery {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
   }
 
   .er-two-factor-trust {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
     font-weight: var(--er-weight-regular, 400);
   }
 
   .er-two-factor .er-two-factor-footer {
     display: grid;
     justify-items: start;
-    gap: 0.25rem;
+    gap: var(--er-space-1);
   }
 
   .er-two-factor-footer .er-button[data-variant='link'] {
     height: auto;
-    padding: 0.25rem 0;
+    padding: var(--er-space-1) 0;
   }
 
   .er-two-factor-muted {
@@ -200,7 +200,7 @@ onBeforeUnmount(() => clearInterval(timer))
   }
 
   .er-two-factor-link {
-    padding: 0.25rem 0;
+    padding: var(--er-space-1) 0;
     border-radius: var(--er-radius-sm);
     color: var(--er-muted-foreground);
     font-size: 0.875rem;

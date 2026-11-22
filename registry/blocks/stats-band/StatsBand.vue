@@ -57,12 +57,12 @@ const columns = computed(() => Math.min(4, Math.max(1, props.stats.length)))
   .er-stats-band {
     container-type: inline-size;
     display: grid;
-    gap: 2rem;
+    gap: var(--er-space-8);
   }
 
   .er-stats-band-header {
     display: grid;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
     max-width: 40rem;
   }
 
@@ -83,7 +83,7 @@ const columns = computed(() => Math.min(4, Math.max(1, props.stats.length)))
   .er-stats-band-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem;
+    gap: var(--er-space-6);
     margin: 0;
   }
 
@@ -96,8 +96,8 @@ const columns = computed(() => Math.min(4, Math.max(1, props.stats.length)))
   .er-stats-band-item {
     display: flex;
     flex-direction: column;
-    gap: 0.25rem;
-    padding-left: 1rem;
+    gap: var(--er-space-1);
+    padding-left: var(--er-space-4);
     border-left: 2px solid var(--er-border);
   }
 

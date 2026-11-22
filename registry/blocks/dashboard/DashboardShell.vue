@@ -140,9 +140,9 @@ const linkTo = (href: string) => (props.linkAs === 'a' ? { href } : { to: href }
   .er-dashboard-brand {
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: calc(var(--er-space-unit) * 2.5);
     height: 2.25rem;
-    padding: 0 0.25rem;
+    padding: 0 var(--er-space-1);
     font-weight: var(--er-weight-semibold);
     white-space: nowrap;
     overflow: hidden;
@@ -175,9 +175,9 @@ const linkTo = (href: string) => (props.linkAs === 'a' ? { href } : { to: href }
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
     min-height: 3.3125rem;
-    padding: 0.5rem 1rem 0.5rem 0.5rem;
+    padding: var(--er-space-2) var(--er-space-4) var(--er-space-2) var(--er-space-2);
     border-bottom: 1px solid var(--er-border);
     background: var(--er-background);
   }
@@ -196,7 +196,7 @@ const linkTo = (href: string) => (props.linkAs === 'a' ? { href } : { to: href }
   .er-dashboard-actions {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
     margin-left: auto;
   }
 
@@ -224,15 +224,15 @@ const linkTo = (href: string) => (props.linkAs === 'a' ? { href } : { to: href }
     display: grid;
     flex: 1;
     align-content: start;
-    gap: 1rem;
+    gap: var(--er-space-4);
     min-width: 0;
-    padding: 1rem;
+    padding: var(--er-space-4);
   }
 
   @media (min-width: 48rem) {
     .er-dashboard-main {
-      gap: 1.5rem;
-      padding: 1.5rem;
+      gap: var(--er-space-6);
+      padding: var(--er-space-6);
     }
   }
 }

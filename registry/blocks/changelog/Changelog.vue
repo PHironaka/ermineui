@@ -87,7 +87,7 @@ const shown = computed(() =>
   .er-changelog {
     container-type: inline-size;
     display: grid;
-    gap: 1.5rem;
+    gap: var(--er-space-6);
   }
 
   .er-changelog-head {
@@ -95,7 +95,7 @@ const shown = computed(() =>
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 1rem;
+    gap: var(--er-space-4);
   }
 
   .er-changelog-title {
@@ -108,7 +108,7 @@ const shown = computed(() =>
   }
 
   .er-changelog-description {
-    margin: 0.5rem 0 0;
+    margin: var(--er-space-2) 0 0;
     color: var(--er-muted-foreground);
     line-height: 1.6;
   }
@@ -135,7 +135,7 @@ const shown = computed(() =>
 
   .er-changelog-release {
     display: grid;
-    gap: 0.25rem;
+    gap: var(--er-space-1);
     scroll-margin-top: 1rem;
   }
 
@@ -148,13 +148,13 @@ const shown = computed(() =>
   .er-changelog-body {
     position: relative;
     display: grid;
-    gap: 0.625rem;
-    padding: 0 0 2.25rem 1.5rem;
+    gap: calc(var(--er-space-unit) * 2.5);
+    padding: 0 0 calc(var(--er-space-unit) * 9) var(--er-space-6);
     border-left: 1px solid var(--er-border);
   }
 
   .er-changelog-release:last-child .er-changelog-body {
-    padding-bottom: 0.5rem;
+    padding-bottom: var(--er-space-2);
   }
 
   .er-changelog-body::before {
@@ -185,7 +185,7 @@ const shown = computed(() =>
 
   .er-changelog-changes {
     display: grid;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
     margin: 0;
     padding: 0;
     color: var(--er-foreground);
@@ -197,13 +197,13 @@ const shown = computed(() =>
   .er-changelog-changes li {
     display: flex;
     align-items: baseline;
-    gap: 0.625rem;
+    gap: calc(var(--er-space-unit) * 2.5);
   }
 
   .er-changelog-kind {
     flex-shrink: 0;
     min-width: 5.25rem;
-    padding: 0.0625rem 0.5rem;
+    padding: 0.0625rem var(--er-space-2);
     border: 1px solid var(--er-border);
     border-radius: 999px;
     color: var(--er-foreground);
@@ -241,11 +241,11 @@ const shown = computed(() =>
   @container (min-width: 40rem) {
     .er-changelog-release {
       grid-template-columns: 9rem 1fr;
-      gap: 1.5rem;
+      gap: var(--er-space-6);
     }
 
     .er-changelog-when {
-      padding-top: 0.25rem;
+      padding-top: var(--er-space-1);
       text-align: right;
     }
   }

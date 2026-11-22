@@ -129,13 +129,13 @@ async function another() {
   .er-contact-form {
     container-type: inline-size;
     display: grid;
-    gap: 2.5rem;
+    gap: var(--er-space-10);
   }
 
   .er-contact-form-aside {
     display: grid;
     align-content: start;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
   }
 
   .er-contact-form-title {
@@ -155,8 +155,8 @@ async function another() {
 
   .er-contact-form-details {
     display: grid;
-    gap: 1rem;
-    margin: 1rem 0 0;
+    gap: var(--er-space-4);
+    margin: var(--er-space-4) 0 0;
   }
 
   .er-contact-form-details dt {
@@ -184,7 +184,7 @@ async function another() {
   .er-contact-form-main {
     display: grid;
     align-content: start;
-    gap: 1rem;
+    gap: var(--er-space-4);
   }
 
   .er-contact-form-status:empty {
@@ -194,8 +194,8 @@ async function another() {
   .er-contact-form-status {
     display: grid;
     justify-items: start;
-    gap: 1rem;
-    padding: 1.5rem;
+    gap: var(--er-space-4);
+    padding: var(--er-space-6);
     border: 1px solid var(--er-border);
     border-radius: var(--er-radius-lg);
     background: var(--er-card);
@@ -208,19 +208,19 @@ async function another() {
 
   .er-contact-form-fields {
     display: grid;
-    gap: 1.25rem;
+    gap: var(--er-space-5);
   }
 
   .er-contact-form-pair {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-    gap: 1.25rem 1rem;
+    gap: var(--er-space-5) var(--er-space-4);
   }
 
   @container (min-width: 48rem) {
     .er-contact-form {
       grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-      gap: 3.5rem;
+      gap: calc(var(--er-space-unit) * 14);
     }
   }
 }

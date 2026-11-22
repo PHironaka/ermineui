@@ -187,12 +187,12 @@ function saveNotifications() {
 
   .er-settings-form {
     display: grid;
-    gap: 1.5rem;
+    gap: var(--er-space-6);
   }
 
   .er-settings-fields {
     display: grid;
-    gap: 1rem;
+    gap: var(--er-space-4);
   }
 
   .er-settings-switches {
@@ -206,8 +206,8 @@ function saveNotifications() {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    padding: 0.75rem 0;
+    gap: var(--er-space-4);
+    padding: var(--er-space-3) 0;
   }
 
   .er-settings-switches li + li {

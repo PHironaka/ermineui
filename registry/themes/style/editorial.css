@@ -21,6 +21,7 @@
   --er-control-sm: 2rem;
   --er-control-md: 2.5rem;
   --er-control-lg: 3rem;
+  --er-space-unit: 0.3rem; /* density: generous, so pictures and headings have room */
   --er-shadow-xs: none;
   --er-shadow-sm: none;
 

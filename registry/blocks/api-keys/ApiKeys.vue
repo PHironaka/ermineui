@@ -191,12 +191,12 @@ function revoke() {
   .er-api-keys {
     container-type: inline-size;
     display: grid;
-    gap: 1.25rem;
+    gap: var(--er-space-5);
   }
 
   .er-api-keys-header {
     display: grid;
-    gap: 0.375rem;
+    gap: calc(var(--er-space-unit) * 1.5);
   }
 
   .er-api-keys-title {
@@ -217,8 +217,8 @@ function revoke() {
   .er-api-keys-form,
   .er-api-keys-secret {
     display: grid;
-    gap: 0.75rem;
-    padding: 1rem;
+    gap: var(--er-space-3);
+    padding: var(--er-space-4);
     border: 1px solid var(--er-border);
     border-radius: var(--er-radius-lg);
     background: var(--er-card);
@@ -232,7 +232,7 @@ function revoke() {
 
     /* Lines the button up with the controls, below their labels. */
     .er-api-keys-create {
-      margin-top: 1.625rem;
+      margin-top: calc(var(--er-space-unit) * 6.5);
     }
   }
 
@@ -255,7 +255,7 @@ function revoke() {
 
   .er-api-keys-secret-row {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
   }
 
   .er-api-keys-secret-value {
@@ -276,7 +276,7 @@ function revoke() {
 
   .er-api-keys-list {
     display: grid;
-    gap: 0.625rem;
+    gap: calc(var(--er-space-unit) * 2.5);
   }
 
   .er-api-keys-strong {

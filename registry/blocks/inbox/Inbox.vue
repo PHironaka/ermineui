@@ -171,14 +171,14 @@ async function remove(kind: 'archive' | 'delete') {
   .er-inbox-pane {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
     height: 100%;
-    padding: 1rem;
+    padding: var(--er-space-4);
     overflow-y: auto;
   }
 
   .er-inbox-pane-reader {
-    padding: 1.25rem 1.5rem;
+    padding: var(--er-space-5) var(--er-space-6);
   }
 
   .er-inbox-pane-reader > .er-empty-state {
@@ -189,7 +189,7 @@ async function remove(kind: 'archive' | 'delete') {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 1rem;
+    gap: var(--er-space-4);
   }
 
   .er-inbox-title {
@@ -207,7 +207,7 @@ async function remove(kind: 'archive' | 'delete') {
   .er-inbox-list {
     display: grid;
     gap: 0.125rem;
-    margin: 0 -0.5rem;
+    margin: 0 calc(-1 * var(--er-space-2));
     padding: 0;
     list-style: none;
   }
@@ -216,7 +216,7 @@ async function remove(kind: 'archive' | 'delete') {
     display: grid;
     gap: 0.125rem;
     width: 100%;
-    padding: 0.625rem 0.75rem;
+    padding: calc(var(--er-space-unit) * 2.5) var(--er-space-3);
     border: 0;
     border-radius: var(--er-radius-md);
     background: transparent;
@@ -244,7 +244,7 @@ async function remove(kind: 'archive' | 'delete') {
   .er-inbox-item-top {
     display: flex;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
   }
 
   .er-inbox-item-from,
@@ -266,7 +266,7 @@ async function remove(kind: 'archive' | 'delete') {
     display: inline-block;
     width: 0.5rem;
     height: 0.5rem;
-    margin-right: 0.375rem;
+    margin-right: calc(var(--er-space-unit) * 1.5);
     border-radius: 50%;
     background: var(--er-primary);
     vertical-align: 0.0625rem;
@@ -287,7 +287,7 @@ async function remove(kind: 'archive' | 'delete') {
   }
 
   .er-inbox-none {
-    margin: 1rem 0;
+    margin: var(--er-space-4) 0;
     color: var(--er-muted-foreground);
     font-size: 0.875rem;
     text-align: center;
@@ -295,20 +295,20 @@ async function remove(kind: 'archive' | 'delete') {
 
   .er-inbox-reader {
     display: grid;
-    gap: 1rem;
+    gap: var(--er-space-4);
   }
 
   .er-inbox-toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
   }
 
   .er-inbox-toolbar-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
     margin-left: auto;
   }
 
@@ -328,7 +328,7 @@ async function remove(kind: 'archive' | 'delete') {
   .er-inbox-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 0.5rem;
+    gap: var(--er-space-1) var(--er-space-2);
     margin: 0;
     color: var(--er-muted-foreground);
     font-size: 0.875rem;

@@ -99,6 +99,33 @@
   --er-type-from: 20rem; /* the width at which text starts growing (320px) */
   --er-type-range: 60; /* how many rem wider than that it stops (60 = stops at 1280px) */
 
+  /* Space. One scale for every gap, padding and margin: step n is n units, so --er-space-4 is 1rem by
+     default. Styles change the density by setting the unit alone, and everything built on it follows. */
+  --er-space-unit: 0.25rem;
+  --er-space-1: calc(var(--er-space-unit) * 1);
+  --er-space-2: calc(var(--er-space-unit) * 2);
+  --er-space-3: calc(var(--er-space-unit) * 3);
+  --er-space-4: calc(var(--er-space-unit) * 4);
+  --er-space-5: calc(var(--er-space-unit) * 5);
+  --er-space-6: calc(var(--er-space-unit) * 6);
+  --er-space-8: calc(var(--er-space-unit) * 8);
+  --er-space-10: calc(var(--er-space-unit) * 10);
+  --er-space-12: calc(var(--er-space-unit) * 12);
+  --er-space-16: calc(var(--er-space-unit) * 16);
+  --er-space-20: calc(var(--er-space-unit) * 20);
+  --er-space-24: calc(var(--er-space-unit) * 24);
+
+  /* Layout (the layout component). Fluid like the type: each grows with the screen between two steps of
+     the scale, with no breakpoints. */
+  --er-gutter: clamp(var(--er-space-4), calc(var(--er-space-2) + 2.5vw), var(--er-space-8)); /* between grid columns: 16px → 32px */
+  --er-margin: clamp(var(--er-space-4), calc(var(--er-space-1) + 5vw), var(--er-space-16)); /* page edges: 16px → 64px */
+  --er-space-section: clamp(var(--er-space-12), calc(var(--er-space-6) + 6vw), var(--er-space-24)); /* above and below a page section: 48px → 96px */
+  --er-grid-columns: 12;
+  --er-container-sm: 40rem; /* forms, sign-in */
+  --er-container-md: 48rem; /* articles */
+  --er-container-lg: 72rem; /* most pages */
+  --er-container-xl: 90rem; /* dashboards, galleries */
+
   /* Elevation */
   --er-shadow-xs: 0 1px 2px 0 oklch(0 0 0 / 5%);
   --er-shadow-sm: 0 1px 3px 0 oklch(0 0 0 / 10%), 0 1px 2px -1px oklch(0 0 0 / 10%);

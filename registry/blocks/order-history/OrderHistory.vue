@@ -110,7 +110,7 @@ const pieces = (order: PastOrder) => order.items.reduce((sum, item) => sum + ite
 @layer components {
   .er-order-history {
     display: grid;
-    gap: 1.25rem;
+    gap: var(--er-space-5);
     width: 100%;
     min-width: 0;
   }
@@ -120,7 +120,7 @@ const pieces = (order: PastOrder) => order.items.reduce((sum, item) => sum + ite
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
   }
 
   .er-order-history-title {
@@ -132,7 +132,7 @@ const pieces = (order: PastOrder) => order.items.reduce((sum, item) => sum + ite
 
   .er-order-history-list {
     display: grid;
-    gap: 1rem;
+    gap: var(--er-space-4);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -140,8 +140,8 @@ const pieces = (order: PastOrder) => order.items.reduce((sum, item) => sum + ite
 
   .er-order-history-order {
     display: grid;
-    gap: 1rem;
-    padding: 1.25rem;
+    gap: var(--er-space-4);
+    padding: var(--er-space-5);
     border: 1px solid var(--er-border);
     border-radius: var(--er-radius-xl);
     background: var(--er-card);
@@ -153,7 +153,7 @@ const pieces = (order: PastOrder) => order.items.reduce((sum, item) => sum + ite
     flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 0.5rem 1rem;
+    gap: var(--er-space-2) var(--er-space-4);
   }
 
   .er-order-history-number {
@@ -174,7 +174,7 @@ const pieces = (order: PastOrder) => order.items.reduce((sum, item) => sum + ite
   .er-order-history-items {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
+    gap: var(--er-space-2) var(--er-space-5);
     margin: 0;
     padding: 0;
     font-size: 0.875rem;
@@ -184,7 +184,7 @@ const pieces = (order: PastOrder) => order.items.reduce((sum, item) => sum + ite
   .er-order-history-items li {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
     min-width: 0;
   }
 
@@ -208,7 +208,7 @@ const pieces = (order: PastOrder) => order.items.reduce((sum, item) => sum + ite
   .er-order-history-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
   }
 
   .er-order-history-hidden {

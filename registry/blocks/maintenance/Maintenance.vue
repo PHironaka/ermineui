@@ -81,19 +81,19 @@ function done() {
   .er-maintenance {
     display: grid;
     justify-items: center;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
     width: 100%;
     max-width: 34rem;
     margin-inline: auto;
-    padding-block: 2rem;
+    padding-block: var(--er-space-8);
     text-align: center;
   }
 
   .er-maintenance-icon {
     width: 2.75rem;
     height: 2.75rem;
-    margin-bottom: 0.5rem;
-    padding: 0.625rem;
+    margin-bottom: var(--er-space-2);
+    padding: calc(var(--er-space-unit) * 2.5);
     border-radius: 50%;
     background: var(--er-muted);
     color: var(--er-muted-foreground);
@@ -117,8 +117,8 @@ function done() {
   .er-maintenance-when {
     display: grid;
     justify-items: center;
-    gap: 0.75rem;
-    margin-top: 0.75rem;
+    gap: var(--er-space-3);
+    margin-top: var(--er-space-3);
   }
 
   .er-maintenance-note {
@@ -130,8 +130,8 @@ function done() {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.5rem;
-    margin-top: 0.75rem;
+    gap: var(--er-space-2);
+    margin-top: var(--er-space-3);
   }
 }
 </style>

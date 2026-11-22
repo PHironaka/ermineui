@@ -146,7 +146,7 @@ function add() {
 @layer components {
   .er-product-detail {
     display: grid;
-    gap: 2.5rem;
+    gap: var(--er-space-10);
     width: 100%;
     min-width: 0;
     /* Side by side once there is room for both; the block measures itself, not the screen. */
@@ -156,31 +156,31 @@ function add() {
   .er-product-detail-top {
     display: grid;
     align-items: start;
-    gap: 1.5rem;
+    gap: var(--er-space-6);
   }
 
   @container (min-width: 44rem) {
     .er-product-detail-top {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 2.5rem;
+      gap: var(--er-space-10);
     }
 
     .er-product-detail-reviews-layout {
       grid-template-columns: 16rem minmax(0, 1fr);
-      gap: 2.5rem;
+      gap: var(--er-space-10);
     }
   }
 
   .er-product-detail-info {
     display: grid;
-    gap: 1.25rem;
+    gap: var(--er-space-5);
     min-width: 0;
   }
 
   .er-product-detail-heading {
     display: grid;
     justify-items: start;
-    gap: 0.25rem;
+    gap: var(--er-space-1);
   }
 
   .er-product-detail-brand {
@@ -205,7 +205,7 @@ function add() {
   .er-product-detail-rating {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
     border-radius: var(--er-radius-sm);
     color: var(--er-muted-foreground);
     font-size: 0.875rem;
@@ -227,7 +227,7 @@ function add() {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem 1rem;
+    gap: var(--er-space-2) var(--er-space-4);
   }
 
   .er-product-detail-description {
@@ -240,7 +240,7 @@ function add() {
 
   .er-product-detail-option {
     display: grid;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
   }
 
   .er-product-detail-label {
@@ -258,7 +258,7 @@ function add() {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
   }
 
   .er-product-detail-buy .er-product-detail-add {
@@ -276,7 +276,7 @@ function add() {
   }
 
   .er-product-detail-missing {
-    margin: -0.5rem 0 0;
+    margin: calc(-1 * var(--er-space-2)) 0 0;
     color: var(--er-destructive);
     font-size: 0.875rem;
   }
@@ -294,8 +294,8 @@ function add() {
 
   .er-product-detail-reviews {
     display: grid;
-    gap: 1.25rem;
-    padding-top: 2rem;
+    gap: var(--er-space-5);
+    padding-top: var(--er-space-8);
     border-top: 1px solid var(--er-border);
     outline: none;
   }
@@ -311,17 +311,17 @@ function add() {
   .er-product-detail-reviews-layout {
     display: grid;
     align-items: start;
-    gap: 1.5rem;
+    gap: var(--er-space-6);
   }
 
   .er-product-detail-review-list {
     display: grid;
-    gap: 1.5rem;
+    gap: var(--er-space-6);
     min-width: 0;
   }
 
   .er-product-detail-review-list > .er-review + .er-review {
-    padding-top: 1.5rem;
+    padding-top: var(--er-space-6);
     border-top: 1px solid var(--er-border);
   }
 }

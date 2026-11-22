@@ -95,12 +95,12 @@ async function again() {
   .er-newsletter {
     container-type: inline-size;
     display: grid;
-    gap: 1.5rem;
+    gap: var(--er-space-6);
   }
 
   .er-newsletter[data-layout='card'] {
     max-width: 30rem;
-    padding: 1.75rem;
+    padding: calc(var(--er-space-unit) * 7);
     border: 1px solid var(--er-border);
     border-radius: var(--er-radius-lg);
     background: var(--er-card);
@@ -109,7 +109,7 @@ async function again() {
   .er-newsletter-copy {
     display: grid;
     align-content: start;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
   }
 
   .er-newsletter-title {
@@ -130,7 +130,7 @@ async function again() {
 
   .er-newsletter-side {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
   }
 
   .er-newsletter-status:empty {
@@ -140,7 +140,7 @@ async function again() {
   .er-newsletter-status {
     display: grid;
     justify-items: start;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
   }
 
   .er-newsletter-again {
@@ -165,7 +165,7 @@ async function again() {
   .er-newsletter-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
   }
 
   .er-newsletter-row > .er-input {
@@ -183,7 +183,7 @@ async function again() {
     .er-newsletter[data-layout='inline'] {
       grid-template-columns: 1fr minmax(20rem, 1fr);
       align-items: start;
-      gap: 3rem;
+      gap: var(--er-space-12);
     }
   }
 }

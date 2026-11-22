@@ -62,12 +62,12 @@ const initials = (name: string) =>
   .er-team-grid {
     container-type: inline-size;
     display: grid;
-    gap: 2rem;
+    gap: var(--er-space-8);
   }
 
   .er-team-grid-header {
     display: grid;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
     max-width: 40rem;
   }
 
@@ -88,7 +88,7 @@ const initials = (name: string) =>
   .er-team-grid-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-    gap: 2rem 1.5rem;
+    gap: var(--er-space-8) var(--er-space-6);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -103,7 +103,7 @@ const initials = (name: string) =>
   .er-team-grid-person {
     display: grid;
     align-content: start;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
   }
 
   .er-team-grid-name {
@@ -126,7 +126,7 @@ const initials = (name: string) =>
   .er-team-grid-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
     margin: 0;
     padding: 0;
     list-style: none;

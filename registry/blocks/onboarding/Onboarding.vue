@@ -196,14 +196,14 @@ function finish() {
 
   .er-onboarding-top {
     display: grid;
-    gap: 0.5rem;
-    padding: 1.25rem 1.5rem 0;
+    gap: var(--er-space-2);
+    padding: var(--er-space-5) var(--er-space-6) 0;
   }
 
   .er-onboarding-body {
     display: grid;
-    gap: 1.25rem;
-    padding-top: 1.25rem;
+    gap: var(--er-space-5);
+    padding-top: var(--er-space-5);
   }
 
   .er-onboarding-title {
@@ -224,14 +224,14 @@ function finish() {
   }
 
   .er-onboarding-lead {
-    margin: -0.5rem 0 0;
+    margin: calc(-1 * var(--er-space-2)) 0 0;
     color: var(--er-muted-foreground);
     line-height: 1.6;
   }
 
   .er-onboarding-group {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
     min-width: 0;
     margin: 0;
     padding: 0;
@@ -239,7 +239,7 @@ function finish() {
   }
 
   .er-onboarding-group legend {
-    margin-bottom: 0.75rem;
+    margin-bottom: var(--er-space-3);
     padding: 0;
     color: var(--er-foreground);
     font-size: 0.875rem;
@@ -249,19 +249,19 @@ function finish() {
   .er-onboarding-sizes {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
-    gap: 0.5rem;
+    gap: var(--er-space-2);
   }
 
   .er-onboarding-goals {
     display: grid;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
   }
 
   .er-onboarding-goal {
     display: flex;
     align-items: flex-start;
-    gap: 0.75rem;
-    padding: 0.75rem 0.875rem;
+    gap: var(--er-space-3);
+    padding: var(--er-space-3) calc(var(--er-space-unit) * 3.5);
     border: 1px solid var(--er-border);
     border-radius: var(--er-radius-md);
     cursor: pointer;
@@ -293,19 +293,19 @@ function finish() {
   .er-onboarding-tips {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
   }
 
   .er-onboarding-summary {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
     margin: 0;
   }
 
   .er-onboarding-summary div {
     display: grid;
     grid-template-columns: 9rem 1fr;
-    gap: 1rem;
+    gap: var(--er-space-4);
   }
 
   .er-onboarding-summary dt {

@@ -67,11 +67,11 @@ const query = ref('')
   .er-not-found {
     display: grid;
     justify-items: center;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
     width: 100%;
     max-width: 32rem;
     margin-inline: auto;
-    padding-block: 2rem;
+    padding-block: var(--er-space-8);
     text-align: center;
   }
 
@@ -106,10 +106,10 @@ const query = ref('')
 
   .er-not-found-search {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
     width: 100%;
     max-width: 24rem;
-    margin-top: 0.5rem;
+    margin-top: var(--er-space-2);
     text-align: left;
   }
 
@@ -123,8 +123,8 @@ const query = ref('')
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    margin-top: 0.5rem;
+    gap: var(--er-space-2);
+    margin-top: var(--er-space-2);
   }
 }
 </style>

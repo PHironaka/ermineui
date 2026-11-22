@@ -169,7 +169,7 @@ function act(kind: 'edit' | 'delete') {
   .er-calendar-app {
     container-type: inline-size;
     display: grid;
-    gap: 1.5rem;
+    gap: var(--er-space-6);
   }
 
   @container (min-width: 52rem) {
@@ -181,7 +181,7 @@ function act(kind: 'edit' | 'delete') {
 
   .er-calendar-app-side {
     display: grid;
-    gap: 1.25rem;
+    gap: var(--er-space-5);
     align-content: start;
   }
 
@@ -200,14 +200,14 @@ function act(kind: 'edit' | 'delete') {
 
   .er-calendar-app-sources {
     display: grid;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
     margin: 0;
     padding: 0;
     border: 0;
   }
 
   .er-calendar-app-sources legend {
-    margin-bottom: 0.5rem;
+    margin-bottom: var(--er-space-2);
     padding: 0;
     color: var(--er-muted-foreground);
     font-size: 0.75rem;
@@ -219,7 +219,7 @@ function act(kind: 'edit' | 'delete') {
   .er-calendar-app-source {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
   }
 
   .er-calendar-app-swatch {
@@ -232,7 +232,7 @@ function act(kind: 'edit' | 'delete') {
 
   .er-calendar-app-facts {
     display: grid;
-    gap: 1rem;
+    gap: var(--er-space-4);
     margin: 0;
   }
 
@@ -247,13 +247,13 @@ function act(kind: 'edit' | 'delete') {
   .er-calendar-app-facts dd {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    margin: 0.25rem 0 0;
+    gap: var(--er-space-2);
+    margin: var(--er-space-1) 0 0;
   }
 
   .er-calendar-app-actions {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
   }
 }
 </style>

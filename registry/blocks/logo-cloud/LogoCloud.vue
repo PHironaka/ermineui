@@ -34,7 +34,7 @@ const id = useId()
 @layer components {
   .er-logo-cloud {
     display: grid;
-    gap: 1.25rem;
+    gap: var(--er-space-5);
   }
 
   .er-logo-cloud-title {
@@ -50,7 +50,7 @@ const id = useId()
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 1.25rem 2.5rem;
+    gap: var(--er-space-5) var(--er-space-10);
     margin: 0;
     padding: 0;
     list-style: none;

@@ -143,7 +143,7 @@ async function remove(item: CartItem) {
 @layer components {
   .er-cart {
     display: grid;
-    gap: 1.25rem;
+    gap: var(--er-space-5);
     width: 100%;
     min-width: 0;
   }
@@ -152,7 +152,7 @@ async function remove(item: CartItem) {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.25rem 0.75rem;
+    gap: var(--er-space-1) var(--er-space-3);
     margin: 0;
     font-size: 1.25rem;
     font-weight: var(--er-weight-semibold);
@@ -179,7 +179,7 @@ async function remove(item: CartItem) {
   .er-cart-layout {
     display: grid;
     align-items: start;
-    gap: 1.5rem;
+    gap: var(--er-space-6);
   }
 
   /* Side by side once there is room for both; the block measures itself, not the screen. */
@@ -190,7 +190,7 @@ async function remove(item: CartItem) {
   @container (min-width: 44rem) {
     .er-cart-layout {
       grid-template-columns: minmax(0, 1fr) 20rem;
-      gap: 2rem;
+      gap: var(--er-space-8);
     }
   }
 
@@ -202,7 +202,7 @@ async function remove(item: CartItem) {
   }
 
   .er-cart-items li {
-    padding-block: 1rem;
+    padding-block: var(--er-space-4);
     border-bottom: 1px solid var(--er-border);
   }
 
@@ -212,7 +212,7 @@ async function remove(item: CartItem) {
 
   .er-cart-code-row {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
   }
 
   .er-cart-link {

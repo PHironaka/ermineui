@@ -66,12 +66,12 @@ const below = (tag: string) => `h${Math.min(Number(tag.slice(1)) + 1, 6)}`
   .er-feature-grid {
     container-type: inline-size;
     display: grid;
-    gap: 2.5rem;
+    gap: var(--er-space-10);
   }
 
   .er-feature-grid-head {
     display: grid;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
     max-width: 40rem;
   }
 
@@ -112,9 +112,9 @@ const below = (tag: string) => `h${Math.min(Number(tag.slice(1)) + 1, 6)}`
     /* As many columns as fit at 15rem each, up to the number asked for. */
     grid-template-columns: repeat(
       auto-fill,
-      minmax(max(15rem, calc((100% - (var(--er-feature-grid-columns) - 1) * 2rem) / var(--er-feature-grid-columns))), 1fr)
+      minmax(max(15rem, calc((100% - (var(--er-feature-grid-columns) - 1) * var(--er-space-8)) / var(--er-feature-grid-columns))), 1fr)
     );
-    gap: 2.25rem 2rem;
+    gap: calc(var(--er-space-unit) * 9) var(--er-space-8);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -123,7 +123,7 @@ const below = (tag: string) => `h${Math.min(Number(tag.slice(1)) + 1, 6)}`
   .er-feature-grid-item {
     display: grid;
     align-content: start;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
   }
 
   .er-feature-grid-icon {
@@ -131,7 +131,7 @@ const below = (tag: string) => `h${Math.min(Number(tag.slice(1)) + 1, 6)}`
     place-items: center;
     width: 2.5rem;
     height: 2.5rem;
-    margin-bottom: 0.5rem;
+    margin-bottom: var(--er-space-2);
     border: 1px solid var(--er-border);
     border-radius: var(--er-radius-md);
     background: var(--er-card);
@@ -172,7 +172,7 @@ const below = (tag: string) => `h${Math.min(Number(tag.slice(1)) + 1, 6)}`
   .er-feature-grid-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: var(--er-space-3);
   }
 }
 </style>

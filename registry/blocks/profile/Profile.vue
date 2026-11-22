@@ -147,7 +147,7 @@ function toggleFollow() {
 @layer components {
   .er-profile {
     display: grid;
-    gap: 1.5rem;
+    gap: var(--er-space-6);
     min-width: 0;
   }
 
@@ -164,9 +164,9 @@ function toggleFollow() {
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 1rem;
-    margin-top: -2.5rem;
-    padding: 0 1rem;
+    gap: var(--er-space-4);
+    margin-top: calc(-1 * var(--er-space-10));
+    padding: 0 var(--er-space-4);
   }
 
   /* Outranks .er-avatar[data-size], whichever stylesheet loads last. */
@@ -179,13 +179,13 @@ function toggleFollow() {
 
   .er-profile-actions {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
   }
 
   .er-profile-text {
     display: grid;
-    gap: 0.5rem;
-    padding: 0.75rem 1rem 0;
+    gap: var(--er-space-2);
+    padding: var(--er-space-3) var(--er-space-4) 0;
   }
 
   .er-profile-name {
@@ -198,7 +198,7 @@ function toggleFollow() {
   }
 
   .er-profile-handle {
-    margin: -0.375rem 0 0;
+    margin: calc(var(--er-space-unit) * -1.5) 0 0;
     color: var(--er-muted-foreground);
   }
 
@@ -212,7 +212,7 @@ function toggleFollow() {
   .er-profile-facts {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
+    gap: var(--er-space-1) var(--er-space-5);
     margin: 0;
     padding: 0;
     color: var(--er-muted-foreground);
@@ -223,7 +223,7 @@ function toggleFollow() {
   .er-profile-facts li {
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
+    gap: calc(var(--er-space-unit) * 1.5);
   }
 
   .er-profile a {
@@ -240,8 +240,8 @@ function toggleFollow() {
   .er-profile-stats {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.5rem;
-    margin: 0.25rem 0 0;
+    gap: var(--er-space-6);
+    margin: var(--er-space-1) 0 0;
   }
 
   .er-profile-stats div {
@@ -264,13 +264,13 @@ function toggleFollow() {
 
   .er-profile-panel {
     display: grid;
-    gap: 2rem;
-    padding-top: 1.25rem;
+    gap: var(--er-space-8);
+    padding-top: var(--er-space-5);
   }
 
   .er-profile-section {
     display: grid;
-    gap: 0.875rem;
+    gap: calc(var(--er-space-unit) * 3.5);
     min-width: 0;
   }
 
@@ -284,7 +284,7 @@ function toggleFollow() {
   .er-profile-projects {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-    gap: 0.75rem;
+    gap: var(--er-space-3);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -292,9 +292,9 @@ function toggleFollow() {
 
   .er-profile .er-profile-project {
     display: grid;
-    gap: 0.375rem;
+    gap: calc(var(--er-space-unit) * 1.5);
     height: 100%;
-    padding: 1rem;
+    padding: var(--er-space-4);
     border: 1px solid var(--er-border);
     border-radius: var(--er-radius-md);
     color: var(--er-muted-foreground);
@@ -311,7 +311,7 @@ function toggleFollow() {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
+    gap: var(--er-space-2);
   }
 
   .er-profile-project strong {
@@ -328,8 +328,8 @@ function toggleFollow() {
 
   .er-profile-list li {
     display: grid;
-    gap: 0.25rem;
-    padding: 0.875rem 0;
+    gap: var(--er-space-1);
+    padding: calc(var(--er-space-unit) * 3.5) 0;
     border-bottom: 1px solid var(--er-border);
     color: var(--er-muted-foreground);
     font-size: 0.875rem;
