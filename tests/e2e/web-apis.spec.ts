@@ -131,7 +131,8 @@ test.describe('share button and QR code', () => {
 
 test.describe('offline banner', () => {
   test('appears when the connection drops and confirms when it returns', async ({ page, context }) => {
-    const banner = page.locator('.er-offline-banner')
+    // The page-wide banner, which comes first; the offline-banner demo has a second one of its own.
+    const banner = page.locator('.er-offline-banner').first()
     await expect(banner).toHaveText('')
     await context.setOffline(true)
     await expect(banner).toContainText('You are offline')
