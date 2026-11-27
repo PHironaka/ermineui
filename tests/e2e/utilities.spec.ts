@@ -87,6 +87,39 @@ test.describe('cookie consent', () => {
   })
 })
 
+test.describe('password gate', () => {
+  test('keeps the content out until the right password, then remembers it for the tab', async ({ page }) => {
+    const card = demo(page, 'password-gate')
+    const form = card.getByRole('form', { name: 'Studio notes' })
+    const input = form.getByLabel('Password', { exact: true })
+    await expect(card.getByText('Kiln firing moved')).toHaveCount(0)
+
+    await form.getByRole('button', { name: 'Unlock' }).click()
+    await expect(form.getByRole('alert')).toHaveText('Enter the password.')
+
+    await input.fill('wrong')
+    await input.press('Enter')
+    await expect(form.getByRole('alert')).toHaveText('That password is not right.')
+    await expect(input).toHaveAttribute('aria-invalid', 'true')
+    await expect(readout(page, 'password-gate')).toHaveText('wrong password × 1')
+
+    await input.fill('ermine')
+    await input.press('Enter')
+    await expect(card.getByText('Kiln firing moved')).toBeVisible()
+    await expect(form).toHaveCount(0)
+    await expect(card.locator('.er-password-gate-content')).toBeFocused()
+    await expect(readout(page, 'password-gate')).toHaveText('unlocked')
+
+    await page.reload()
+    await expect(demo(page, 'password-gate').getByText('Kiln firing moved')).toBeVisible()
+
+    await demo(page, 'password-gate').getByRole('button', { name: 'Lock again' }).click()
+    await expect(demo(page, 'password-gate').getByRole('form', { name: 'Studio notes' })).toBeVisible()
+    await page.reload()
+    await expect(demo(page, 'password-gate').getByText('Kiln firing moved')).toHaveCount(0)
+  })
+})
+
 test.describe('activity calendar', () => {
   test('shows a year of days by weekday, with month labels and a total', async ({ page }) => {
     const card = demo(page, 'activity-calendar')

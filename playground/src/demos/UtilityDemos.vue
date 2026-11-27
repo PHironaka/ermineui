@@ -8,6 +8,7 @@ import { SlotPicker, type SlotDay } from '../../../registry/ui/slot-picker'
 import { TransferList } from '../../../registry/ui/transfer-list'
 import { Button } from '../../../registry/ui/button'
 import { CookieConsent, useConsent } from '../../../registry/ui/cookie-consent'
+import { PasswordGate, matchesHash } from '../../../registry/ui/password-gate'
 import { RelativeTime } from '../../../registry/ui/relative-time'
 import { ShowMore } from '../../../registry/ui/show-more'
 import { SitePreview } from '../../../registry/ui/site-preview'
@@ -34,6 +35,10 @@ const shaderContexts = ref<Record<string, string>>({})
 function shaderReady(name: string, gl: GL) {
   shaderContexts.value = { ...shaderContexts.value, [name]: typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext ? 'WebGL 2' : 'WebGL 1' }
 }
+
+// Password gate: the password is "ermine", checked against its SHA-256 so it is not in the code.
+const gateVerify = matchesHash('00f696866aa96b69456c70bd7583fac04ae60fbb064e9b710c8ada51b9293010')
+const gateLog = ref('locked')
 
 // Relative time: moments around when the page was opened.
 const opened = Date.now()
@@ -196,6 +201,32 @@ function pickDay(day: ActivityDay) {
         <Button variant="ghost" size="sm" @click="consent.reset()">Ask again</Button>
       </div>
       <p class="readout">{{ consentSummary }}</p>
+    </div>
+  </Demo>
+  <Demo name="password-gate" title="Password gate" description="Asks for a password before showing what it wraps, which stays out of the page until then. Usually fills the window; shown in a box here. The password is &quot;ermine&quot;, and it lasts until the tab closes.">
+    <div class="stack">
+      <div class="password-gate-frame">
+        <PasswordGate
+          :verify="gateVerify"
+          layout="inline"
+          storage-key="ermine-playground-gate"
+          title="Studio notes"
+          description="These notes are for the team. Enter the password to read them."
+          title-as="h3"
+          @unlock="gateLog = 'unlocked'"
+          @fail="(n) => (gateLog = `wrong password × ${n}`)"
+        >
+          <template #default="{ lock }">
+            <div class="stack password-gate-page">
+              <Typography as="h3" variant="h4">Studio notes</Typography>
+              <p>Kiln firing moved to Thursday. Glaze tests are on the second shelf.</p>
+              <div class="row"><Button variant="outline" size="sm" @click="lock(); gateLog = 'locked'">Lock again</Button></div>
+            </div>
+          </template>
+          <template #footer>No password? Ask in the studio channel.</template>
+        </PasswordGate>
+      </div>
+      <p class="readout">{{ gateLog }}</p>
     </div>
   </Demo>
   <Demo name="activity-calendar" title="Activity calendar" description="A year of days, each shaded by how much happened. The arrow keys move a day or a week at a time and read each one out; Enter picks it." wide>
@@ -392,5 +423,16 @@ function pickDay(day: ActivityDay) {
   margin: 0;
   padding-left: 1.25rem;
   font-size: 0.875rem;
+}
+
+.password-gate-frame {
+  min-height: 26rem;
+  display: grid;
+  border: 1px dashed var(--er-border);
+  border-radius: var(--er-radius-lg);
+}
+
+.password-gate-page {
+  padding: var(--er-space-6);
 }
 </style>
