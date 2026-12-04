@@ -924,7 +924,7 @@ function undoable() {
     <header v-if="!embedded" class="topbar">
       <div class="brand"><span class="brand-mark" aria-hidden="true" /> Ermine UI</div>
       <div class="row">
-        <Badge variant="outline">v0.8.0</Badge>
+        <Badge variant="outline">v0.9.0</Badge>
         <Popover>
           <PopoverTrigger as-child>
             <Button variant="outline" size="icon" aria-label="Theme">
