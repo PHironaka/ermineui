@@ -144,8 +144,10 @@ test('add copies a block beside the components, with the components it is built 
     }
     const lines = ermine(dir, 'list').split('\n')
     assert.ok(lines.some((line) => line.includes('Blocks')))
-    assert.ok(lines.find((line) => line.includes('sign-in'))!.includes('✓'))
-    assert.ok(!lines.find((line) => line.includes('dashboard'))!.includes('✓'))
+    // The row whose name column is the block, not one whose description mentions it.
+    const row = (name: string) => lines.find((line) => line.trim().replace(/^✓\s*/, '').split(/\s+/)[0] === name)!
+    assert.ok(row('sign-in').includes('✓'))
+    assert.ok(!row('dashboard').includes('✓'))
   })
 })
 

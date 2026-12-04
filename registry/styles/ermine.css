@@ -43,6 +43,17 @@
   --er-warning: light-dark(oklch(0.62 0.15 70), oklch(0.8 0.15 80));
   --er-info: light-dark(oklch(0.55 0.16 250), oklch(0.72 0.14 245));
 
+  /* Terminal text colours (ANSI codes in the log viewer). Each reads at 4.5:1 or more on the
+     background and muted surfaces of both themes. */
+  --er-ansi-black: light-dark(oklch(0.3 0 0), oklch(0.72 0 0));
+  --er-ansi-red: light-dark(oklch(0.5 0.1 27), oklch(0.8 0.1 27));
+  --er-ansi-green: light-dark(oklch(0.5 0.1 145), oklch(0.8 0.1 145));
+  --er-ansi-yellow: light-dark(oklch(0.5 0.1 85), oklch(0.8 0.1 85));
+  --er-ansi-blue: light-dark(oklch(0.5 0.1 255), oklch(0.8 0.1 255));
+  --er-ansi-magenta: light-dark(oklch(0.5 0.1 330), oklch(0.8 0.1 330));
+  --er-ansi-cyan: light-dark(oklch(0.5 0.08 210), oklch(0.8 0.08 210));
+  --er-ansi-white: light-dark(oklch(0.45 0 0), oklch(0.92 0 0));
+
   /* Chart series, in the order they are handed out. The order is what keeps neighbours
      distinguishable for colour-blind readers, so re-check it if you change these. */
   --er-chart-1: light-dark(#2a78d6, #3987e5);

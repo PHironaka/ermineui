@@ -159,6 +159,8 @@ import GeneralDemos from './demos/GeneralDemos.vue'
 import MobileDemos from './demos/MobileDemos.vue'
 import ShopDemos from './demos/ShopDemos.vue'
 import UtilityDemos from './demos/UtilityDemos.vue'
+import ToolDemos from './demos/ToolDemos.vue'
+import MoreBlockDemos from './demos/MoreBlockDemos.vue'
 import { embedded } from './embed'
 
 // Theme: follows the system until the visitor picks one. Read after mount, so the page can also be rendered on a server.
@@ -913,7 +915,7 @@ function undoable() {
 
 <template>
   <Banner v-if="!embedded" v-model:open="bannerOpen" variant="info" dismissible>
-    Ermine now has 156 components and 40 blocks.
+    Ermine now has 167 components and 49 blocks.
     <template #action><a href="#navigation-menu">See what is new</a></template>
   </Banner>
   <OfflineBanner v-if="!embedded" />
@@ -971,7 +973,7 @@ function undoable() {
     <section v-if="!embedded" class="intro" aria-label="Introduction">
       <h1>Vue components you copy in and own.</h1>
       <p>
-        156 accessible components and 40 blocks for Vue, Nuxt and Astro. Plain CSS and variables, no styling framework, no
+        167 accessible components and 49 blocks for Vue, Nuxt and Astro. Plain CSS and variables, no styling framework, no
         runtime dependencies beyond Vue. The command line copies the source into your project, so every line is
         yours to change.
       </p>
@@ -2449,6 +2451,7 @@ function undoable() {
       <MobileDemos />
       <GeneralDemos />
       <UtilityDemos />
+      <ToolDemos />
 
       <Demo name="dashboard" title="Block: Dashboard" description="A whole app page put together from the components above: sidebar, top bar, headline numbers, charts and a table. Copy it, then swap in your own data." wide>
         <div class="block-frame">
@@ -2498,6 +2501,7 @@ function undoable() {
       </Demo>
 
       <BlockDemos />
+      <MoreBlockDemos />
     </main>
 
     <footer v-if="!embedded" class="footer">Every demo above is the unmodified source that <code>ermine add</code> copies into a project.</footer>
