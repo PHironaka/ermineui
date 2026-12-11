@@ -86,3 +86,28 @@ export function scatterOffsets(centers: readonly Point[], viewport: { width: num
     return { x: (spotX - center.x) * spread, y: (spotY - center.y) * spread, turn, order: count > 1 ? rank : 0 }
   })
 }
+
+/** One letter on screen: its box, and which word it belongs to. */
+export interface LetterBox {
+  left: number
+  right: number
+  word: number
+}
+
+/**
+ * Sends whole words straight out sideways, each in the other direction from the one before it: the first
+ * to the left, the second to the right, and so on. Every letter of a word gets the same offset, so the word
+ * stays in one piece, and each goes just far enough to clear its edge of the viewport by `margin` px.
+ */
+export function splitOffsets(letters: readonly LetterBox[], viewport: { width: number }, margin = 24): Scatter[] {
+  const extents = new Map<number, { left: number; right: number }>()
+  for (const letter of letters) {
+    const extent = extents.get(letter.word)
+    extents.set(letter.word, extent ? { left: Math.min(extent.left, letter.left), right: Math.max(extent.right, letter.right) } : { left: letter.left, right: letter.right })
+  }
+  return letters.map((letter) => {
+    const extent = extents.get(letter.word)!
+    const x = letter.word % 2 === 0 ? -(extent.right + margin) : viewport.width - extent.left + margin
+    return { x, y: 0, turn: 0, order: 0 }
+  })
+}

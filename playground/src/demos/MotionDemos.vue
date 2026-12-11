@@ -38,7 +38,7 @@ const headline = ref<InstanceType<typeof ScatterText> | null>(null)
 </script>
 
 <template>
-  <Demo name="intro-sequence" also="scatter-text" title="Intro sequence" description="An opening for a portfolio: pictures flash in one after another, then the last grows to fill the screen and the intro lifts away to uncover the page. A name made with Scatter text flies together while the pictures play and blows apart as they fill. Here it plays inside the box; on a site it covers the screen. Click, or press any key, to skip. Readers who ask for less motion never see it." wide>
+  <Demo name="intro-sequence" also="scatter-text" title="Intro sequence" description="An opening for a portfolio: pictures flash in one after another, then the last grows to fill the screen and the intro lifts away to uncover the page. The name, made with Scatter text, splits: its two words drift apart while the pictures play and slide off either side as the last one fills. Here it plays inside the box; on a site it covers the screen. Click, or press any key, to skip. Readers who ask for less motion never see it." wide>
     <div class="stack" style="max-width: none">
       <div class="row">
         <SegmentedControl v-model="introLayout" label="Layout" size="sm">
@@ -59,8 +59,9 @@ const headline = ref<InstanceType<typeof ScatterText> | null>(null)
           <p class="hint">Photography and art direction</p>
         </div>
         <IntroSequence :key="`${introRun}-${introLayout}-${introFinale}`" :images="introImages" :layout="introLayout" :finale="introFinale" contained @done="introDone++">
-          <template #default="{ phase }">
-            <ScatterText text="Mara Okafor" class="intro-demo-name intro-demo-overlay-name" :scattered="phase === 'finale' || phase === 'exit'" fade :duration="700" :stagger="300" />
+          <!-- The two words drift apart the whole time the pictures play, slowly at first, then off both sides as the last one fills. -->
+          <template #default="{ progress }">
+            <ScatterText text="Mara Okafor" class="intro-demo-name intro-demo-overlay-name" pattern="split" appear="none" :progress="progress ** 3" />
           </template>
         </IntroSequence>
       </div>
@@ -118,8 +119,9 @@ const headline = ref<InstanceType<typeof ScatterText> | null>(null)
   line-height: 1;
 }
 
-/* White, inverted against whatever is under it, so the name reads on light and dark pictures alike. */
-.intro-demo-overlay-name {
+/* White, inverted against whatever is under it, so the name reads on the page and on light and dark pictures alike.
+   The blend goes on the intro's text layer: that layer is a stacking context, so a blend set inside it would only mix with itself. */
+.intro-demo .er-intro-content {
   color: #fff;
   mix-blend-mode: difference;
 }

@@ -56,8 +56,11 @@ const emit = defineEmits<{
 }>()
 
 defineSlots<{
-  /** What shows over the pictures, e.g. a name. `phase` says how far it has got, to time your own animation to it. */
-  default?: (props: { phase: IntroPhase; step: number }) => unknown
+  /**
+   * What shows over the pictures, e.g. a name. `phase` says how far it has got, and `progress` runs smoothly
+   * from 0 when the first picture comes in to 1 as the intro starts to leave, to time your own animation to it.
+   */
+  default?: (props: { phase: IntroPhase; step: number; progress: number }) => unknown
 }>()
 
 const FINALE = 900
@@ -68,6 +71,9 @@ const showing = ref(true)
 const phase = ref<IntroPhase>('loading')
 /** How many pictures have come in. */
 const step = ref(0)
+/** From 0 at the first picture to 1 as the intro leaves, updated every frame while it plays. */
+const progress = ref(0)
+let frame = 0
 /** How long leaving takes: shorter when skipped. */
 const exitTime = ref(EXIT)
 const spots = computed(() => introSpots(props.images.length, props.seed))
@@ -86,6 +92,7 @@ function clear() {
 
 function finish() {
   clear()
+  cancelAnimationFrame(frame)
   showing.value = false
   unlock?.()
   unlock = undefined
@@ -136,6 +143,12 @@ async function play() {
   if (!showing.value || phase.value === 'exit') return
   const timeline = introTimeline({ count: props.images.length, interval: props.interval, hold: props.hold, finale: FINALE, exit: EXIT })
   phase.value = 'images'
+  const started = performance.now()
+  const tick = (now: number) => {
+    progress.value = timeline.exit ? Math.min(1, (now - started) / timeline.exit) : 1
+    if (progress.value < 1) frame = requestAnimationFrame(tick)
+  }
+  frame = requestAnimationFrame(tick)
   timeline.starts.forEach((start, index) => later(start, () => (step.value = index + 1)))
   later(timeline.finale, () => {
     if (props.finale === 'fill') measureFill()
@@ -162,6 +175,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   clear()
+  cancelAnimationFrame(frame)
   unlock?.()
   window.removeEventListener('keydown', skip)
 })
@@ -206,7 +220,7 @@ function imageState(index: number) {
       </div>
     </div>
     <div class="er-intro-content">
-      <slot :phase="phase" :step="step" />
+      <slot :phase="phase" :step="step" :progress="progress" />
     </div>
     <button type="button" class="er-intro-skip" @pointerdown.stop @click="skip">{{ skipLabel }}</button>
   </div>
@@ -273,11 +287,6 @@ function imageState(index: number) {
   .er-intro-image[data-state='waiting'] {
     opacity: 0;
     transform: scale(0.6);
-  }
-
-  /* Stacked: the ones underneath sink back a little as the next lands on them. */
-  .er-intro[data-layout='stack'] .er-intro-image[data-state='past'] {
-    transform: scale(0.94);
   }
 
   /* Scattered: each picture has its own spot and tilt; the last lands in the middle. */

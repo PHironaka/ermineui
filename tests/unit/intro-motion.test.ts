@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { scatterOffsets, splitText } from '../../registry/ui/scatter-text/scatter.ts'
+import { scatterOffsets, splitOffsets, splitText } from '../../registry/ui/scatter-text/scatter.ts'
 import { introSpots, introTimeline } from '../../registry/ui/intro-sequence/timeline.ts'
 
 const viewport = { width: 1200, height: 800 }
@@ -43,6 +43,20 @@ test('order says which letters move first', () => {
   // Random: a shuffle, so each letter still has a moment of its own.
   assert.deepEqual([...orders('random')].sort(), [0, 0.25, 0.5, 0.75, 1])
   assert.deepEqual(scatterOffsets(row(1), viewport).map((scatter) => scatter.order), [0])
+})
+
+test('split sends whole words out opposite sides, just past the edges, without turning', () => {
+  // "Mara" from 500 to 600, "Okafor" from 620 to 760, on a page 1200 wide: Mara's right edge ends at -24,
+  // Okafor's left edge at 1224.
+  const letters = [
+    { left: 500, right: 525, word: 0 },
+    { left: 575, right: 600, word: 0 },
+    { left: 620, right: 650, word: 1 },
+    { left: 730, right: 760, word: 1 },
+  ]
+  const offsets = splitOffsets(letters, { width: 1200 }, 24)
+  assert.deepEqual(offsets.map((offset) => offset.x), [-624, -624, 604, 604])
+  assert.ok(offsets.every((offset) => offset.y === 0 && offset.turn === 0 && offset.order === 0))
 })
 
 test('an intro brings the pictures in at even steps, then holds, fills and leaves', () => {

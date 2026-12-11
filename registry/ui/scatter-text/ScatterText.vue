@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { scatterOffsets, splitText, type Scatter, type ScatterOrder } from './scatter'
+import { scatterOffsets, splitOffsets, splitText, type Scatter, type ScatterOrder } from './scatter'
 
 const props = withDefaults(
   defineProps<{
@@ -27,6 +27,12 @@ const props = withDefaults(
     rotate?: number
     /** Which letters move first. */
     order?: ScatterOrder
+    /**
+     * 'random': each letter flies to its own spot on the page. 'split': each word stays whole and slides straight
+     * out sideways, the first to the left, the next to the right, and so on; tied to `progress`, the words move
+     * apart together from 0 to 1.
+     */
+    pattern?: 'random' | 'split'
     /** Fade letters out as they scatter, so the text disperses into nothing. */
     fade?: boolean
     /** How long one letter takes to fly, in ms. */
@@ -44,6 +50,7 @@ const props = withDefaults(
     spread: 1,
     rotate: 60,
     order: 'random',
+    pattern: 'random',
     duration: 1100,
     stagger: 500,
     seed: 1,
@@ -80,6 +87,15 @@ function measure() {
   if (!element) return
   const box = element.getBoundingClientRect()
   const chars = Array.from(element.querySelectorAll<HTMLElement>('.er-scatter-text-char'))
+  if (props.pattern === 'split') {
+    const letters = chars.map((char) => ({
+      left: box.left + char.offsetLeft,
+      right: box.left + char.offsetLeft + char.offsetWidth,
+      word: Number(char.dataset.word),
+    }))
+    scatters.value = splitOffsets(letters, { width: window.innerWidth })
+    return
+  }
   const centers = chars.map((char) => ({
     x: box.left + char.offsetLeft + char.offsetWidth / 2,
     y: box.top + char.offsetTop + char.offsetHeight / 2,
@@ -175,7 +191,7 @@ watch(
 
 // New text: new letters, so new spots.
 watch(
-  () => [props.text, props.by, props.spread, props.rotate, props.order, props.seed],
+  () => [props.text, props.by, props.spread, props.rotate, props.order, props.pattern, props.seed],
   async () => {
     await nextTick()
     measure()
@@ -207,6 +223,7 @@ const charStyle = (index: number) => {
     :data-state="linked ? undefined : state"
     :data-motion="linked ? 'linked' : animate ? 'animate' : undefined"
     :data-fade="fade ? '' : undefined"
+    :data-pattern="pattern"
     :style="{
       '--er-scatter-duration': `${duration}ms`,
       '--er-scatter-stagger': `${stagger}ms`,
@@ -217,7 +234,7 @@ const charStyle = (index: number) => {
     <span class="er-scatter-text-label">{{ text }}</span>
     <span aria-hidden="true">
       <template v-for="(word, wordIndex) in words" :key="wordIndex">
-        <span class="er-scatter-text-word"><span v-for="item in word" :key="item.index" class="er-scatter-text-char" :style="charStyle(item.index)">{{ item.char }}</span></span>{{ wordIndex < words.length - 1 ? ' ' : '' }}
+        <span class="er-scatter-text-word"><span v-for="item in word" :key="item.index" class="er-scatter-text-char" :data-word="wordIndex" :style="charStyle(item.index)">{{ item.char }}</span></span>{{ wordIndex < words.length - 1 ? ' ' : '' }}
       </template>
     </span>
   </component>
@@ -283,6 +300,11 @@ const charStyle = (index: number) => {
     --er-scatter-step: clamp(0, calc(var(--er-scatter-progress, 0) * 2 - var(--er-scatter-order, 0)), 1);
     transform: translate(calc(var(--er-scatter-x, 0px) * var(--er-scatter-step)), calc(var(--er-scatter-y, 0px) * var(--er-scatter-step)))
       rotate(calc(var(--er-scatter-turn, 0deg) * var(--er-scatter-step)));
+  }
+
+  /* Split: the words move apart together, all the way from 0 to 1. */
+  .er-scatter-text[data-motion='linked'][data-pattern='split'] .er-scatter-text-char {
+    --er-scatter-step: clamp(0, var(--er-scatter-progress, 0), 1);
   }
 
   .er-scatter-text[data-motion='linked'][data-fade] .er-scatter-text-char {
