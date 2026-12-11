@@ -24,7 +24,6 @@ const introImages: IntroImage[] = [
 ].map((src) => ({ src }))
 
 const introLayout = ref<'stack' | 'scatter'>('stack')
-const introFinale = ref<'fill' | 'row' | 'shrink'>('row')
 const introRun = ref(1)
 const introDone = ref(0)
 
@@ -39,31 +38,20 @@ const headline = ref<InstanceType<typeof ScatterText> | null>(null)
 </script>
 
 <template>
-  <Demo name="intro-sequence" also="scatter-text" title="Intro sequence" description="An opening for a portfolio: pictures flash in one after another, then line up in a row across the middle and stay there as the top of the page (or the last grows to fill the screen and the intro lifts away). The name, made with Scatter text, starts split: its two words sit at the left and right edges and close in while the pictures play, meeting in the middle as the intro ends. Here it plays inside the box; on a site it covers the screen. Click, or press any key, to skip. Readers who ask for less motion see the row straight away (or, with Fill and Shrink, never see the intro)." wide>
+  <Demo name="intro-sequence" also="scatter-text" title="Intro sequence" description="An opening for a portfolio: pictures flash in one after another, then line up in a row across the middle and stay there as the top of the page. The name, made with Scatter text, is split: its two words wait at the left and right edges while the pictures play, then come together in the middle once the row has formed. Here it plays inside the box; on a site it covers the screen. Click, or press any key, to skip to the end. Readers who ask for less motion see the row and the name straight away." wide>
     <div class="stack" style="max-width: none">
       <div class="row">
         <SegmentedControl v-model="introLayout" label="Layout" size="sm">
           <SegmentedControlItem value="stack">Stack</SegmentedControlItem>
           <SegmentedControlItem value="scatter">Scatter</SegmentedControlItem>
         </SegmentedControl>
-        <SegmentedControl v-model="introFinale" label="Finale" size="sm">
-          <SegmentedControlItem value="row">Row</SegmentedControlItem>
-          <SegmentedControlItem value="fill">Fill</SegmentedControlItem>
-          <SegmentedControlItem value="shrink">Shrink</SegmentedControlItem>
-        </SegmentedControl>
         <Button size="sm" variant="outline" @click="introRun++">Play again</Button>
       </div>
       <div class="intro-demo">
-        <!-- The page the intro uncovers. -->
-        <div class="intro-demo-page">
-          <p class="hint">Studio Ermine · Lisbon</p>
-          <p class="intro-demo-name">Mara Okafor</p>
-          <p class="hint">Photography and art direction</p>
-        </div>
-        <IntroSequence :key="`${introRun}-${introLayout}-${introFinale}`" :images="introImages" :layout="introLayout" :finale="introFinale" :exit="introFinale === 'row' ? 'none' : 'up'" contained @done="introDone++">
-          <!-- The two words start at the frame's left and right edges and close in the whole time the pictures play, easing out and in, meeting in the middle as the intro ends. -->
-          <template #default="{ progress }">
-            <ScatterText text="Mara Okafor" class="intro-demo-name intro-demo-overlay-name" pattern="split" bounds="parent" appear="none" :progress="1 - progress * progress * (3 - 2 * progress)" />
+        <IntroSequence :key="`${introRun}-${introLayout}`" :images="introImages" :layout="introLayout" finale="row" exit="none" contained @done="introDone++">
+          <!-- The two words wait at the frame's left and right edges while the pictures play, then come together quickly once the row has formed. -->
+          <template #default="{ phase }">
+            <ScatterText text="Mara Okafor" class="intro-demo-name" pattern="split" bounds="parent" appear="none" :scattered="phase !== 'rest'" :duration="550" :stagger="0" />
           </template>
         </IntroSequence>
       </div>
@@ -107,13 +95,6 @@ const headline = ref<InstanceType<typeof ScatterText> | null>(null)
   overflow: hidden;
   border: 1px solid var(--er-border);
   border-radius: var(--er-radius-lg, 0.75rem);
-}
-
-.intro-demo-page {
-  display: grid;
-  justify-items: center;
-  gap: 0.5rem;
-  text-align: center;
 }
 
 .intro-demo-name {
