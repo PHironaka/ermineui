@@ -28,11 +28,16 @@ const props = withDefaults(
     /** Which letters move first. */
     order?: ScatterOrder
     /**
-     * 'random': each letter flies to its own spot on the page. 'split': each word stays whole and slides straight
-     * out sideways, the first to the left, the next to the right, and so on; tied to `progress`, the words move
-     * apart together from 0 to 1.
+     * 'random': each letter flies to its own spot on the page. 'split': the text splits in two and each half
+     * slides straight out sideways to an edge, the first words to the left and the rest to the right, each half
+     * in one piece; tied to `progress`, they move together from 0 to 1. Played in (`appear`), the words start at the edges and meet in the middle.
      */
     pattern?: 'random' | 'split'
+    /**
+     * What the letters scatter over: the browser window ('viewport'), or the box of the nearest positioned
+     * parent ('parent'), e.g. a hero section or an intro sequence's frame, so they stay inside it.
+     */
+    bounds?: 'viewport' | 'parent'
     /** Fade letters out as they scatter, so the text disperses into nothing. */
     fade?: boolean
     /** How long one letter takes to fly, in ms. */
@@ -51,6 +56,7 @@ const props = withDefaults(
     rotate: 60,
     order: 'random',
     pattern: 'random',
+    bounds: 'viewport',
     duration: 1100,
     stagger: 500,
     seed: 1,
@@ -86,6 +92,10 @@ function measure() {
   const element = root.value
   if (!element) return
   const box = element.getBoundingClientRect()
+  const parent = props.bounds === 'parent' && element.offsetParent instanceof HTMLElement ? element.offsetParent.getBoundingClientRect() : undefined
+  const area = parent
+    ? { left: parent.left, top: parent.top, width: parent.width, height: parent.height }
+    : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight }
   const chars = Array.from(element.querySelectorAll<HTMLElement>('.er-scatter-text-char'))
   if (props.pattern === 'split') {
     const letters = chars.map((char) => ({
@@ -93,14 +103,14 @@ function measure() {
       right: box.left + char.offsetLeft + char.offsetWidth,
       word: Number(char.dataset.word),
     }))
-    scatters.value = splitOffsets(letters, { width: window.innerWidth })
+    scatters.value = splitOffsets(letters, area, { spread: props.spread })
     return
   }
   const centers = chars.map((char) => ({
     x: box.left + char.offsetLeft + char.offsetWidth / 2,
     y: box.top + char.offsetTop + char.offsetHeight / 2,
   }))
-  scatters.value = scatterOffsets(centers, { width: window.innerWidth, height: window.innerHeight }, {
+  scatters.value = scatterOffsets(centers, area, {
     spread: props.spread,
     rotate: props.rotate,
     order: props.order,
@@ -191,7 +201,7 @@ watch(
 
 // New text: new letters, so new spots.
 watch(
-  () => [props.text, props.by, props.spread, props.rotate, props.order, props.pattern, props.seed],
+  () => [props.text, props.by, props.spread, props.rotate, props.order, props.pattern, props.bounds, props.seed],
   async () => {
     await nextTick()
     measure()

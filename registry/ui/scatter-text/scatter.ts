@@ -7,6 +7,14 @@ export interface Scatter {
   order: number
 }
 
+/** The space letters scatter over, in the same coordinates as their positions: the viewport, or a box on the page. */
+export interface Area {
+  left?: number
+  top?: number
+  width: number
+  height: number
+}
+
 export interface Point {
   x: number
   y: number
@@ -50,11 +58,11 @@ export function splitText(text: string, by: 'letter' | 'word' = 'letter'): strin
 }
 
 /**
- * Gives each letter, whose centre on screen is in `centers`, a random spot somewhere in the viewport
- * and the offset that takes it there. Aiming at a spot inside the viewport, rather than a random
- * distance, keeps letters spread over the whole page without flying off its edges.
+ * Gives each letter, whose centre on screen is in `centers`, a random spot somewhere in `area` (the
+ * viewport, or a box) and the offset that takes it there. Aiming at a spot inside the area, rather than a
+ * random distance, keeps letters spread over the whole of it without flying off its edges.
  */
-export function scatterOffsets(centers: readonly Point[], viewport: { width: number; height: number }, options: ScatterOptions = {}): Scatter[] {
+export function scatterOffsets(centers: readonly Point[], area: Area, options: ScatterOptions = {}): Scatter[] {
   const { spread = 1, rotate = 60, order = 'random', seed = 1 } = options
   const random = seeded(seed)
   const count = centers.length
@@ -67,11 +75,11 @@ export function scatterOffsets(centers: readonly Point[], viewport: { width: num
     ;[shuffled[index], shuffled[other]] = [shuffled[other]!, shuffled[index]!]
   }
   // Letters keep a margin from the edges, so even a wide one lands wholly on screen.
-  const marginX = Math.min(48, viewport.width * 0.08)
-  const marginY = Math.min(48, viewport.height * 0.08)
+  const marginX = Math.min(48, area.width * 0.08)
+  const marginY = Math.min(48, area.height * 0.08)
   return centers.map((center, index) => {
-    const spotX = marginX + random() * Math.max(0, viewport.width - marginX * 2)
-    const spotY = marginY + random() * Math.max(0, viewport.height - marginY * 2)
+    const spotX = (area.left ?? 0) + marginX + random() * Math.max(0, area.width - marginX * 2)
+    const spotY = (area.top ?? 0) + marginY + random() * Math.max(0, area.height - marginY * 2)
     const turn = (random() * 2 - 1) * rotate
     const rank =
       order === 'start'
@@ -95,19 +103,24 @@ export interface LetterBox {
 }
 
 /**
- * Sends whole words straight out sideways, each in the other direction from the one before it: the first
- * to the left, the second to the right, and so on. Every letter of a word gets the same offset, so the word
- * stays in one piece, and each goes just far enough to clear its edge of the viewport by `margin` px.
+ * Splits the text in two and sends each half straight out sideways: the first half of the words to the left
+ * edge of `area`, the rest to the right edge, each stopping `margin` px inside it (with an odd count the
+ * middle word goes left). Every letter of a half gets the same offset, so it stays in one piece, words and
+ * the spaces between them. `spread` scales the distance: above 1 the halves go past the edges, out of sight.
  */
-export function splitOffsets(letters: readonly LetterBox[], viewport: { width: number }, margin = 24): Scatter[] {
+export function splitOffsets(letters: readonly LetterBox[], area: Pick<Area, 'left' | 'width'>, options: { margin?: number; spread?: number } = {}): Scatter[] {
+  const { margin = 24, spread = 1 } = options
+  const areaLeft = area.left ?? 0
+  const words = new Set(letters.map((letter) => letter.word)).size
+  const half = (word: number) => (word < Math.ceil(words / 2) ? 0 : 1)
   const extents = new Map<number, { left: number; right: number }>()
   for (const letter of letters) {
-    const extent = extents.get(letter.word)
-    extents.set(letter.word, extent ? { left: Math.min(extent.left, letter.left), right: Math.max(extent.right, letter.right) } : { left: letter.left, right: letter.right })
+    const extent = extents.get(half(letter.word))
+    extents.set(half(letter.word), extent ? { left: Math.min(extent.left, letter.left), right: Math.max(extent.right, letter.right) } : { left: letter.left, right: letter.right })
   }
   return letters.map((letter) => {
-    const extent = extents.get(letter.word)!
-    const x = letter.word % 2 === 0 ? -(extent.right + margin) : viewport.width - extent.left + margin
-    return { x, y: 0, turn: 0, order: 0 }
+    const extent = extents.get(half(letter.word))!
+    const x = half(letter.word) === 0 ? areaLeft + margin - extent.left : areaLeft + area.width - margin - extent.right
+    return { x: x * spread, y: 0, turn: 0, order: 0 }
   })
 }

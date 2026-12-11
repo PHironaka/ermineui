@@ -45,18 +45,28 @@ test('order says which letters move first', () => {
   assert.deepEqual(scatterOffsets(row(1), viewport).map((scatter) => scatter.order), [0])
 })
 
-test('split sends whole words out opposite sides, just past the edges, without turning', () => {
-  // "Mara" from 500 to 600, "Okafor" from 620 to 760, on a page 1200 wide: Mara's right edge ends at -24,
-  // Okafor's left edge at 1224.
+test('split sends whole words to opposite edges of the area, without turning', () => {
+  // "Mara" from 500 to 600, "Okafor" from 620 to 760, in a box from 100 to 1300: Mara's left edge ends at
+  // 124, Okafor's right edge at 1276.
   const letters = [
     { left: 500, right: 525, word: 0 },
     { left: 575, right: 600, word: 0 },
     { left: 620, right: 650, word: 1 },
     { left: 730, right: 760, word: 1 },
   ]
-  const offsets = splitOffsets(letters, { width: 1200 }, 24)
-  assert.deepEqual(offsets.map((offset) => offset.x), [-624, -624, 604, 604])
+  const offsets = splitOffsets(letters, { left: 100, width: 1200 }, { margin: 24 })
+  assert.deepEqual(offsets.map((offset) => offset.x), [-376, -376, 516, 516])
   assert.ok(offsets.every((offset) => offset.y === 0 && offset.turn === 0 && offset.order === 0))
+  // Four words: the first two go left together and the last two right, each pair in one piece.
+  const four = [
+    { left: 100, right: 200, word: 0 },
+    { left: 220, right: 300, word: 1 },
+    { left: 320, right: 400, word: 2 },
+    { left: 420, right: 500, word: 3 },
+  ]
+  assert.deepEqual(splitOffsets(four, { width: 1000 }, { margin: 0 }).map((offset) => offset.x), [-100, -100, 500, 500])
+  // Spread past 1 takes them further, out of sight.
+  assert.deepEqual(splitOffsets(letters, { left: 100, width: 1200 }, { margin: 24, spread: 2 }).map((offset) => offset.x), [-752, -752, 1032, 1032])
 })
 
 test('an intro brings the pictures in at even steps, then holds, fills and leaves', () => {

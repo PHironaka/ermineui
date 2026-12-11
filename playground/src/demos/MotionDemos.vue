@@ -32,13 +32,14 @@ const introDone = ref(0)
 const scattered = ref(false)
 const fade = ref(false)
 const scatterMode = ref<'play' | 'drag'>('play')
+const scatterPattern = ref<'random' | 'split'>('random')
 const scatterProgress = ref(0)
 const scatterDone = ref('nothing yet')
 const headline = ref<InstanceType<typeof ScatterText> | null>(null)
 </script>
 
 <template>
-  <Demo name="intro-sequence" also="scatter-text" title="Intro sequence" description="An opening for a portfolio: pictures flash in one after another, then the last grows to fill the screen and the intro lifts away to uncover the page. The name, made with Scatter text, splits: its two words drift apart while the pictures play and slide off either side as the last one fills. Here it plays inside the box; on a site it covers the screen. Click, or press any key, to skip. Readers who ask for less motion never see it." wide>
+  <Demo name="intro-sequence" also="scatter-text" title="Intro sequence" description="An opening for a portfolio: pictures flash in one after another, then the last grows to fill the screen and the intro lifts away to uncover the page. The name, made with Scatter text, starts split: its two words sit at the left and right edges and close in while the pictures play, meeting in the middle as the intro lifts to show the same name on the page. Here it plays inside the box; on a site it covers the screen. Click, or press any key, to skip. Readers who ask for less motion never see it." wide>
     <div class="stack" style="max-width: none">
       <div class="row">
         <SegmentedControl v-model="introLayout" label="Layout" size="sm">
@@ -59,9 +60,9 @@ const headline = ref<InstanceType<typeof ScatterText> | null>(null)
           <p class="hint">Photography and art direction</p>
         </div>
         <IntroSequence :key="`${introRun}-${introLayout}-${introFinale}`" :images="introImages" :layout="introLayout" :finale="introFinale" contained @done="introDone++">
-          <!-- The two words drift apart the whole time the pictures play, slowly at first, then off both sides as the last one fills. -->
+          <!-- The two words start at the frame's left and right edges and close in the whole time the pictures play, meeting in the middle as the intro leaves. -->
           <template #default="{ progress }">
-            <ScatterText text="Mara Okafor" class="intro-demo-name intro-demo-overlay-name" pattern="split" appear="none" :progress="progress ** 3" />
+            <ScatterText text="Mara Okafor" class="intro-demo-name intro-demo-overlay-name" pattern="split" bounds="parent" appear="none" :progress="(1 - progress) ** 3" />
           </template>
         </IntroSequence>
       </div>
@@ -69,13 +70,17 @@ const headline = ref<InstanceType<typeof ScatterText> | null>(null)
     </div>
   </Demo>
 
-  <Demo name="scatter-text" title="Scatter text" description="Letters fly in from all over the page and land in place. Scatter blows them across the page, with Fade they disperse into nothing, and Drag ties the scatter to a slider, as you would to scroll progress. A screen reader reads the text whole." wide>
+  <Demo name="scatter-text" title="Scatter text" description="Letters fly in from all over the page and land in place. Split breaks the line in two instead and brings each half in whole from the left and right edges. Scatter blows them back out, with Fade they disperse into nothing, and Drag ties the scatter to a slider, as you would to scroll progress. A screen reader reads the text whole." wide>
     <div class="stack" style="max-width: none; justify-items: center">
-      <ScatterText ref="headline" as="p" text="Quiet things, made well" class="scatter-demo-headline" :scattered="scattered" :fade="fade" :progress="scatterMode === 'drag' ? scatterProgress / 100 : undefined" @done="(state) => (scatterDone = state)" />
+      <ScatterText ref="headline" as="p" text="Quiet things, made well" class="scatter-demo-headline" :pattern="scatterPattern" :scattered="scattered" :fade="fade" :progress="scatterMode === 'drag' ? scatterProgress / 100 : undefined" @done="(state) => (scatterDone = state)" />
       <div class="row" style="justify-content: center">
         <SegmentedControl v-model="scatterMode" label="Mode" size="sm">
           <SegmentedControlItem value="play">Play</SegmentedControlItem>
           <SegmentedControlItem value="drag">Drag</SegmentedControlItem>
+        </SegmentedControl>
+        <SegmentedControl v-model="scatterPattern" label="Pattern" size="sm">
+          <SegmentedControlItem value="random">Random</SegmentedControlItem>
+          <SegmentedControlItem value="split">Split</SegmentedControlItem>
         </SegmentedControl>
         <template v-if="scatterMode === 'play'">
           <Button size="sm" @click="scattered = !scattered">{{ scattered ? 'Gather' : 'Scatter' }}</Button>
