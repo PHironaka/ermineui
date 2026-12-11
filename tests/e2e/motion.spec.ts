@@ -44,6 +44,14 @@ test.describe('intro sequence', () => {
     expect(lefts).toEqual([...lefts].sort((a, b) => a - b))
     await expect(intro).toBeVisible()
     await expect(intro.getByRole('button', { name: 'Skip intro' })).toHaveCount(0)
+
+    // Single: the others fade, leaving the last picture alone, and the name comes in over it.
+    await card.getByText('Single', { exact: true }).click()
+    await expect(intro).toHaveAttribute('data-phase', 'rest', { timeout: 5000 })
+    await expect(name).toHaveAttribute('data-state', 'gathered')
+    await expect(intro.locator('.er-intro-image').first()).toHaveCSS('opacity', '0')
+    await expect(intro.locator('.er-intro-image[data-last]')).toHaveCSS('opacity', '1')
+    await expect(readout(page, 'intro-sequence')).toHaveText('played 3 · done 5')
   })
 })
 

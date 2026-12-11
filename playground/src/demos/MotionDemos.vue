@@ -24,6 +24,7 @@ const introImages: IntroImage[] = [
 ].map((src) => ({ src }))
 
 const introLayout = ref<'stack' | 'scatter'>('stack')
+const introEnding = ref<'row' | 'single' | 'fill'>('row')
 const introRun = ref(1)
 const introDone = ref(0)
 
@@ -38,18 +39,23 @@ const headline = ref<InstanceType<typeof ScatterText> | null>(null)
 </script>
 
 <template>
-  <Demo name="intro-sequence" also="scatter-text" title="Intro sequence" description="An opening for a portfolio: pictures flash in one after another, then line up in a row across the middle and stay there as the top of the page. The name, made with Scatter text, is split: its two words wait at the left and right edges while the pictures play, then come together in the middle once the row has formed. Here it plays inside the box; on a site it covers the screen. Click, or press any key, to skip to the end. Readers who ask for less motion see the row and the name straight away." wide>
+  <Demo name="intro-sequence" also="scatter-text" title="Intro sequence" description="An opening for a portfolio: pictures flash in one after another, then come to rest as the top of the page: lined up in a row across the middle, down to the last one alone (Single), or with the last filling the frame (Full). The name, made with Scatter text, is split: its two words wait at the left and right edges while the pictures play, then come together in the middle once the pictures have settled. Here it plays inside the box; on a site it covers the screen. Click, or press any key, to skip to the end. Readers who ask for less motion see the row and the name straight away." wide>
     <div class="stack" style="max-width: none">
       <div class="row">
         <SegmentedControl v-model="introLayout" label="Layout" size="sm">
           <SegmentedControlItem value="stack">Stack</SegmentedControlItem>
           <SegmentedControlItem value="scatter">Scatter</SegmentedControlItem>
         </SegmentedControl>
+        <SegmentedControl v-model="introEnding" label="Ending" size="sm">
+          <SegmentedControlItem value="row">Row</SegmentedControlItem>
+          <SegmentedControlItem value="single">Single</SegmentedControlItem>
+          <SegmentedControlItem value="fill">Full</SegmentedControlItem>
+        </SegmentedControl>
         <Button size="sm" variant="outline" @click="introRun++">Play again</Button>
       </div>
       <div class="intro-demo">
-        <IntroSequence :key="`${introRun}-${introLayout}`" :images="introImages" :layout="introLayout" finale="row" exit="none" contained @done="introDone++">
-          <!-- The two words wait at the frame's left and right edges while the pictures play, then come together quickly once the row has formed. -->
+        <IntroSequence :key="`${introRun}-${introLayout}-${introEnding}`" :images="introImages" :layout="introLayout" :finale="introEnding" exit="none" contained @done="introDone++">
+          <!-- The two words wait at the frame's left and right edges while the pictures play, then come together quickly once the pictures have settled. -->
           <template #default="{ phase }">
             <ScatterText text="Mara Okafor" class="intro-demo-name" pattern="split" bounds="parent" appear="none" :scattered="phase !== 'rest'" :duration="550" :stagger="0" />
           </template>

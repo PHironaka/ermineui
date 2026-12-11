@@ -20,8 +20,11 @@ const props = withDefaults(
     images: readonly IntroImage[]
     /** 'stack': each picture lands on the last one in the middle. 'scatter': they pop up all over the screen. */
     layout?: 'stack' | 'scatter'
-    /** 'fill': the last picture grows to cover the screen. 'row': they all line up side by side across the middle. 'shrink': they all shrink away. */
-    finale?: 'fill' | 'row' | 'shrink'
+    /**
+     * 'fill': the last picture grows to cover the screen. 'row': they all line up side by side across the middle.
+     * 'single': the others fade away and the last stays on its own in the middle. 'shrink': they all shrink away.
+     */
+    finale?: 'fill' | 'row' | 'single' | 'shrink'
     /**
      * 'up': the intro lifts away like a curtain. 'fade': it fades out. 'none': it stays where it ended, e.g. with the
      * pictures in a row, and becomes the top of the page; it then scrolls with the page instead of covering the screen.
@@ -68,6 +71,8 @@ defineSlots<{
 }>()
 
 const FINALE = 900
+/** The single-picture finale is only the others fading, so it needs less time. */
+const SINGLE = 500
 const EXIT = 800
 /** How long the row stays up, once lined up, before the intro leaves. */
 const ROW_HOLD = 900
@@ -209,7 +214,7 @@ async function play() {
   await load()
   if (!showing.value || phase.value === 'exit') return
   // A row that is leaving holds a moment first; one that stays has no need to.
-  const finale = props.finale === 'row' && props.exit !== 'none' ? FINALE + ROW_HOLD : FINALE
+  const finale = props.finale === 'single' ? SINGLE : props.finale === 'row' && props.exit !== 'none' ? FINALE + ROW_HOLD : FINALE
   const timeline = introTimeline({ count: props.images.length, interval: props.interval, hold: props.hold, finale, exit: EXIT })
   phase.value = 'images'
   const started = performance.now()
@@ -403,6 +408,12 @@ function imageState(index: number) {
       opacity 300ms ease,
       border-radius var(--er-intro-finale) ease;
     transition-delay: calc(var(--er-intro-index) * 30ms);
+  }
+
+  /* Finale, single: the others fade away, leaving the last picture alone in the middle. */
+  .er-intro[data-finale='single']:is([data-phase='finale'], [data-phase='exit'], [data-phase='rest']) .er-intro-image:not([data-last]) {
+    opacity: 0;
+    transition: opacity 450ms ease;
   }
 
   /* Finale, shrink: they all shrink away one after another, the newest first. */
