@@ -19,8 +19,8 @@ const props = withDefaults(
     images: readonly IntroImage[]
     /** 'stack': each picture lands on the last one in the middle. 'scatter': they pop up all over the screen. */
     layout?: 'stack' | 'scatter'
-    /** 'fill': the last picture grows to cover the screen. 'shrink': they all shrink away. */
-    finale?: 'fill' | 'shrink'
+    /** 'fill': the last picture grows to cover the screen. 'row': they all line up side by side across the middle. 'shrink': they all shrink away. */
+    finale?: 'fill' | 'row' | 'shrink'
     /** 'up': the intro lifts away like a curtain. 'fade': it fades out. */
     exit?: 'up' | 'fade'
     /** Time between one picture and the next, in ms. */
@@ -65,6 +65,10 @@ defineSlots<{
 
 const FINALE = 900
 const EXIT = 800
+/** How long the row stays up, once lined up, before the intro leaves. */
+const ROW_HOLD = 900
+/** Gap between pictures in the row, in px. */
+const ROW_GAP = 12
 
 const root = ref<HTMLElement | null>(null)
 const showing = ref(true)
@@ -76,6 +80,8 @@ const progress = ref(0)
 let frame = 0
 /** How long leaving takes: shorter when skipped. */
 const exitTime = ref(EXIT)
+/** The pictures have been measured into a row (only once the row finale starts, not when skipped before it). */
+const lined = ref(false)
 const spots = computed(() => introSpots(props.images.length, props.seed))
 
 let timers: ReturnType<typeof setTimeout>[] = []
@@ -128,6 +134,36 @@ function measureFill() {
   element.style.setProperty('--er-intro-fill-scale', scale.toFixed(3))
 }
 
+/**
+ * Where each picture goes to line up in a row across the middle: an offset from where it sits now and a scale,
+ * so the pictures fill the width (less a margin) but are never taller than 60% of the intro.
+ */
+function measureRow() {
+  const element = root.value
+  if (!element) return
+  const pictures = [...element.querySelectorAll<HTMLElement>('.er-intro-image')]
+  const first = pictures[0]
+  if (!first?.offsetWidth || !first.offsetHeight) return
+  const area = element.getBoundingClientRect()
+  const ratio = first.offsetWidth / first.offsetHeight
+  const margin = Math.min(48, area.width * 0.04)
+  const count = pictures.length
+  let width = (area.width - margin * 2 - ROW_GAP * (count - 1)) / count
+  width = Math.min(width, area.height * 0.6 * ratio)
+  const total = width * count + ROW_GAP * (count - 1)
+  const start = area.left + (area.width - total) / 2
+  const middle = area.top + area.height / 2
+  pictures.forEach((picture, index) => {
+    // The centre is not moved by the picture's own tilt or scale, and offsetWidth ignores both.
+    const box = picture.getBoundingClientRect()
+    const x = start + width / 2 + index * (width + ROW_GAP) - (box.left + box.width / 2)
+    const y = middle - (box.top + box.height / 2)
+    picture.style.setProperty('--er-intro-row-x', `${x}px`)
+    picture.style.setProperty('--er-intro-row-y', `${y}px`)
+    picture.style.setProperty('--er-intro-row-scale', (width / picture.offsetWidth).toFixed(3))
+  })
+}
+
 /** Waits for the pictures, but no longer than `wait`, so a slow one cannot hold the page hostage. */
 async function load() {
   const ready = props.images.map((image) => {
@@ -141,7 +177,8 @@ async function load() {
 async function play() {
   await load()
   if (!showing.value || phase.value === 'exit') return
-  const timeline = introTimeline({ count: props.images.length, interval: props.interval, hold: props.hold, finale: FINALE, exit: EXIT })
+  const finale = props.finale === 'row' ? FINALE + ROW_HOLD : FINALE
+  const timeline = introTimeline({ count: props.images.length, interval: props.interval, hold: props.hold, finale, exit: EXIT })
   phase.value = 'images'
   const started = performance.now()
   const tick = (now: number) => {
@@ -152,6 +189,10 @@ async function play() {
   timeline.starts.forEach((start, index) => later(start, () => (step.value = index + 1)))
   later(timeline.finale, () => {
     if (props.finale === 'fill') measureFill()
+    if (props.finale === 'row') {
+      measureRow()
+      lined.value = true
+    }
     phase.value = 'finale'
   })
   later(timeline.exit, () => leave(EXIT))
@@ -197,6 +238,7 @@ function imageState(index: number) {
     :data-finale="finale"
     :data-exit="exit"
     :data-phase="phase"
+    :data-lined="lined ? '' : undefined"
     :data-contained="contained ? '' : undefined"
     :style="{ '--er-intro-count': images.length, '--er-intro-finale': `${FINALE}ms`, '--er-intro-exit': `${exitTime}ms` }"
     @pointerdown="skip"
@@ -294,11 +336,12 @@ function imageState(index: number) {
     top: var(--er-intro-y);
     left: var(--er-intro-x);
     width: var(--er-intro-width, min(24vw, 14rem));
-    transform: rotate(var(--er-intro-turn));
+    /* The same list of functions as the row, so moving into it turns and slides smoothly. */
+    transform: translate(0, 0) scale(1) rotate(var(--er-intro-turn));
   }
 
   .er-intro[data-layout='scatter'] .er-intro-image[data-state='waiting'] {
-    transform: rotate(var(--er-intro-turn)) scale(0);
+    transform: translate(0, 0) scale(0) rotate(var(--er-intro-turn));
   }
 
   /* Finale, fill: the last picture moves to the middle and grows to cover the screen, cropped at its edges. */
@@ -308,6 +351,16 @@ function imageState(index: number) {
     transition:
       transform var(--er-intro-finale) cubic-bezier(0.76, 0, 0.24, 1),
       border-radius var(--er-intro-finale) ease;
+  }
+
+  /* Finale, row: they all line up side by side across the middle, straightened, one just after another. */
+  .er-intro[data-lined] .er-intro-image {
+    transform: translate(var(--er-intro-row-x, 0), var(--er-intro-row-y, 0)) scale(var(--er-intro-row-scale, 1)) rotate(0deg);
+    transition:
+      transform var(--er-intro-finale) cubic-bezier(0.76, 0, 0.24, 1),
+      opacity 300ms ease,
+      border-radius var(--er-intro-finale) ease;
+    transition-delay: calc(var(--er-intro-index) * 30ms);
   }
 
   /* Finale, shrink: they all shrink away one after another, the newest first. */

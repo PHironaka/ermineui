@@ -24,7 +24,7 @@ const introImages: IntroImage[] = [
 ].map((src) => ({ src }))
 
 const introLayout = ref<'stack' | 'scatter'>('stack')
-const introFinale = ref<'fill' | 'shrink'>('fill')
+const introFinale = ref<'fill' | 'row' | 'shrink'>('row')
 const introRun = ref(1)
 const introDone = ref(0)
 
@@ -39,7 +39,7 @@ const headline = ref<InstanceType<typeof ScatterText> | null>(null)
 </script>
 
 <template>
-  <Demo name="intro-sequence" also="scatter-text" title="Intro sequence" description="An opening for a portfolio: pictures flash in one after another, then the last grows to fill the screen and the intro lifts away to uncover the page. The name, made with Scatter text, starts split: its two words sit at the left and right edges and close in while the pictures play, meeting in the middle as the intro lifts to show the same name on the page. Here it plays inside the box; on a site it covers the screen. Click, or press any key, to skip. Readers who ask for less motion never see it." wide>
+  <Demo name="intro-sequence" also="scatter-text" title="Intro sequence" description="An opening for a portfolio: pictures flash in one after another, then line up in a row across the middle and the intro fades to uncover the page (or the last grows to fill the screen and the intro lifts away). The name, made with Scatter text, starts split: its two words sit at the left and right edges and close in while the pictures play, meeting in the middle as the intro leaves to show the same name on the page. Here it plays inside the box; on a site it covers the screen. Click, or press any key, to skip. Readers who ask for less motion never see it." wide>
     <div class="stack" style="max-width: none">
       <div class="row">
         <SegmentedControl v-model="introLayout" label="Layout" size="sm">
@@ -47,6 +47,7 @@ const headline = ref<InstanceType<typeof ScatterText> | null>(null)
           <SegmentedControlItem value="scatter">Scatter</SegmentedControlItem>
         </SegmentedControl>
         <SegmentedControl v-model="introFinale" label="Finale" size="sm">
+          <SegmentedControlItem value="row">Row</SegmentedControlItem>
           <SegmentedControlItem value="fill">Fill</SegmentedControlItem>
           <SegmentedControlItem value="shrink">Shrink</SegmentedControlItem>
         </SegmentedControl>
@@ -59,7 +60,7 @@ const headline = ref<InstanceType<typeof ScatterText> | null>(null)
           <p class="intro-demo-name">Mara Okafor</p>
           <p class="hint">Photography and art direction</p>
         </div>
-        <IntroSequence :key="`${introRun}-${introLayout}-${introFinale}`" :images="introImages" :layout="introLayout" :finale="introFinale" contained @done="introDone++">
+        <IntroSequence :key="`${introRun}-${introLayout}-${introFinale}`" :images="introImages" :layout="introLayout" :finale="introFinale" :exit="introFinale === 'row' ? 'fade' : 'up'" contained @done="introDone++">
           <!-- The two words start at the frame's left and right edges and close in the whole time the pictures play, meeting in the middle as the intro leaves. -->
           <template #default="{ progress }">
             <ScatterText text="Mara Okafor" class="intro-demo-name intro-demo-overlay-name" pattern="split" bounds="parent" appear="none" :progress="(1 - progress) ** 3" />

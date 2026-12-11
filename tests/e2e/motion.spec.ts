@@ -32,6 +32,15 @@ test.describe('intro sequence', () => {
     await expect(intro).toHaveCount(0, { timeout: 4000 })
     await expect(readout(page, 'intro-sequence')).toHaveText('played 3 · done 4')
     await expect(card.getByText('Photography and art direction')).toBeVisible()
+
+    // Row: the pictures line up side by side, in order, then it fades.
+    await card.getByText('Row', { exact: true }).click()
+    await expect(intro).toHaveAttribute('data-lined', '', { timeout: 4000 })
+    await page.waitForTimeout(1200)
+    const lefts = await intro.locator('.er-intro-image').evaluateAll((pictures) => pictures.map((picture) => picture.getBoundingClientRect().left))
+    expect(lefts).toEqual([...lefts].sort((a, b) => a - b))
+    await expect(intro).toHaveCount(0, { timeout: 4000 })
+    await expect(readout(page, 'intro-sequence')).toHaveText('played 3 · done 5')
   })
 })
 
