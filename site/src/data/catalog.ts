@@ -62,7 +62,7 @@ const groups: Record<string, string[]> = {
   ],
   Overlays: ['dialog', 'alert-dialog', 'sheet', 'popover', 'tooltip', 'hover-card', 'dropdown-menu', 'context-menu', 'command', 'toast', 'tour', 'lightbox', 'action-sheet'],
   Navigation: ['tabs', 'breadcrumb', 'pagination', 'navigation-menu', 'menubar', 'sidebar', 'toolbar', 'app-bar', 'bottom-nav', 'fab', 'table-of-contents'],
-  'Layout and content': ['card', 'separator', 'accordion', 'collapsible', 'carousel', 'resizable', 'scroll-area', 'typography', 'image-fan', 'sticky-scroll', 'marquee', 'markdown', 'code-block', 'media-player', 'show-more'],
+  'Layout and content': ['card', 'separator', 'accordion', 'collapsible', 'carousel', 'resizable', 'scroll-area', 'typography', 'image-fan', 'sticky-scroll', 'marquee', 'scatter-text', 'intro-sequence', 'markdown', 'code-block', 'media-player', 'show-more'],
   'Data and charts': ['table', 'data-table', 'filter-bar', 'chart', 'stat', 'meter', 'tree', 'kanban', 'event-calendar', 'virtual-list', 'sortable-list', 'activity-calendar', 'timeline', 'description-list', 'json-viewer', 'diff-viewer', 'comparison-table'],
   'Status and feedback': ['alert', 'badge', 'banner', 'progress', 'spinner', 'skeleton', 'empty-state', 'status', 'avatar', 'kbd', 'icon', 'copy-button', 'count-up', 'countdown', 'relative-time', 'reveal', 'scroll-progress'],
   Commerce: [
