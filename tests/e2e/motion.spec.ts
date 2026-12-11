@@ -51,6 +51,12 @@ test.describe('intro sequence', () => {
     await expect(name).toHaveAttribute('data-state', 'gathered')
     await expect(intro.locator('.er-intro-image').first()).toHaveCSS('opacity', '0')
     await expect(intro.locator('.er-intro-image[data-last]')).toHaveCSS('opacity', '1')
+    // The words stop either side of the picture, not over it.
+    await page.waitForTimeout(800)
+    const picture = (await intro.locator('.er-intro-image[data-last]').boundingBox())!
+    const [first, last] = await name.locator('.er-scatter-text-word').evaluateAll((words) => words.map((word) => word.getBoundingClientRect().toJSON()))
+    expect(first.right).toBeLessThanOrEqual(picture.x)
+    expect(last.left).toBeGreaterThanOrEqual(picture.x + picture.width)
     await expect(readout(page, 'intro-sequence')).toHaveText('played 3 · done 5')
   })
 })
