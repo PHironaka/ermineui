@@ -39,7 +39,7 @@ const headline = ref<InstanceType<typeof ScatterText> | null>(null)
 </script>
 
 <template>
-  <Demo name="intro-sequence" also="scatter-text" title="Intro sequence" description="An opening for a portfolio: pictures flash in one after another, then come to rest as the top of the page: lined up in a row across the middle, down to the last one alone with the name either side of it (Single), or with the last filling the frame (Full). The name, made with Scatter text, is split: its two words wait at the left and right edges while the pictures play, then come together in the middle once the pictures have settled. Here it plays inside the box; on a site it covers the screen. Click, or press any key, to skip to the end. Readers who ask for less motion see the row and the name straight away." wide>
+  <Demo name="intro-sequence" also="scatter-text" title="Intro sequence" description="An opening for a portfolio: pictures flash in one after another, then come to rest as the top of the page: lined up in a row across the middle, down to the last one alone with the name either side of it (Single), or with the last filling the frame (Full). The name, made with Scatter text, is split: its two words show up at the left and right edges for the last two seconds, then slide in once the pictures have settled. Here it plays inside the box; on a site it covers the screen. Click, or press any key, to skip to the end. Readers who ask for less motion see the row and the name straight away." wide>
     <div class="stack" style="max-width: none">
       <div class="row">
         <SegmentedControl v-model="introLayout" label="Layout" size="sm">
@@ -54,10 +54,10 @@ const headline = ref<InstanceType<typeof ScatterText> | null>(null)
         <Button size="sm" variant="outline" @click="introRun++">Play again</Button>
       </div>
       <div class="intro-demo">
-        <IntroSequence :key="`${introRun}-${introLayout}-${introEnding}`" :images="introImages" :layout="introLayout" :finale="introEnding" exit="none" :class="{ 'intro-demo-single': introEnding === 'single' }" contained @done="introDone++">
-          <!-- The two words wait at the frame's left and right edges while the pictures play, then come together quickly once the pictures have settled. -->
-          <template #default="{ phase }">
-            <ScatterText text="Mara Okafor" class="intro-demo-name" pattern="split" bounds="parent" appear="none" :scattered="phase !== 'rest'" :duration="550" :stagger="0" />
+        <IntroSequence :key="`${introRun}-${introLayout}-${introEnding}`" :images="introImages" :layout="introLayout" :finale="introEnding" exit="none" :interval="420" :hold="700" :class="{ 'intro-demo-single': introEnding === 'single' }" contained @done="introDone++">
+          <!-- The two words show up at the frame's left and right edges for the last two seconds, then slide in once the pictures have settled. -->
+          <template #default="{ phase, remaining }">
+            <ScatterText text="Mara Okafor" class="intro-demo-name" :data-hidden="remaining > 2000 ? '' : undefined" pattern="split" bounds="parent" appear="none" :scattered="phase !== 'rest'" :duration="900" :stagger="0" />
           </template>
         </IntroSequence>
       </div>
@@ -119,6 +119,15 @@ const headline = ref<InstanceType<typeof ScatterText> | null>(null)
   mix-blend-mode: difference;
 }
 
+/* The name waits, unseen, until two seconds are left, then fades in at the edges. */
+.intro-demo .intro-demo-name {
+  transition: opacity 600ms ease;
+}
+
+.intro-demo .intro-demo-name[data-hidden] {
+  opacity: 0;
+}
+
 /* Single: smaller pictures, and the name stops either side of the one left, instead of meeting over it.
    Two equal columns keep the gap centred on the picture whatever the words' lengths. */
 .intro-demo-single {
@@ -128,7 +137,7 @@ const headline = ref<InstanceType<typeof ScatterText> | null>(null)
 .intro-demo-single .intro-demo-name > [aria-hidden] {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  column-gap: calc(var(--er-intro-width) + var(--er-space-8));
+  column-gap: calc(var(--er-intro-width) + var(--er-space-4));
 }
 
 .intro-demo-single .intro-demo-name .er-scatter-text-word:first-child {

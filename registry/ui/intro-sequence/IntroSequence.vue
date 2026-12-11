@@ -65,14 +65,15 @@ const emit = defineEmits<{
 defineSlots<{
   /**
    * What shows over the pictures, e.g. a name. `phase` says how far it has got, and `progress` runs smoothly
-   * from 0 when the first picture comes in to 1 as the intro starts to leave, to time your own animation to it.
+   * from 0 when the first picture comes in to 1 as the intro starts to leave (or comes to rest), to time your own
+   * animation to it. `remaining` is the same in ms still to go: Infinity until the pictures have loaded, 0 at the end.
    */
-  default?: (props: { phase: IntroPhase; step: number; progress: number }) => unknown
+  default?: (props: { phase: IntroPhase; step: number; progress: number; remaining: number }) => unknown
 }>()
 
 const FINALE = 900
 /** The single-picture finale is only the others fading, so it needs less time. */
-const SINGLE = 500
+const SINGLE = 700
 const EXIT = 800
 /** How long the row stays up, once lined up, before the intro leaves. */
 const ROW_HOLD = 900
@@ -86,6 +87,8 @@ const phase = ref<IntroPhase>('loading')
 const step = ref(0)
 /** From 0 at the first picture to 1 as the intro leaves, updated every frame while it plays. */
 const progress = ref(0)
+/** Ms until the intro starts to leave or comes to rest; not known until the pictures have loaded. */
+const remaining = ref(Number.POSITIVE_INFINITY)
 let frame = 0
 /** How long leaving takes: shorter when skipped. */
 const exitTime = ref(EXIT)
@@ -117,6 +120,9 @@ function finish() {
 
 function leave(duration: number) {
   clear()
+  cancelAnimationFrame(frame)
+  progress.value = 1
+  remaining.value = 0
   exitTime.value = duration
   phase.value = 'exit'
   later(duration, finish)
@@ -127,6 +133,7 @@ function rest() {
   clear()
   cancelAnimationFrame(frame)
   progress.value = 1
+  remaining.value = 0
   phase.value = 'rest'
   unlock?.()
   unlock = undefined
@@ -220,6 +227,7 @@ async function play() {
   const started = performance.now()
   const tick = (now: number) => {
     progress.value = timeline.exit ? Math.min(1, (now - started) / timeline.exit) : 1
+    remaining.value = Math.max(0, timeline.exit - (now - started))
     if (progress.value < 1) frame = requestAnimationFrame(tick)
   }
   frame = requestAnimationFrame(tick)
@@ -304,7 +312,7 @@ function imageState(index: number) {
       </div>
     </div>
     <div class="er-intro-content">
-      <slot :phase="phase" :step="step" :progress="progress" />
+      <slot :phase="phase" :step="step" :progress="progress" :remaining="remaining" />
     </div>
     <button v-if="phase !== 'rest'" type="button" class="er-intro-skip" @pointerdown.stop @click="skip">{{ skipLabel }}</button>
   </div>

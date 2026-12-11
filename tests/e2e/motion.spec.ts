@@ -21,10 +21,13 @@ test.describe('intro sequence', () => {
     await expect(intro.getByRole('img')).toHaveCount(0)
     await expect(intro.locator('.er-intro-image').first()).toHaveAttribute('data-state', /current|past/)
     await expect(name).toHaveAttribute('data-state', 'scattered')
+    // The name stays out of sight until the last two seconds.
+    await expect(name).toHaveAttribute('data-hidden', '')
     // A key skips straight to the end, which stays.
     await page.keyboard.press('Escape')
     await expect(intro).toHaveAttribute('data-phase', 'rest')
     await expect(name).toHaveAttribute('data-state', 'gathered')
+    await expect(name).not.toHaveAttribute('data-hidden', '')
     await expect(readout(page, 'intro-sequence')).toHaveText('played 2 · done 2')
 
     await card.getByRole('button', { name: 'Play again' }).click()
@@ -36,7 +39,7 @@ test.describe('intro sequence', () => {
     await card.getByText('Scatter', { exact: true }).click()
     await expect(intro).toHaveAttribute('data-lined', '', { timeout: 4000 })
     await expect(name).toHaveAttribute('data-state', 'scattered')
-    await expect(intro).toHaveAttribute('data-phase', 'rest', { timeout: 4000 })
+    await expect(intro).toHaveAttribute('data-phase', 'rest', { timeout: 5000 })
     await expect(name).toHaveAttribute('data-state', 'gathered')
     await expect(readout(page, 'intro-sequence')).toHaveText('played 3 · done 4')
     await page.waitForTimeout(1200)
@@ -52,7 +55,7 @@ test.describe('intro sequence', () => {
     await expect(intro.locator('.er-intro-image').first()).toHaveCSS('opacity', '0')
     await expect(intro.locator('.er-intro-image[data-last]')).toHaveCSS('opacity', '1')
     // The words stop either side of the picture, not over it.
-    await page.waitForTimeout(800)
+    await page.waitForTimeout(1100)
     const picture = (await intro.locator('.er-intro-image[data-last]').boundingBox())!
     const [first, last] = await name.locator('.er-scatter-text-word').evaluateAll((words) => words.map((word) => word.getBoundingClientRect().toJSON()))
     expect(first.right).toBeLessThanOrEqual(picture.x)
