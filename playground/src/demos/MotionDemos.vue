@@ -1,0 +1,136 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import { Button } from '../../../registry/ui/button'
+import { IntroSequence, type IntroImage } from '../../../registry/ui/intro-sequence'
+import { Label } from '../../../registry/ui/label'
+import { ScatterText } from '../../../registry/ui/scatter-text'
+import { SegmentedControl, SegmentedControlItem } from '../../../registry/ui/segmented-control'
+import { Slider } from '../../../registry/ui/slider'
+import { Switch } from '../../../registry/ui/switch'
+import Demo from '../Demo.vue'
+
+// Stand-in photographs drawn as SVG: soft colour fields with a shape or two, so the demo needs no image files and no network.
+const photo = (from: string, to: string, shape: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="300" height="400" fill="url(#g)"/>${shape}</svg>`,
+  )}`
+const introImages: IntroImage[] = [
+  photo('#d9cbb4', '#8c6f4e', '<circle cx="150" cy="170" r="70" fill="#f4ece0" opacity=".8"/>'),
+  photo('#1f2a3a', '#4b6a8f', '<rect x="60" y="90" width="180" height="220" fill="#c9d6e6" opacity=".35"/>'),
+  photo('#e6b8a2', '#b5543c', '<path d="M0 300 Q150 200 300 300 V400 H0Z" fill="#5b2a1e" opacity=".6"/>'),
+  photo('#cfd8c4', '#5f7a55', '<circle cx="210" cy="120" r="40" fill="#f6f3e8"/><rect x="0" y="280" width="300" height="120" fill="#2f3d2b" opacity=".5"/>'),
+  photo('#f0e6d8', '#c9b79c', '<rect x="95" y="60" width="110" height="280" rx="55" fill="#1c1c1c" opacity=".85"/>'),
+  photo('#2b2b2e', '#0b0b0c', '<circle cx="150" cy="200" r="110" fill="none" stroke="#f5a524" stroke-width="10"/>'),
+].map((src) => ({ src }))
+
+const introLayout = ref<'stack' | 'scatter'>('stack')
+const introFinale = ref<'fill' | 'shrink'>('fill')
+const introRun = ref(1)
+const introDone = ref(0)
+
+// Scatter text
+const scattered = ref(false)
+const fade = ref(false)
+const scatterMode = ref<'play' | 'drag'>('play')
+const scatterProgress = ref(0)
+const scatterDone = ref('nothing yet')
+const headline = ref<InstanceType<typeof ScatterText> | null>(null)
+</script>
+
+<template>
+  <Demo name="intro-sequence" also="scatter-text" title="Intro sequence" description="An opening for a portfolio: pictures flash in one after another, then the last grows to fill the screen and the intro lifts away to uncover the page. A name made with Scatter text flies together while the pictures play and blows apart as they fill. Here it plays inside the box; on a site it covers the screen. Click, or press any key, to skip. Readers who ask for less motion never see it." wide>
+    <div class="stack" style="max-width: none">
+      <div class="row">
+        <SegmentedControl v-model="introLayout" label="Layout" size="sm">
+          <SegmentedControlItem value="stack">Stack</SegmentedControlItem>
+          <SegmentedControlItem value="scatter">Scatter</SegmentedControlItem>
+        </SegmentedControl>
+        <SegmentedControl v-model="introFinale" label="Finale" size="sm">
+          <SegmentedControlItem value="fill">Fill</SegmentedControlItem>
+          <SegmentedControlItem value="shrink">Shrink</SegmentedControlItem>
+        </SegmentedControl>
+        <Button size="sm" variant="outline" @click="introRun++">Play again</Button>
+      </div>
+      <div class="intro-demo">
+        <!-- The page the intro uncovers. -->
+        <div class="intro-demo-page">
+          <p class="hint">Studio Ermine · Lisbon</p>
+          <p class="intro-demo-name">Mara Okafor</p>
+          <p class="hint">Photography and art direction</p>
+        </div>
+        <IntroSequence :key="`${introRun}-${introLayout}-${introFinale}`" :images="introImages" :layout="introLayout" :finale="introFinale" contained @done="introDone++">
+          <template #default="{ phase }">
+            <ScatterText text="Mara Okafor" class="intro-demo-name intro-demo-overlay-name" :scattered="phase === 'finale' || phase === 'exit'" fade :duration="700" :stagger="300" />
+          </template>
+        </IntroSequence>
+      </div>
+      <p class="readout">played {{ introRun }} · done {{ introDone }}</p>
+    </div>
+  </Demo>
+
+  <Demo name="scatter-text" title="Scatter text" description="Letters fly in from all over the page and land in place. Scatter blows them across the page, with Fade they disperse into nothing, and Drag ties the scatter to a slider, as you would to scroll progress. A screen reader reads the text whole." wide>
+    <div class="stack" style="max-width: none; justify-items: center">
+      <ScatterText ref="headline" as="p" text="Quiet things, made well" class="scatter-demo-headline" :scattered="scattered" :fade="fade" :progress="scatterMode === 'drag' ? scatterProgress / 100 : undefined" @done="(state) => (scatterDone = state)" />
+      <div class="row" style="justify-content: center">
+        <SegmentedControl v-model="scatterMode" label="Mode" size="sm">
+          <SegmentedControlItem value="play">Play</SegmentedControlItem>
+          <SegmentedControlItem value="drag">Drag</SegmentedControlItem>
+        </SegmentedControl>
+        <template v-if="scatterMode === 'play'">
+          <Button size="sm" @click="scattered = !scattered">{{ scattered ? 'Gather' : 'Scatter' }}</Button>
+          <Button size="sm" variant="outline" :disabled="scattered" @click="headline?.replay()">Replay</Button>
+        </template>
+        <Slider v-else v-model="scatterProgress" aria-label="Scatter" style="width: 12rem" />
+        <div class="row" style="gap: 0.5rem">
+          <Switch id="scatter-fade" v-model="fade" />
+          <Label for="scatter-fade">Fade</Label>
+        </div>
+      </div>
+      <p class="readout">{{ scatterDone }}</p>
+    </div>
+  </Demo>
+</template>
+
+<style>
+.intro-demo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--er-border);
+  border-radius: var(--er-radius-lg, 0.75rem);
+}
+
+.intro-demo-page {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.intro-demo-name {
+  margin: 0;
+  font-family: var(--er-font-display);
+  font-size: clamp(2rem, 6vw, 4rem);
+  font-weight: var(--er-weight-display);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+/* White, inverted against whatever is under it, so the name reads on light and dark pictures alike. */
+.intro-demo-overlay-name {
+  color: #fff;
+  mix-blend-mode: difference;
+}
+
+.scatter-demo-headline {
+  margin: 2rem 0;
+  font-family: var(--er-font-display);
+  font-size: clamp(2rem, 6vw, 4.5rem);
+  font-weight: var(--er-weight-display);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  text-align: center;
+}
+</style>

@@ -160,6 +160,7 @@ import MobileDemos from './demos/MobileDemos.vue'
 import ShopDemos from './demos/ShopDemos.vue'
 import UtilityDemos from './demos/UtilityDemos.vue'
 import ToolDemos from './demos/ToolDemos.vue'
+import MotionDemos from './demos/MotionDemos.vue'
 import MoreBlockDemos from './demos/MoreBlockDemos.vue'
 import { embedded } from './embed'
 
@@ -2452,6 +2453,7 @@ function undoable() {
       <GeneralDemos />
       <UtilityDemos />
       <ToolDemos />
+      <MotionDemos />
 
       <Demo name="dashboard" title="Block: Dashboard" description="A whole app page put together from the components above: sidebar, top bar, headline numbers, charts and a table. Copy it, then swap in your own data." wide>
         <div class="block-frame">

@@ -153,6 +153,8 @@ The npm package for the command line is `ermineui` (published on 7 October 2026)
 | `voice-recorder` | Records from the microphone with a live waveform and timer, pauses, plays back, and deletes or hands over the recording; offers to choose a file where recording is impossible |
 | `gantt` | Tasks as bars on a timeline by day, week or month, in groups, with progress, milestones, dependency arrows and today; drag or use the arrow keys to reschedule, and early starts are flagged |
 | `confetti` | A burst of pieces in the theme's chart colours from a button or the window, on a canvas that removes itself; nothing at all for readers who ask for less motion |
+| `intro-sequence` | An opening for a portfolio or landing page: pictures flash in one after another, stacked in the middle or scattered over the screen, then the last grows to fill it (or they all shrink away) and the intro lifts or fades to uncover the page; any key or click skips it, it can play once per visit, and readers who ask for less motion never see it |
+| `scatter-text` | A headline whose letters fly in from all over the page and land in place, or blow apart across it, optionally fading to nothing; plays on load, when scrolled into view, on a prop, or follows a value such as scroll progress, and is read whole by screen readers |
 
 ## Blocks
 
@@ -805,6 +807,23 @@ const switchTheme = (event: MouseEvent) => revealTransition(() => toggleTheme(),
 ```
 
 Each step gives the pinned column a picture (`image` and `alt`), a large `heading`, or anything else through the `#media` slot. `top` is how far down the media sticks, such as the height of a sticky header. `side="end"` puts it on the right, and `v-model:active` is the index of the step showing. A step with `span` greater than 1 takes that many screens of scrolling, and its copy stays put beside the media too. The `#media` slot's `progress` then runs from 0 as it settles to 1 just before it moves on, so whatever it drives finishes in view. On a one-screen step, `progress` runs while the copy passes the middle of the window. The line and area chart's `reveal` draws that much of the line, from the left, with the part still to come dotted and its points open. Below 40rem wide the section is one column, and nothing sticks.
+
+**Intro sequence and scatter text**
+
+```vue
+<IntroSequence :images="[{ src: '/intro/1.jpg' }, { src: '/intro/2.jpg' }, { src: '/intro/3.jpg' }]" once="intro" @done="ready = true">
+  <template #default="{ phase }">
+    <ScatterText text="Mara Okafor" :scattered="phase === 'finale' || phase === 'exit'" fade />
+  </template>
+</IntroSequence>
+
+<ScatterText as="h1" text="Quiet things, made well" appear="visible" />
+<ScatterText text="Scroll on" fade :progress="scrollProgress" />
+```
+
+`IntroSequence` covers the screen while it plays and stops the page scrolling. Put it near the root of the app, outside anything with a `transform`, so it covers the screen and not just one box. It waits for its pictures to load, but for no longer than `wait` (3 seconds). Then each comes in `interval` ms after the last. `layout="scatter"` spreads them over the screen instead of stacking them, `finale="shrink"` shrinks them away instead of filling the screen with the last one, and `exit="fade"` fades the intro out instead of lifting it like a curtain. Any key, a click, or its Skip button ends it early. `once` names a session-storage key so it plays once per visit. `contained` makes it fill its nearest positioned parent, such as a hero section, instead of the screen. The pictures are decoration and hidden from screen readers, and readers who ask for less motion never see the intro at all. The slot's `phase` (`loading`, `images`, `finale`, `exit`) lets your own text follow along, as `ScatterText` does above. Size the pictures with `--er-intro-width` and `--er-intro-ratio`.
+
+`ScatterText` sends each letter (or each word, with `by="word"`) to a random spot in the window and back. It aims at a spot inside the window rather than a random distance, so letters spread over the whole page without flying off its edges. `appear` plays the gather on load (`mount`, the default), the first time it is scrolled into view (`visible`), or not at all (`none`). After that, `scattered` sends the letters out and back, `fade` lets them disperse into nothing, and the exposed `replay()` plays the gather again. Pass `progress` (0 to 1) to tie it to scroll instead of playing it: each letter moves over its own half of the range, in the `order` given. `spread`, `rotate`, `duration`, `stagger` and `seed` tune it; the same seed always gives the same scatter. A screen reader reads the text as one piece, scattered letters let clicks through to what they land on, and readers who ask for less motion see the letters stay put (a fading scatter only fades).
 
 **Signature pad**
 
@@ -1698,4 +1717,5 @@ The browser tests need the browsers once: `npx playwright install chromium firef
 - The sortable list is vertical only, does not scroll the page while dragging near its edge, and does not move items between lists. Its touch dragging has only been exercised with a mouse in the tests, never with a finger. The mention input works in a plain text area, not in the rich text editor, and positions its list by measuring a hidden copy of the text, which assumes the text area is laid out left to right.
 - The activity calendar shows one count per day and shades it against the busiest day in the range, so one very busy day makes the rest look pale. Relative time and the activity calendar's names are in English unless a `locale` is passed.
 - The barcode scanner uses the browser's `BarcodeDetector`, which Chromium has on Android, ChromeOS and macOS but Firefox and Safari do not; there, and without a camera, only the typed field is offered. The scanner and the voice recorder were tested against a stand-in camera, detector and recorder, never real hardware. The time zone list is the browser's own, so it varies a little between browsers (old names such as Asia/Calcutta are shown under their current ones). The gantt chart's dragging uses pointer events but has only been tested with a mouse, and it has no critical path, no task editing form and no zoom finer than a day. The log viewer assumes one line of text per row. Confetti draws nothing at all under reduced motion, which is what the tests run with; with motion on, its one test checks only that the canvas appears and removes itself.
+- `scatter-text` puts each letter in a box of its own, so kerning between letters is lost, and a word never breaks across lines. It plays its first gather in the browser, so a page rendered on the server shows the text in place for a moment before it scatters and flies in; use `appear="none"` there if that flash matters. `intro-sequence` decides whether to play (less motion asked for, already seen this visit) in the browser too, so on a server-rendered page a repeat visitor may see it for a frame. Neither was tried on a real phone.
 - The tree selects one node and has no checkboxes, drag-and-drop or lazy loading. The carousel does not loop or autoplay. Resizable panels cannot be collapsed to nothing.

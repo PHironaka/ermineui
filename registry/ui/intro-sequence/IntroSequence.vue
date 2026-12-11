@@ -1,0 +1,352 @@
+<script lang="ts">
+export interface IntroImage {
+  src: string
+  /** Leave empty for the usual case: the pictures go by too fast to be content, so screen readers skip them. */
+  alt?: string
+}
+
+export type IntroPhase = 'loading' | 'images' | 'finale' | 'exit'
+</script>
+
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { lockScroll } from '../../lib/scroll-lock'
+import { introSpots, introTimeline } from './timeline'
+
+const props = withDefaults(
+  defineProps<{
+    /** The pictures, in the order they come in. The last one is the one that fills the screen. */
+    images: readonly IntroImage[]
+    /** 'stack': each picture lands on the last one in the middle. 'scatter': they pop up all over the screen. */
+    layout?: 'stack' | 'scatter'
+    /** 'fill': the last picture grows to cover the screen. 'shrink': they all shrink away. */
+    finale?: 'fill' | 'shrink'
+    /** 'up': the intro lifts away like a curtain. 'fade': it fades out. */
+    exit?: 'up' | 'fade'
+    /** Time between one picture and the next, in ms. */
+    interval?: number
+    /** How long the last picture holds before the finale, in ms. */
+    hold?: number
+    /** The longest to wait for the pictures to load before starting anyway, in ms. */
+    wait?: number
+    /** Play only once per visit: a key it remembers in session storage. Without it, it plays on every page load. */
+    once?: string
+    /** Fill the nearest positioned parent instead of the whole screen, e.g. a hero section. Does not stop the page scrolling. */
+    contained?: boolean
+    /** The same seed puts scattered pictures in the same spots every time. */
+    seed?: number
+    skipLabel?: string
+  }>(),
+  {
+    layout: 'stack',
+    finale: 'fill',
+    exit: 'up',
+    interval: 260,
+    hold: 500,
+    wait: 3000,
+    once: undefined,
+    seed: 1,
+    skipLabel: 'Skip intro',
+  },
+)
+
+const emit = defineEmits<{
+  /** The intro has gone and the page is uncovered: start what should follow it. */
+  done: []
+}>()
+
+defineSlots<{
+  /** What shows over the pictures, e.g. a name. `phase` says how far it has got, to time your own animation to it. */
+  default?: (props: { phase: IntroPhase; step: number }) => unknown
+}>()
+
+const FINALE = 900
+const EXIT = 800
+
+const root = ref<HTMLElement | null>(null)
+const showing = ref(true)
+const phase = ref<IntroPhase>('loading')
+/** How many pictures have come in. */
+const step = ref(0)
+/** How long leaving takes: shorter when skipped. */
+const exitTime = ref(EXIT)
+const spots = computed(() => introSpots(props.images.length, props.seed))
+
+let timers: ReturnType<typeof setTimeout>[] = []
+let unlock: (() => void) | undefined
+
+function later(ms: number, run: () => void) {
+  timers.push(setTimeout(run, ms))
+}
+
+function clear() {
+  timers.forEach(clearTimeout)
+  timers = []
+}
+
+function finish() {
+  clear()
+  showing.value = false
+  unlock?.()
+  unlock = undefined
+  window.removeEventListener('keydown', skip)
+  emit('done')
+}
+
+function leave(duration: number) {
+  clear()
+  exitTime.value = duration
+  phase.value = 'exit'
+  later(duration, finish)
+}
+
+/** Ends the intro now: it leaves straight away, quickly. */
+function skip() {
+  if (!showing.value || phase.value === 'exit') return
+  leave(EXIT / 2)
+}
+
+/** How far the last picture has to move and grow to cover the intro, worked out from where it is now. */
+function measureFill() {
+  const element = root.value
+  const last = element?.querySelector<HTMLElement>('[data-last]')
+  if (!element || !last) return
+  const area = element.getBoundingClientRect()
+  const box = last.getBoundingClientRect()
+  if (!box.width || !box.height) return
+  // A touch over, so no edge of the page peeps out at the corners.
+  const scale = Math.max(area.width / box.width, area.height / box.height) * 1.02
+  element.style.setProperty('--er-intro-fill-x', `${area.left + area.width / 2 - (box.left + box.width / 2)}px`)
+  element.style.setProperty('--er-intro-fill-y', `${area.top + area.height / 2 - (box.top + box.height / 2)}px`)
+  element.style.setProperty('--er-intro-fill-scale', scale.toFixed(3))
+}
+
+/** Waits for the pictures, but no longer than `wait`, so a slow one cannot hold the page hostage. */
+async function load() {
+  const ready = props.images.map((image) => {
+    const picture = new Image()
+    picture.src = image.src
+    return picture.decode().catch(() => undefined)
+  })
+  await Promise.race([Promise.all(ready), new Promise((resolve) => setTimeout(resolve, props.wait))])
+}
+
+async function play() {
+  await load()
+  if (!showing.value || phase.value === 'exit') return
+  const timeline = introTimeline({ count: props.images.length, interval: props.interval, hold: props.hold, finale: FINALE, exit: EXIT })
+  phase.value = 'images'
+  timeline.starts.forEach((start, index) => later(start, () => (step.value = index + 1)))
+  later(timeline.finale, () => {
+    if (props.finale === 'fill') measureFill()
+    phase.value = 'finale'
+  })
+  later(timeline.exit, () => leave(EXIT))
+}
+
+onMounted(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+  let seen = false
+  try {
+    seen = !!props.once && sessionStorage.getItem(props.once) !== null
+    if (props.once && !seen) sessionStorage.setItem(props.once, '1')
+  } catch {
+    // Storage can be blocked; then it plays every time.
+  }
+  if (reduced || seen) return finish()
+  if (!props.contained) unlock = lockScroll()
+  // Any key skips it, wherever focus is: a reader who starts tabbing wants the page.
+  window.addEventListener('keydown', skip)
+  void play()
+})
+
+onBeforeUnmount(() => {
+  clear()
+  unlock?.()
+  window.removeEventListener('keydown', skip)
+})
+
+defineExpose({ skip })
+
+function imageState(index: number) {
+  if (index >= step.value) return 'waiting'
+  return index === step.value - 1 ? 'current' : 'past'
+}
+</script>
+
+<template>
+  <div
+    v-if="showing"
+    ref="root"
+    class="er-intro"
+    :data-layout="layout"
+    :data-finale="finale"
+    :data-exit="exit"
+    :data-phase="phase"
+    :data-contained="contained ? '' : undefined"
+    :style="{ '--er-intro-count': images.length, '--er-intro-finale': `${FINALE}ms`, '--er-intro-exit': `${exitTime}ms` }"
+    @pointerdown="skip"
+  >
+    <div class="er-intro-stage">
+      <div
+        v-for="(image, index) in images"
+        :key="index"
+        class="er-intro-image"
+        :data-state="imageState(index)"
+        :data-last="index === images.length - 1 ? '' : undefined"
+        :style="{
+          '--er-intro-x': `${spots[index]!.x}%`,
+          '--er-intro-y': `${spots[index]!.y}%`,
+          '--er-intro-turn': `${spots[index]!.turn}deg`,
+          '--er-intro-index': index,
+          zIndex: index,
+        }"
+      >
+        <img :src="image.src" :alt="image.alt ?? ''" decoding="async" />
+      </div>
+    </div>
+    <div class="er-intro-content">
+      <slot :phase="phase" :step="step" />
+    </div>
+    <button type="button" class="er-intro-skip" @pointerdown.stop @click="skip">{{ skipLabel }}</button>
+  </div>
+</template>
+
+<style>
+@layer components {
+  .er-intro {
+    position: fixed;
+    inset: 0;
+    z-index: var(--er-z-overlay);
+    overflow: hidden;
+    background: var(--er-background);
+    color: var(--er-foreground);
+    transition:
+      transform var(--er-intro-exit) cubic-bezier(0.76, 0, 0.24, 1),
+      opacity var(--er-intro-exit) ease;
+  }
+
+  .er-intro[data-contained] {
+    position: absolute;
+  }
+
+  .er-intro[data-phase='exit'][data-exit='up'] {
+    transform: translateY(-100%);
+  }
+
+  .er-intro[data-phase='exit'][data-exit='fade'] {
+    opacity: 0;
+  }
+
+  .er-intro-stage {
+    position: absolute;
+    inset: 0;
+  }
+
+  .er-intro-image {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--er-intro-width, min(36vw, 20rem));
+    aspect-ratio: var(--er-intro-ratio, 3 / 4);
+    overflow: hidden;
+    border-radius: var(--er-intro-radius, 0);
+    translate: -50% -50%;
+    transition:
+      transform 600ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 300ms ease,
+      border-radius var(--er-intro-finale) ease;
+  }
+
+  .er-intro[data-contained] .er-intro-image {
+    width: var(--er-intro-width, min(36%, 20rem));
+  }
+
+  .er-intro-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Each picture comes in from small and lands at full size. */
+  .er-intro-image[data-state='waiting'] {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  /* Stacked: the ones underneath sink back a little as the next lands on them. */
+  .er-intro[data-layout='stack'] .er-intro-image[data-state='past'] {
+    transform: scale(0.94);
+  }
+
+  /* Scattered: each picture has its own spot and tilt; the last lands in the middle. */
+  .er-intro[data-layout='scatter'] .er-intro-image {
+    top: var(--er-intro-y);
+    left: var(--er-intro-x);
+    width: var(--er-intro-width, min(24vw, 14rem));
+    transform: rotate(var(--er-intro-turn));
+  }
+
+  .er-intro[data-layout='scatter'] .er-intro-image[data-state='waiting'] {
+    transform: rotate(var(--er-intro-turn)) scale(0);
+  }
+
+  /* Finale, fill: the last picture moves to the middle and grows to cover the screen, cropped at its edges. */
+  .er-intro[data-finale='fill']:is([data-phase='finale'], [data-phase='exit']) .er-intro-image[data-last][data-state='current'] {
+    border-radius: 0;
+    transform: translate(var(--er-intro-fill-x, 0), var(--er-intro-fill-y, 0)) scale(var(--er-intro-fill-scale, 4));
+    transition:
+      transform var(--er-intro-finale) cubic-bezier(0.76, 0, 0.24, 1),
+      border-radius var(--er-intro-finale) ease;
+  }
+
+  /* Finale, shrink: they all shrink away one after another, the newest first. */
+  .er-intro[data-finale='shrink']:is([data-phase='finale'], [data-phase='exit']) .er-intro-image {
+    opacity: 0;
+    transform: scale(0);
+    transition-duration: 500ms, 400ms;
+    transition-delay: calc((var(--er-intro-count, 8) - var(--er-intro-index)) * 40ms);
+  }
+
+  .er-intro-content {
+    position: absolute;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    padding: var(--er-space-6);
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .er-intro-skip {
+    position: absolute;
+    right: var(--er-space-4);
+    bottom: var(--er-space-4);
+    z-index: 1001;
+    padding: var(--er-space-2) var(--er-space-3);
+    border: 0;
+    border-radius: var(--er-radius-control);
+    background: color-mix(in oklab, var(--er-background) 70%, transparent);
+    color: var(--er-foreground);
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  .er-intro-skip:focus-visible {
+    outline: 2px solid var(--er-ring);
+    outline-offset: 2px;
+  }
+
+  /* Nobody who has asked for less motion sees it, even before the script runs. */
+  @media (prefers-reduced-motion: reduce) {
+    .er-intro {
+      display: none;
+    }
+  }
+}
+</style>
