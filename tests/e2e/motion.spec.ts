@@ -1,14 +1,21 @@
 import { demo, expect, readout, test } from './helpers'
 
 test.describe('intro sequence', () => {
-  test('never shows to a reader who asked for less motion, and says it is done at once', async ({ page }) => {
+  test('shows a reader who asked for less motion only how it ends, or nothing when it would leave', async ({ page }) => {
+    const card = demo(page, 'intro-sequence')
+    const intro = card.locator('.er-intro')
+    // Row, which stays: it is shown at once as it ends, the pictures in a row.
     await expect(readout(page, 'intro-sequence')).toHaveText('played 1 · done 1')
-    await expect(demo(page, 'intro-sequence').locator('.er-intro')).toHaveCount(0)
-    await demo(page, 'intro-sequence').getByRole('button', { name: 'Play again' }).click()
-    await expect(readout(page, 'intro-sequence')).toHaveText('played 2 · done 2')
+    await expect(intro).toHaveAttribute('data-phase', 'rest')
+    await expect(intro).toHaveAttribute('data-lined', '')
+    await expect(intro.getByRole('button', { name: 'Skip intro' })).toHaveCount(0)
+    // Shrink, which leaves: never shown.
+    await card.getByText('Shrink', { exact: true }).click()
+    await expect(intro).toHaveCount(0)
+    await expect(readout(page, 'intro-sequence')).toHaveText('played 1 · done 2')
   })
 
-  test('plays its pictures, can be skipped with a key or the button, and uncovers the page', async ({ page }) => {
+  test('plays its pictures, can be skipped with a key or the button, and ends in a row or uncovers the page', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     const card = demo(page, 'intro-sequence')
     const intro = card.locator('.er-intro')
@@ -17,30 +24,33 @@ test.describe('intro sequence', () => {
     // The pictures go by too fast to be content: none of them is announced.
     await expect(intro.getByRole('img')).toHaveCount(0)
     await expect(intro.locator('.er-intro-image').first()).toHaveAttribute('data-state', /current|past/)
+    // Row stays: a key skips straight to the row, and it does not go.
     await page.keyboard.press('Escape')
-    await expect(intro).toHaveCount(0)
+    await expect(intro).toHaveAttribute('data-phase', 'rest')
     await expect(readout(page, 'intro-sequence')).toHaveText('played 2 · done 2')
 
-    await card.getByRole('button', { name: 'Play again' }).click()
+    // Fill leaves: the Skip button uncovers the page.
+    await card.getByText('Fill', { exact: true }).click()
     await card.getByRole('button', { name: 'Skip intro' }).click()
     await expect(intro).toHaveCount(0)
-    await expect(readout(page, 'intro-sequence')).toHaveText('played 3 · done 3')
+    await expect(readout(page, 'intro-sequence')).toHaveText('played 2 · done 3')
 
     // Left alone, it runs to the end: six pictures, the finale, then it lifts away.
     await card.getByText('Shrink', { exact: true }).click()
     await expect(intro).toHaveAttribute('data-phase', 'finale', { timeout: 4000 })
     await expect(intro).toHaveCount(0, { timeout: 4000 })
-    await expect(readout(page, 'intro-sequence')).toHaveText('played 3 · done 4')
+    await expect(readout(page, 'intro-sequence')).toHaveText('played 2 · done 4')
     await expect(card.getByText('Photography and art direction')).toBeVisible()
 
-    // Row: the pictures line up side by side, in order, then it fades.
+    // Row, left alone: the pictures line up side by side, in order, and stay.
     await card.getByText('Row', { exact: true }).click()
-    await expect(intro).toHaveAttribute('data-lined', '', { timeout: 4000 })
+    await expect(intro).toHaveAttribute('data-phase', 'rest', { timeout: 6000 })
+    await expect(readout(page, 'intro-sequence')).toHaveText('played 2 · done 5')
     await page.waitForTimeout(1200)
     const lefts = await intro.locator('.er-intro-image').evaluateAll((pictures) => pictures.map((picture) => picture.getBoundingClientRect().left))
     expect(lefts).toEqual([...lefts].sort((a, b) => a - b))
-    await expect(intro).toHaveCount(0, { timeout: 4000 })
-    await expect(readout(page, 'intro-sequence')).toHaveText('played 3 · done 5')
+    await expect(intro).toBeVisible()
+    await expect(intro.getByRole('button', { name: 'Skip intro' })).toHaveCount(0)
   })
 })
 

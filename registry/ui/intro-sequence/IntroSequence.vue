@@ -5,7 +5,8 @@ export interface IntroImage {
   alt?: string
 }
 
-export type IntroPhase = 'loading' | 'images' | 'finale' | 'exit'
+/** 'rest': with `exit="none"`, the intro has finished and stays where it ended, as the top of the page. */
+export type IntroPhase = 'loading' | 'images' | 'finale' | 'exit' | 'rest'
 </script>
 
 <script setup lang="ts">
@@ -21,8 +22,11 @@ const props = withDefaults(
     layout?: 'stack' | 'scatter'
     /** 'fill': the last picture grows to cover the screen. 'row': they all line up side by side across the middle. 'shrink': they all shrink away. */
     finale?: 'fill' | 'row' | 'shrink'
-    /** 'up': the intro lifts away like a curtain. 'fade': it fades out. */
-    exit?: 'up' | 'fade'
+    /**
+     * 'up': the intro lifts away like a curtain. 'fade': it fades out. 'none': it stays where it ended, e.g. with the
+     * pictures in a row, and becomes the top of the page; it then scrolls with the page instead of covering the screen.
+     */
+    exit?: 'up' | 'fade' | 'none'
     /** Time between one picture and the next, in ms. */
     interval?: number
     /** How long the last picture holds before the finale, in ms. */
@@ -113,9 +117,35 @@ function leave(duration: number) {
   later(duration, finish)
 }
 
-/** Ends the intro now: it leaves straight away, quickly. */
+/** With `exit="none"`: the intro stops where it ends and stays, and stops covering the page. */
+function rest() {
+  clear()
+  cancelAnimationFrame(frame)
+  progress.value = 1
+  phase.value = 'rest'
+  unlock?.()
+  unlock = undefined
+  window.removeEventListener('keydown', skip)
+  emit('done')
+}
+
+/** Brings every picture in and sets up the finale's end state at once, for skipping to the end. */
+function arrive() {
+  step.value = props.images.length
+  if (props.finale === 'fill') measureFill()
+  if (props.finale === 'row') {
+    measureRow()
+    lined.value = true
+  }
+}
+
+/** Ends the intro now: it leaves straight away, quickly, or with `exit="none"` goes straight to how it ends. */
 function skip() {
-  if (!showing.value || phase.value === 'exit') return
+  if (!showing.value || phase.value === 'exit' || phase.value === 'rest') return
+  if (props.exit === 'none') {
+    arrive()
+    return rest()
+  }
   leave(EXIT / 2)
 }
 
@@ -126,9 +156,10 @@ function measureFill() {
   if (!element || !last) return
   const area = element.getBoundingClientRect()
   const box = last.getBoundingClientRect()
-  if (!box.width || !box.height) return
+  if (!last.offsetWidth || !last.offsetHeight) return
   // A touch over, so no edge of the page peeps out at the corners.
-  const scale = Math.max(area.width / box.width, area.height / box.height) * 1.02
+  // The size from the layout box, which a picture still scaling in does not change; the centre from the drawn one.
+  const scale = Math.max(area.width / last.offsetWidth, area.height / last.offsetHeight) * 1.02
   element.style.setProperty('--er-intro-fill-x', `${area.left + area.width / 2 - (box.left + box.width / 2)}px`)
   element.style.setProperty('--er-intro-fill-y', `${area.top + area.height / 2 - (box.top + box.height / 2)}px`)
   element.style.setProperty('--er-intro-fill-scale', scale.toFixed(3))
@@ -177,7 +208,8 @@ async function load() {
 async function play() {
   await load()
   if (!showing.value || phase.value === 'exit') return
-  const finale = props.finale === 'row' ? FINALE + ROW_HOLD : FINALE
+  // A row that is leaving holds a moment first; one that stays has no need to.
+  const finale = props.finale === 'row' && props.exit !== 'none' ? FINALE + ROW_HOLD : FINALE
   const timeline = introTimeline({ count: props.images.length, interval: props.interval, hold: props.hold, finale, exit: EXIT })
   phase.value = 'images'
   const started = performance.now()
@@ -195,7 +227,7 @@ async function play() {
     }
     phase.value = 'finale'
   })
-  later(timeline.exit, () => leave(EXIT))
+  later(timeline.exit, () => (props.exit === 'none' ? rest() : leave(EXIT)))
 }
 
 onMounted(() => {
@@ -207,7 +239,12 @@ onMounted(() => {
   } catch {
     // Storage can be blocked; then it plays every time.
   }
-  if (reduced || seen) return finish()
+  if (reduced || seen) {
+    if (props.exit !== 'none') return finish()
+    // It stays as the top of the page, so show how it ends, without the motion.
+    arrive()
+    return rest()
+  }
   if (!props.contained) unlock = lockScroll()
   // Any key skips it, wherever focus is: a reader who starts tabbing wants the page.
   window.addEventListener('keydown', skip)
@@ -264,7 +301,7 @@ function imageState(index: number) {
     <div class="er-intro-content">
       <slot :phase="phase" :step="step" :progress="progress" />
     </div>
-    <button type="button" class="er-intro-skip" @pointerdown.stop @click="skip">{{ skipLabel }}</button>
+    <button v-if="phase !== 'rest'" type="button" class="er-intro-skip" @pointerdown.stop @click="skip">{{ skipLabel }}</button>
   </div>
 </template>
 
@@ -283,6 +320,11 @@ function imageState(index: number) {
   }
 
   .er-intro[data-contained] {
+    position: absolute;
+  }
+
+  /* Once it has stopped, it is part of the page: it scrolls away with it and no longer stops clicks reaching what it covered. */
+  .er-intro[data-phase='rest'] {
     position: absolute;
   }
 
@@ -345,7 +387,7 @@ function imageState(index: number) {
   }
 
   /* Finale, fill: the last picture moves to the middle and grows to cover the screen, cropped at its edges. */
-  .er-intro[data-finale='fill']:is([data-phase='finale'], [data-phase='exit']) .er-intro-image[data-last][data-state='current'] {
+  .er-intro[data-finale='fill']:is([data-phase='finale'], [data-phase='exit'], [data-phase='rest']) .er-intro-image[data-last][data-state='current'] {
     border-radius: 0;
     transform: translate(var(--er-intro-fill-x, 0), var(--er-intro-fill-y, 0)) scale(var(--er-intro-fill-scale, 4));
     transition:
@@ -364,7 +406,7 @@ function imageState(index: number) {
   }
 
   /* Finale, shrink: they all shrink away one after another, the newest first. */
-  .er-intro[data-finale='shrink']:is([data-phase='finale'], [data-phase='exit']) .er-intro-image {
+  .er-intro[data-finale='shrink']:is([data-phase='finale'], [data-phase='exit'], [data-phase='rest']) .er-intro-image {
     opacity: 0;
     transform: scale(0);
     transition-duration: 500ms, 400ms;
@@ -406,8 +448,14 @@ function imageState(index: number) {
 
   /* Nobody who has asked for less motion sees it, even before the script runs. */
   @media (prefers-reduced-motion: reduce) {
-    .er-intro {
+    .er-intro:not([data-exit='none']) {
       display: none;
+    }
+
+    /* One that stays is shown as it ends, straight away. */
+    .er-intro[data-exit='none'],
+    .er-intro[data-exit='none'] * {
+      transition: none !important;
     }
   }
 }
