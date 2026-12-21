@@ -62,7 +62,7 @@ const groups: Record<string, string[]> = {
   ],
   Overlays: ['dialog', 'alert-dialog', 'sheet', 'popover', 'tooltip', 'hover-card', 'dropdown-menu', 'context-menu', 'command', 'toast', 'tour', 'lightbox', 'action-sheet'],
   Navigation: ['tabs', 'breadcrumb', 'pagination', 'navigation-menu', 'menubar', 'sidebar', 'toolbar', 'app-bar', 'bottom-nav', 'fab', 'table-of-contents'],
-  'Layout and content': ['card', 'separator', 'accordion', 'collapsible', 'carousel', 'resizable', 'scroll-area', 'typography', 'markdown', 'code-block', 'media-player', 'show-more'],
+  'Layout and content': ['card', 'separator', 'accordion', 'collapsible', 'carousel', 'resizable', 'scroll-area', 'typography', 'markdown', 'code-block', 'media-player', 'show-more', 'grid-overlay'],
   // Motion and showpieces for agency, studio and portfolio sites.
   'Agency and portfolio': ['intro-sequence', 'scatter-text', 'image-fan', 'sticky-scroll', 'marquee', 'reveal', 'count-up', 'view-transition', 'scroll-progress'],
   'Data and charts': ['table', 'data-table', 'filter-bar', 'chart', 'stat', 'meter', 'tree', 'kanban', 'event-calendar', 'virtual-list', 'sortable-list', 'activity-calendar', 'timeline', 'description-list', 'json-viewer', 'diff-viewer', 'comparison-table'],
@@ -75,7 +75,7 @@ const groups: Record<string, string[]> = {
   Conversation: ['chat', 'comment-thread', 'notification-center'],
   'Device and app': [
     'haptics', 'sound', 'share-button', 'qr-code', 'offline-banner', 'wake-lock', 'fullscreen', 'notification-prompt',
-    'swipe-actions', 'pull-to-refresh', 'infinite-scroll', 'install-prompt', 'update-prompt', 'idle-screen', 'theme-toggle', 'cookie-consent',
+    'swipe-actions', 'pull-to-refresh', 'infinite-scroll', 'install-prompt', 'update-prompt', 'idle-screen', 'theme-toggle', 'cookie-consent', 'hotkey', 'keyboard-shortcuts',
   ],
 }
 const groupOf = new Map(Object.entries(groups).flatMap(([group, names]) => names.map((name) => [name, group] as const)))
