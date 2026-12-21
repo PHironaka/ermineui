@@ -4,6 +4,7 @@ import { ActivityCalendar, type ActivityDay } from '../../../registry/ui/activit
 import { BeforeAfter } from '../../../registry/ui/before-after'
 import { addDays } from '../../../registry/ui/calendar'
 import { ShortcutsDialog, type ShortcutGroup } from '../../../registry/ui/keyboard-shortcuts'
+import { GridOverlay } from '../../../registry/ui/grid-overlay'
 import { SlotPicker, type SlotDay } from '../../../registry/ui/slot-picker'
 import { TransferList } from '../../../registry/ui/transfer-list'
 import { Button } from '../../../registry/ui/button'
@@ -109,6 +110,7 @@ const shortcutGroups: ShortcutGroup[] = [
     shortcuts: [
       { label: 'Open the command palette', keys: ['Mod', 'K'] },
       { label: 'Show keyboard shortcuts', keys: ['?'] },
+      { label: 'Show or hide the layout grid', keys: ['Mod', 'G'] },
       { label: 'Close a dialog or panel', keys: ['Escape'] },
     ],
   },
@@ -122,6 +124,11 @@ const shortcutGroups: ShortcutGroup[] = [
     ],
   },
 ]
+
+// Grid overlay: ⌘G or Ctrl+G anywhere on the page, or the switch.
+const gridShown = ref(false)
+const gridColumns = ref('12')
+const gridBaseline = ref(false)
 
 // Show more
 const showMoreOpen = ref(false)
@@ -261,6 +268,26 @@ function pickDay(day: ActivityDay) {
     <div class="stack" style="justify-items: start">
       <Button variant="outline" @click="shortcutsOpen = true">Keyboard shortcuts</Button>
       <ShortcutsDialog v-model:open="shortcutsOpen" :groups="shortcutGroups" />
+    </div>
+  </Demo>
+
+  <Demo name="grid-overlay" also="hotkey" title="Grid overlay" description="Press ⌘G on a Mac or Ctrl+G elsewhere, anywhere on the page, to lay column guides over everything and check what lines up. Press it again to hide them. The key command comes from useHotkey, which any component can use.">
+    <div class="stack">
+      <div class="row-between">
+        <Label for="grid-shown">Show the layout grid</Label>
+        <Switch id="grid-shown" v-model="gridShown" />
+      </div>
+      <SegmentedControl v-model="gridColumns" label="Columns" size="sm">
+        <SegmentedControlItem value="4">4 columns</SegmentedControlItem>
+        <SegmentedControlItem value="8">8 columns</SegmentedControlItem>
+        <SegmentedControlItem value="12">12 columns</SegmentedControlItem>
+      </SegmentedControl>
+      <div class="row-between">
+        <Label for="grid-baseline">Baseline rows every 8px</Label>
+        <Switch id="grid-baseline" v-model="gridBaseline" />
+      </div>
+      <p class="readout">grid: {{ gridShown ? 'shown' : 'hidden' }}</p>
+      <GridOverlay v-model:open="gridShown" :columns="Number(gridColumns)" :baseline="gridBaseline ? 8 : 0" />
     </div>
   </Demo>
 

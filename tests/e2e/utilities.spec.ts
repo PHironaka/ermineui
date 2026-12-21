@@ -252,6 +252,40 @@ test.describe('keyboard shortcuts', () => {
   })
 })
 
+test.describe('grid overlay', () => {
+  test('Mod+G shows and hides the grid from anywhere, even a text field, and the switch does the same', async ({ page }) => {
+    const card = demo(page, 'grid-overlay')
+    const overlay = page.locator('.er-grid-overlay')
+    const status = page.locator('.er-grid-overlay-sr')
+    await expect(overlay).toHaveCount(0)
+    // Mod is whatever the page takes the system to be (Playwright's Chromium says Windows even on a Mac).
+    const nav = await page.evaluate(() => (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ?? navigator.platform)
+    const mod = /mac|iphone|ipad/i.test(nav) ? 'Meta' : 'Control'
+
+    await page.locator('#transfer-list').getByRole('searchbox').first().focus()
+    await page.keyboard.press(`${mod}+g`)
+    await expect(overlay).toBeVisible()
+    await expect(overlay.locator('.er-grid-overlay-column')).toHaveCount(12)
+    await expect(readout(page, 'grid-overlay')).toHaveText('grid: shown')
+    await expect(status).toHaveText('Layout grid shown, 12 columns')
+    await expect(overlay).toContainText(/12 columns · (⌘G|Ctrl\+G) to hide/)
+    // It lies over the page without taking clicks.
+    await expect(overlay).toHaveCSS('pointer-events', 'none')
+
+    await card.getByRole('radio', { name: '4 columns' }).click()
+    await expect(overlay.locator('.er-grid-overlay-column')).toHaveCount(4)
+    await card.getByRole('switch', { name: 'Baseline rows every 8px' }).click()
+    await expect(overlay).toHaveAttribute('data-baseline', '')
+
+    await page.keyboard.press(`${mod}+g`)
+    await expect(overlay).toHaveCount(0)
+    await expect(status).toHaveText('Layout grid hidden')
+    await expect(card.getByRole('switch', { name: 'Show the layout grid' })).not.toBeChecked()
+    await card.getByRole('switch', { name: 'Show the layout grid' }).click()
+    await expect(overlay).toBeVisible()
+  })
+})
+
 test.describe('site preview', () => {
   test('draws a page at 1440×900, scaled down to a 16:10 card, and keeps it inert until asked', async ({ page }) => {
     const card = demo(page, 'site-preview')
